@@ -7,6 +7,25 @@ Newest entries on top.
 
 ---
 
+## 2026-11-30 -- Brief 449 - Classes article sitemap check and IndexNow dry run
+
+- Step 1, sitemap-bodycam.xml (one plain GET, 2026-11-30T14:57:18Z = 06:57:18 PT): HTTP 200, x-vercel-cache PRERENDER, age 0, 10 URLs. The lastmod for https://cyberneticpunks.com/bodycam/field-intel/does-bodycam-have-classes is 2026-11-30T06:03:48-08:00, as expected. It has regenerated since Brief 447 (2026-11-19T14:10:00-08:00 at 14:04:58Z).
+- Step 2, IndexNow dry run, same script and checks as Briefs 416, 418 and 438:
+  - List: scratchpad b449/urls.txt, 1 line, 74 bytes, LF (CR 0), sha256 aa6975d5e411620a849c1b590fbc6df82eb2ab7919a2f317a61af69799369bf6. The one URL: https://cyberneticpunks.com/bodycam/field-intel/does-bodycam-have-classes (658ee121).
+  - Live check (plain GET with redirects not followed, 2026-11-30T14:57:29Z): HTTP 200, no Location header, no X-Robots-Tag header, no robots or googlebot meta, canonical equals the URL itself, and the marker "Correction (November 25, 2026)" occurs once in the HTML outside scripts.
+  - keyLocation check: one key file in public/, and its content matches its name. GET of the keyLocation URL returned HTTP 200, and its content matches the key (key not printed).
+  - Dry run: node scripts/indexnow-submit.mjs --urls <b449/urls.txt> (no --submit), 2026-11-30T14:57:30Z to 14:57:34Z, exit 0. It read 6 child sitemaps (654 URLs) and selected 1. It would send ONE request: POST https://api.indexnow.org/indexnow, Content-Type application/json; charset=utf-8. The payload, with the key masked:
+    - host: cyberneticpunks.com
+    - key: <REDACTED>
+    - keyLocation: https://cyberneticpunks.com/<REDACTED>.txt
+    - urlList: https://cyberneticpunks.com/bodycam/field-intel/does-bodycam-have-classes (1 URL).
+    - The output ended "DRY RUN - nothing sent. Re-run with --submit to send this one request."
+  - Earlier IndexNow submits of this URL recorded in HANDOFF: one. Brief 418 submitted it at 2026-11-20T23:09:14Z, in a list of four Bodycam URLs, after the Nov 19 Update (HTTP 200). Brief 416 was only a dry run, and Brief 407 (2026-11-19) did not include this URL. A submit now would be its second, for the Nov 25 Correction (run 2026-11-30). Only submits recorded in HANDOFF were searched.
+- IndexNow not submitted; only on the operator's exact words GO submit.
+- No DB writes, no model calls, no write endpoints, no callofduty.com fetch.
+
+---
+
 ## 2026-11-30 -- Brief 447 - Classes article SQL run, verified
 
 - Operator statements (recorded as the operator's statements, not verified by the executor):
