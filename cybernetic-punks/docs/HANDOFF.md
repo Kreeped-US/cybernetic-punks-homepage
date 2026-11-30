@@ -7,6 +7,41 @@ Newest entries on top.
 
 ---
 
+## 2026-11-30 -- Brief 455 - DMZ continue-bar verdict and operator decision
+
+- Sources of this entry: operator statements are recorded as the operator's statements. The Bing numbers are the planning chat's computations from operator-supplied CSVs that the executor has not seen. The Google numbers are from Brief 451 (committed d4e6653d).
+- The bar (operator-approved 2026-11-10, claude/bing-baseline-2026-11-10.md):
+  - Line 1: at least 35 of 71 DMZ sitemap URLs indexed in Google.
+  - Line 2: at least 100 Bing DMZ clicks in the week ending 2026-11-29.
+  - Line 3: at least 300 Google DMZ impressions 2026-11-16 to 2026-11-29.
+  - Rule: missing one line = closer look; missing all three = DMZ to maintenance level.
+- Line 1: 67 of 71 indexed (Brief 451, URL Inspection API, 2026-11-30). PASS.
+  - Caveat on record: 52 of the 71 were Request Indexed per HANDOFF dates; the Nov 12 submission (Brief 378 entry) is of unknown URLs; 17 of the 19 never-submitted URLs are indexed.
+- Line 2: MISS.
+  - Operator-supplied Bing Webmaster Page Traffic export, operator-stated window 2026-11-10 to 2026-11-29: DMZ 38 pages, 1,344 impressions, 43 clicks (about 2.2 clicks a day, about 15 a week averaged). No week in the window can exceed 43; bar 100.
+  - Operator-supplied Search Performance Overview (site-wide, 2026-11-10 to 2026-11-28): clicks by period Nov 10-16 39, Nov 17-23 23, Nov 24-28 (5 days) 7; last 7 days available (Nov 22-28) 15.
+  - The two Bing reports do not reconcile on impressions (overview about twice the Page Traffic figure); compare Page Traffic only to Page Traffic.
+- Line 3: MISS. 17 impressions and 0 clicks for /dmz/ pages 2026-11-16 to 2026-11-29 (Search Analytics API; gsc_page_metrics has 16 through 2026-11-26); bar 300.
+- Comparison with the 2026-11-10 Page Traffic baseline (DMZ then 3,533 impressions and 135 clicks over about 19 days since launch):
+  - Per day, DMZ impressions down about 64 percent and clicks down about 70 percent; whole-site Page Traffic down about 45 and 51 percent; average positions about unchanged (4 to 6).
+  - The planning chat reads this as fading search demand rather than lost rankings; the cause is not established.
+  - Project docs (not on this machine): claude/bing-page-traffic-2026-11-30.md and claude/bing-site-overview-weekly-2026-11-30.md.
+- Result under the approved rule: line 1 passed, lines 2 and 3 missed = closer look, not the all-three-missed maintenance trigger.
+- Operator decision (operator statement, 2026-11-30 about 11:36 PT, accepting the planning chat's recommendation): DMZ goes to maintenance level.
+  - No new DMZ page building.
+  - DMZ updates only when the studio ships a patch.
+  - Re-read on 2026-12-15 with a fresh Bing Page Traffic export (same report type) and Google numbers.
+  - Where the freed effort goes is NOT decided here.
+  - The 2026-12-15 build advisor kill date is separate and unchanged.
+- Open items, no decisions:
+  - Wardogs Season 3 combat numbers are not applied (Brief 451 read-only finding).
+  - Two unpublished unrejected Wardogs drafts (82dc7a3e created 2026-11-19, f930c08d created 2026-11-25) have no recorded review.
+  - The Nov 12 Request Indexing submission details are unknown.
+  - The non-operator usage signal for the build advisor is not yet defined.
+- No DB writes, no model calls, no write endpoints, no IndexNow, no Request Indexing, no callofduty.com fetch.
+
+---
+
 ## 2026-11-30 -- Brief 451 - DMZ continue-bar data (read-only)
 
 - Operator statement (recorded as the operator's statement, not verified by the executor): the operator approved the Nov 10 DMZ continue bar on 2026-11-10.
