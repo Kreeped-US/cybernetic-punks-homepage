@@ -7,6 +7,59 @@ Newest entries on top.
 
 ---
 
+## 2026-11-30 -- Brief 457 - site_events read for the Wardogs usage signal (read-only)
+
+- Purpose: facts for the planning chat to define the Dec 15 usage signal (claude/build-advisor-program-plan-2026-11-07.md). No metric or verdict recorded here.
+- Step 0: HEAD 4d672553ad5e39f349ebfe7b81eb4537919df5c0. git status: 78 untracked, nothing else, the same list as the saved baseline.
+- Method: readOnlyClient SELECT, host vgtupaioekklyjupnpmp.supabase.co, read 2026-11-30T21:00:02Z (env split re-read 21:00:24Z). Aggregates only; no personal data read or printed. Code read: app/api/track/route.js, lib/useTrack.js, components/ViewTracker.js, app/wardogs/loadouts/LoadoutsClient.js, app/api/loadouts/route.js and save/route.js.
+- 1. site_events structure:
+  - Columns: id, event_name, event_data (JSON object), created_at, game_slug. Postgres types and indexes are not readable through PostgREST; no CREATE TABLE or CREATE INDEX for site_events is in docs/migrations, so indexes are not reported.
+  - Rows 20388; created_at min 2026-03-18T21:04:53Z, max 2026-11-30T20:50:18Z. Rows since 2026-09-01: 14311 (marathon 12334, network 863, wardogs 712, dmz 390, bodycam 12).
+  - event_name since 2026-09-01, all games: page_view 10619, advisor_cta_impression 3169, advisor_anon_notice_shown 106, meta_view 80, advisor_generate_failed 79, advisor_anon_fallback_shown 77, article_generation 43, advisor_engaged 24, staleness_alert 24, patch_discord 20, loadouts_generate 12, loadouts_engaged 11, loadouts_anon_result 9, patch_regrade 8, patch_covered 8, advisor_generate 6, advisor_signin_click 3, advisor_draft_resumed 3, advisor_surprise 3, loadouts_signin_click 2, loadouts_draft_resumed 2, loadouts_save 1, loadouts_share 1, advisor_cta_click 1.
+  - event_name since 2026-09-01, game_slug wardogs (712): page_view 643, staleness_alert 17, loadouts_generate 12, loadouts_engaged 11, loadouts_anon_result 9, patch_discord 7, article_generation 4, patch_covered 3, loadouts_signin_click 2, loadouts_draft_resumed 2, loadouts_save 1, loadouts_share 1. event_data env on these: production 506, development 116, no env key 90 (rows before the env tag of 2026-09-22; the track route comment says to treat them as production).
+- 2. event_data keys (Wardogs):
+  - loadouts_generate (12): env, playstyle (balanced, tactical), hasLevel (true/false), hasBudget (true/false).
+  - loadouts_engaged (11): env, playstyle (balanced). loadouts_anon_result (9): env, playstyle (balanced, tactical). loadouts_signin_click (2): env, from (result, top). loadouts_draft_resumed (2): env, playstyle. loadouts_save (1): playstyle (tactical). loadouts_share (1): target (copy).
+  - page_view (643): path, slug, type (tool, article), headline, and on 586 rows env, ref_host and ref_tag (ref_tag null on all 586).
+  - Server or cron events: staleness_alert (key, reasons, stale_days, hours_since_run), patch_discord (title, patch_key), article_generation (model and token fields), patch_covered (via, patch_key, feed_item_id: an article id, values not printed).
+  - Identifiers: site_events has no session id, user id, account id or IP-derived field, as a column or as an event_data key (all event_data keys since 2026-09-01 checked). The track route uses the client IP only for its in-memory rate limit and does not store it. Only the row id and feed_item_id are ids.
+  - Bot filtering: none recorded (no user-agent, bot or crawler field). What exists: page_view and the loadouts events are sent by client-side JavaScript; page_view is debounced to one per path per tab session (sessionStorage); the track route rate-limits 60 events a minute per IP; env marks local and preview rows (production, preview, development).
+- 3. Weekly counts (ISO week, UTC, all env values), columns: loadouts_anon_result, loadouts_draft_resumed, loadouts_engaged, loadouts_generate, loadouts_save, loadouts_share, loadouts_signin_click, page_view on /wardogs/loadouts paths; then Marathon advisor_generate, advisor_generate_failed, advisor_anon_fallback_shown, advisor_signin_click:
+  - W36 (Aug 31) to W37 (Sep 7): all 0.
+  - W38 (Sep 14): 0 0 0 0 0 0 0 17 | 0 0 0 0.
+  - W39 (Sep 21): 6 2 8 9 1 1 2 14 | 0 14 12 1.
+  - W40 (Sep 28): 0 0 0 0 0 0 0 11 | 0 0 0 0.
+  - W41 (Oct 5): 1 0 1 1 0 0 0 12 | 0 0 0 0.
+  - W42 (Oct 12): 0 0 0 0 0 0 0 5 | 0 7 7 0.
+  - W43 (Oct 19): 0 0 0 0 0 0 0 4 | 0 13 13 1.
+  - W44 (Oct 26): 2 0 2 2 0 0 0 10 | 0 11 11 0.
+  - W45 (Nov 2): 0 0 0 0 0 0 0 7 | 6 9 9 1.
+  - W46 (Nov 9): 0 0 0 0 0 0 0 6 | 0 25 25 0.
+  - W47 (Nov 16): 0 0 0 0 0 0 0 5 | 0 0 0 0.
+  - W48 (Nov 23): 0 0 0 0 0 0 0 1 | 0 0 0 0.
+  - W49 (Nov 30, partial to 21:00Z): 0 0 0 0 0 0 0 1 | 0 0 0 0.
+  - Env split of the Wardogs loadouts events (38): development 21 (all in W39), no env key 2 (the loadouts_save and loadouts_share, 2026-09-22T21:32Z), production 15. The production ones are 5 sessions-worth of engaged, generate and anon_result triples: 2026-09-23T17:18Z, 2026-09-27T04:08Z, 2026-10-05T06:17Z, and two on 2026-10-29T22:24Z to 22:26Z. All 5 production generates were followed by an anonymous result; no production sign-in click, draft resume, save or share. No Wardogs loadouts event since 2026-10-29.
+  - /wardogs/loadouts page_views (93): /wardogs/loadouts 40, best/assault-rifle 16, best/smg 14, best/sniper-rifle 9, best/marksman-rifle 8, best/sidearm 6. Env: production 69, development 6, no env key 18 (W38 17, W39 1).
+  - Marathon advisor rows: production except 3 development in W39.
+- 4. Anonymous versus signed-in: not possible from site_events, because no user or account identifier is recorded. The only signed-in hint is the event type: loadouts_anon_result marks an anonymous result, and a generate without one would be a signed-in result (0 in production). wardogs_loadout_pages (the saved-loadout table) has 3 rows (created 2026-09-11, 2026-09-11, 2026-09-22, all page_kind artifact, is_indexable false) and no user column.
+- 5. Referrer and timing:
+  - Loadouts events carry no referrer. On /wardogs/loadouts page_views since 2026-09-01 (ref_host): null 66, bing.com 11, google.com 6, duckduckgo.com 5, t.co 3, chatgpt.com 1, ecosia.org 1. ref_tag: null on all 93.
+  - Last 30 days (since 2026-10-31T21:00Z), loadouts events plus /wardogs/loadouts page_views, 21 rows, by UTC hour: 00:1, 01:1, 02:2, 09:1, 10:4, 12:1, 14:1, 17:6, 20:1, 22:1, 23:2, all other hours 0.
+- 6. Changes since 2026-11-03 that touched /wardogs/loadouts, the loadout tool code (app/api/loadouts, lib/wardogs/loadoutSolver.js, generateLoadout.js, loadoutAnalysisGuard.js, components/wardogs/LoadoutResult.js) or the copy shown on its pages (from git log on those paths and the HANDOFF headings):
+  - 2026-11-07: "Brief 316: Wardogs data-freshness notice from the patch ledger; Season 2 ledger SQL staged, NOT run" (generateLoadout.js, loadoutSolver.js) and "Operator DB action recorded: Brief 316 Wardogs Season 2 ledger row (game_patches)".
+  - 2026-11-07: "Brief 317: Wardogs price-provenance wording made true; notice price sentence scoped to Season 2" (loadouts page, best-type page, LoadoutResult, generateLoadout, loadoutAnalysisGuard).
+  - 2026-11-07: "Brief 319: Wardogs combat credits and "Pre-Season 2 data" tags read from each weapon's own rows" (app/api/loadouts/route.js, loadouts pages, LoadoutResult, solver, guard).
+  - 2026-11-07: "Brief 320: Wardogs notice, hub tile and weapon tags made true for partly updated data" (best-type page, LoadoutResult, solver).
+  - 2026-11-07: "Operator DB action recorded: Wardogs Season 2 combat apply (Brief 318 SQL) run by Justin" (data the tool reads).
+  - 2026-11-12: "Brief 366 - Season 3 key for the freshness notice copy (code change, no visible effect yet)" and "Brief 368 - Season 3 ledger row live: notice flipped to stale on all 9 pages" (the notice on /wardogs/loadouts and the best-type pages).
+  - 2026-11-12: "Brief 370 - Season 3 price and level updates live: DB and page check" (data the tool reads; that entry says the Finder was unchanged) and "Brief 371 - Season 3 wording: price and level strings name the Season 02 and Season 03 notes (code, strings only)" (notice copy).
+  - No change to these paths after 2026-11-12.
+- Files (scratchpad b457, not the repo): db.mjs, db2.mjs, weekly.json.
+- No metric or verdict recorded here.
+- No DB writes, no model calls, no write endpoints, no IndexNow, no Request Indexing, no callofduty.com fetch.
+
+---
+
 ## 2026-11-30 -- Brief 455 - DMZ continue-bar verdict and operator decision
 
 - Sources of this entry: operator statements are recorded as the operator's statements. The Bing numbers are the planning chat's computations from operator-supplied CSVs that the executor has not seen. The Google numbers are from Brief 451 (committed d4e6653d).
