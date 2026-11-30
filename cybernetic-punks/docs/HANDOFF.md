@@ -7,6 +7,22 @@ Newest entries on top.
 
 ---
 
+## 2026-11-30 -- Brief 452 - IndexNow submit, classes article
+
+- Prepare (no submit): HEAD 1d286d4c5db854e8e6006f6c978bfbf5933c4f85. git status unchanged: 78 untracked, the same list as the saved baseline. List: scratchpad b452/urls.txt, 1 line, 74 bytes, LF (CR 0), sha256 aa6975d5e411620a849c1b590fbc6df82eb2ab7919a2f317a61af69799369bf6 (equal to Brief 449). The one URL: https://cyberneticpunks.com/bodycam/field-intel/does-bodycam-have-classes (658ee121).
+  - Live check (plain GET with redirects not followed, 2026-11-30T17:14:03Z): HTTP 200, no Location header, no X-Robots-Tag header, no robots or googlebot meta, canonical equals the URL itself, and the marker "Correction (November 25, 2026)" occurs once in the HTML outside scripts.
+  - sitemap-bodycam.xml (plain GET, 2026-11-30T17:14:03Z): HTTP 200, x-vercel-cache PRERENDER, 10 URLs, lastmod for this URL 2026-11-30T06:03:48-08:00 (unchanged from Brief 449).
+  - keyLocation check: one key file in public/, content matches its name; GET of the keyLocation URL returned HTTP 200 and its content matches the key (key not printed).
+  - A dry run on this list (no --submit, 2026-11-30T17:14:11Z) printed the same masked payload as Brief 449 and sent nothing.
+- GO gate: the operator's first reply was "GO submit", which matched the exact words. The operator did not report the time of the GO message. The submit started at 2026-11-30T18:25:22Z (10:25:22 PT), right after that message.
+- Submit: HEAD (1d286d4c) and the list sha256 were rechecked and equal immediately before the run. Command: node scripts/indexnow-submit.mjs --urls <b452/urls.txt> --submit, run ONCE, no retry, 2026-11-30T18:25:22Z to 18:25:27Z (10:25:22 to 10:25:27 PT), exit 0. It read 6 child sitemaps (654 URLs), selected 1 and sent ONE request: POST https://api.indexnow.org/indexnow, payload host cyberneticpunks.com, key <REDACTED>, keyLocation https://cyberneticpunks.com/<REDACTED>.txt, urlList the one URL above.
+  - Response: HTTP 200, with an empty response body (the script prints the body only when it is not empty). Script output "ACCEPTED (200): URLs submitted."
+  - 200 means accepted for processing by IndexNow, not indexed. IndexNow reaches Bing and the other participating engines, not Google.
+  - This is the second IndexNow submit of this URL. The first was Brief 418, 2026-11-20T23:09:14Z, after the Nov 19 Update. This one follows the Nov 25 Correction (run 2026-11-30).
+- No DB writes, no model calls, no write endpoints, no callofduty.com fetch.
+
+---
+
 ## 2026-11-30 -- Brief 449 - Classes article sitemap check and IndexNow dry run
 
 - Step 1, sitemap-bodycam.xml (one plain GET, 2026-11-30T14:57:18Z = 06:57:18 PT): HTTP 200, x-vercel-cache PRERENDER, age 0, 10 URLs. The lastmod for https://cyberneticpunks.com/bodycam/field-intel/does-bodycam-have-classes is 2026-11-30T06:03:48-08:00, as expected. It has regenerated since Brief 447 (2026-11-19T14:10:00-08:00 at 14:04:58Z).
