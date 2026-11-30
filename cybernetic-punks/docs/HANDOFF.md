@@ -7,6 +7,35 @@ Newest entries on top.
 
 ---
 
+## 2026-11-30 -- Brief 447 - Classes article SQL run, verified
+
+- Operator statements (recorded as the operator's statements, not verified by the executor):
+  - The operator ran docs/migrations/2026-11-25-bodycam-classes-source-fixes-v13.sql (committed 6fade779, sha256 117210c7eb394e564429a64790291eba7d04461a6d85dd0c3a05f04c97e5d152) in the Supabase SQL editor on 2026-11-30 at about 06:03 PT.
+  - The Search Status Dashboard shows the November 2026 core update completed on 2026-11-24. The operator told the planning chat on 2026-11-25; no screenshot or URL was given.
+- Step 0: HEAD 6fade7795c75d447bd9dcb903fb68d285cd1a031. git status unchanged: 78 untracked, nothing else, the same list as the saved baseline.
+- Step 1 (readOnlyClient SELECT, host vgtupaioekklyjupnpmp.supabase.co, read 2026-11-30T14:04:33Z = 06:04:33 PT), feed_items 658ee121-e3cb-48b8-a6cf-10ee51c0c8ba: md5 29a5bc633579b662833f101513b8463e (as expected), 6010 chars, 6010 bytes, is_published true, created_at 2026-09-02T22:59:55.014662Z (unchanged), updated_at 2026-11-30T14:03:48.062117Z (moved from 2026-11-19T22:10:00.132334Z). No STOP.
+- Step 2: the live body equals the expected body from the Brief 443/445 replay byte for byte (b443 after.txt, built from the c69afd12 body). CRLF only: 60 CRLF, 0 LF-only, 0 lone CR. The Nov 19 Update is unchanged (3 paragraphs, 554 chars, md5 8fa5fe7e50acd74d581afe47e27f9f8f). The Nov 25 Correction appears once, with its full text. The last paragraphs are the Nov 19 Update, the Nov 25 Correction and Sources. Sources is the last paragraph with 4 links. The OLD strings A to E and F1 to F5 all occur 0 times. Live text:
+  - Short Answer: "We found no Reissad post that describes preset classes or roles for Bodycam. What Reissad does describe is players building their own loadouts, each made for their own play style, in its Devlog #1. What separates one player from another is not a class -- it is the loadout you build. In Bodycam, your "class" is your loadout."
+  - Five Loadout Slots paragraph: "In its Devlog #1, Reissad says you are no longer stuck with random weapons: you choose everything and can create as many loadouts as you want. The identity a class would normally hand you -- support, breacher, recon -- you assemble yourself from these five choices."
+  - How You Unlock Gear paragraph 1: "Weapons and attachments are unlocked with Reissad Points (RP). You earn RP by playing -- any mode counts -- and you spend it to open up new weapons and the attachments that go on them. Gear is earned through play."
+  - What This Means For How You Play, paragraph 1: "Because you choose your own loadout, the five slots are where you decide how you want to play. Your loadout is your tactical identity, and it is fluid: change the five slots and you change how you play."
+  - What This Means For How You Play, paragraph 2: "In its Devlog #1, Reissad says every weapon part changes how the weapon behaves, and that reloads under stress become rushed and less precise. A class system would give you a role; Bodycam gives you a kit and asks you to be the role."
+- Step 3, render check with the real functions on the live body (parseBody, extractKeyFacts, extractSnippet, linkSourceUrls; metaDescription copied from GameArticle.js lines 50-61):
+  - Meta description and JSON-LD description (the same value): "The Short Answer We found no Reissad post that describes preset classes or roles for Bodycam. What Reissad does describe is players building their own...". The new sentence follows the heading text "The Short Answer", which metaDescription has always included.
+  - Card snippet: "We found no Reissad post that describes preset classes or roles for Bodycam."
+  - Key facts (extractKeyFacts): the five-slot list, unchanged ("Primary -- your main weapon." to "Gadget -- a piece of deployable tech: an FPV drone or an RC car."). The Key facts section list: item 1 "No Reissad post found describing preset classes. Players build their own loadouts."; items 2 to 5 unchanged.
+  - h2 list: unchanged (The Short Answer, The Five Loadout Slots, How You Unlock Gear: Reissad Points, Two Progression Tracks -- Keep Them Separate, What This Means For How You Play, A Note On Early Access, Key facts, UPDATE, NOVEMBER 19, 2026).
+  - JSON-LD datePublished and dateModified are both 2026-09-02T15:59:55-07:00. GameArticle.js line 112 builds both from created_at, so neither moves with this run.
+- Step 4, public page (one plain GET, 2026-11-30T14:04:59Z, https://cyberneticpunks.com/bodycam/field-intel/does-bodycam-have-classes, URL taken from sitemap-bodycam.xml): HTTP 200, 62830 bytes, no redirect, x-vercel-cache MISS, age 0, cache-control private, no-cache, no-store, max-age=0, must-revalidate, deploy dpl_AyrLZpb1iVPAKXRv4UD8745CKMoh. The page shows the new body:
+  - In the HTML outside scripts, "Correction (November 25, 2026)" occurs once and the new Short Answer sentence occurs 4 times; the executor did not check where each copy sits (most likely the body plus the head description tags).
+  - "No. Bodycam has no classes" and "with no class menu in between" occur 0 times. The words "Bodycam has no classes" occur once outside scripts, and that one is inside the Correction ("said flatly that Bodycam has no classes").
+  - The meta description tag and the JSON-LD dates match Step 3. No callofduty.com fetch.
+- Step 5, sitemap-bodycam.xml (one plain GET, 2026-11-30T14:04:58Z): HTTP 200, x-vercel-cache STALE, age 6071, 10 URLs. The lastmod for this URL is still 2026-11-19T14:10:00-08:00, the old value. That is expected for now: the sitemap regenerates hourly, and the new value should be 2026-11-30T06:03:48-08:00 (updated_at in PT). Not rechecked.
+- IndexNow not submitted; only on the operator's exact words GO submit.
+- No DB writes, no model calls, no write endpoints, no callofduty.com fetch.
+
+---
+
 ## 2026-11-25 -- Brief 443 - SQL for classes article source fixes and Correction (staged, not run)
 
 - File: docs/migrations/2026-11-25-bodycam-classes-source-fixes-v13.sql. OPERATOR-RUN, NOT run by the executor. sha256 117210c7eb394e564429a64790291eba7d04461a6d85dd0c3a05f04c97e5d152, 4261 bytes, 29 lines (rebuilt in Brief 445; the first Brief 443 draft was cd93c87d..., not committed). One UPDATE on feed_items 658ee121-e3cb-48b8-a6cf-10ee51c0c8ba (does-bodycam-have-classes). It sets body = 11 nested replace() calls on body, and updated_at = now(). WHERE id, md5(body) = c69afd123ba0ebda75c3266449ce4705, is_published = true, and body NOT LIKE '%Correction (November 25, 2026)%'. Expected result: 1 row on the first run, 0 rows on any later run.
