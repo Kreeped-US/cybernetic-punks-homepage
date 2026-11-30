@@ -7,6 +7,44 @@ Newest entries on top.
 
 ---
 
+## 2026-11-30 -- Brief 451 - DMZ continue-bar data (read-only)
+
+- Operator statement (recorded as the operator's statement, not verified by the executor): the operator approved the Nov 10 DMZ continue bar on 2026-11-10.
+- Step 0: HEAD d616e74b2919a4b5f5c8829c325d164a049dcb14. git status: 78 untracked, nothing else, the same list as the saved baseline.
+- Line 1, Google indexing of the sitemap-dmz.xml URLs:
+  - sitemap-dmz.xml (one plain GET, 2026-11-30T18:37:02Z): HTTP 200, x-vercel-cache PRERENDER, age 0, 71 URLs (71 unique, as expected). sha256 of the sorted URL list (LF-joined, trailing LF): 5873c33f85dfa71d1dc036732bdd9c89f83ffe38492d0d0fca196c7a4b440c31.
+  - URL Inspection API (lib/gsc/urlInspection.js, property https://cyberneticpunks.com/), one call per URL, no retries, 71 calls, 0 errors, 2026-11-30T18:37:02Z to 18:44:36Z.
+  - By verdict: PASS 67, NEUTRAL 4. By coverageState: Submitted and indexed 67, Crawled - currently not indexed 2, Discovered - currently not indexed 1, URL is unknown to Google 1. All 67 PASS rows are "Submitted and indexed"; none is "Indexed, not submitted in sitemap".
+  - Not indexed: /dmz/field-intel (Crawled - currently not indexed, last crawl 2026-07-02T20:53:23Z), /dmz/weapons (Crawled - currently not indexed, last crawl 2026-10-27T17:41:26Z), /dmz/field-intel/dmz-live-updates-oct-23-25 (Discovered - currently not indexed, never crawled), /dmz/weapons/wz-55-striga (URL is unknown to Google, never crawled).
+  - By lastCrawlTime date (UTC): Nov 9: 5, Nov 16: 9, Nov 17: 10, Nov 18: 1, Nov 19: 10, Nov 20: 2, Nov 22: 1, Nov 23: 11, Nov 25: 1, Nov 26: 2, Nov 27: 2, Nov 28: 2, Nov 29: 1 (Nov 9 to Nov 30 total 57; no crawls dated Nov 10 to 15, Nov 21, Nov 24 or Nov 30). Before Nov 9: 12 (Jul 2: 1, Oct 12: 1, Oct 24: 1, Oct 25: 2, Oct 27: 1, Oct 29: 1, Oct 30: 2, Oct 31: 2, Nov 2: 1). Never crawled: 2.
+  - Indexed by Request Indexing history as recorded in HANDOFF (Brief 430 dates; group lists from the b387 test group and the b389 batch CSV; all 52 requested URLs are in the current sitemap, no overlaps):
+    - Nov 9 test ten: 10 of 10.
+    - Batch 1 (Nov 16): 9 of 10 (dmz-live-updates-oct-23-25 is Discovered - currently not indexed).
+    - Batch 2 (Nov 17): 10 of 10.
+    - Batch 3 (Nov 19): 10 of 10.
+    - Leftovers (Nov 23): 11 of 12 (wz-55-striga is URL is unknown to Google).
+    - Never submitted per HANDOFF: 17 of 19 (/dmz/field-intel and /dmz/weapons are Crawled - currently not indexed).
+    - The Brief 378 entry records that the operator submitted Request Indexing on 2026-11-12, with URLs and times not stated, so some "never submitted per HANDOFF" URLs may have been submitted.
+  - Comparison: 18 indexed on 2026-11-09 (figure from the brief; the Brief 322d sweep CSV is no longer in the scratchpad, so the executor did not recompute it). Brief 387 on 2026-11-16: 10 of 10 test URLs indexed; all 10 are still Submitted and indexed today.
+  - Files (scratchpad b451, not the repo): dmz-inspection-2026-11-30.csv (sha256 c0509f07f25b19f09f39baa74361a728530a160d001bb33eb1b72abf19f97314), raw/inspection-2026-11-30.json (sha256 fb210a6bd5b6a6504287bf7fc882bf51affcf6a37191751bb8af5ce91d675d32), sitemap-dmz.xml, urls-sorted.txt.
+- Line 2, Bing DMZ clicks for the week ending 2026-11-29: the Bing Webmaster Page Traffic export file is missing (no file path was given with the brief). Line skipped; no numbers recorded.
+- Line 3, Google DMZ impressions, 2026-11-16 to 2026-11-29:
+  - gsc_page_metrics (readOnlyClient, host vgtupaioekklyjupnpmp.supabase.co, read 2026-11-30T18:43:17Z): table min date 2026-03-05, max date 2026-11-26, 11001 rows. Rows with page_url starting https://cyberneticpunks.com/dmz: 244 (32 pages, dates 2026-07-03 to 2026-11-26). The table does not cover 2026-11-27 to 2026-11-29; not extrapolated.
+  - gsc_page_metrics, /dmz paths, per day 11-16..11-26 (impressions, clicks 0 on every day): 11-16 1, 11-17 0, 11-18 1, 11-19 3, 11-20 5, 11-21 2, 11-22 3, 11-23 0, 11-24 0, 11-25 0, 11-26 1. Total 16 impressions, 0 clicks. Last date with /dmz data: 2026-11-26.
+  - Search Analytics API fallback (read-only, property https://cyberneticpunks.com/, dimensions date and page, dataState all, type web, queried 2026-11-30T18:43:42Z; the helper has no filter option, so rows were filtered for page contains /dmz/ after the query): the same per-day values for 11-16..11-26, then 11-27 0, 11-28 0, 11-29 1. Total 17 impressions, 0 clicks. Last date with /dmz/ data: 2026-11-29. The /dmz hub itself (not matched by /dmz/) had 0 impressions in this range.
+  - Comparison: the Nov 10 baseline gives 101 impressions for Oct 23 to Nov 5. For the same window today, gsc_page_metrics gives 89 impressions and 1 click (/dmz paths), and the Search Analytics API gives 86 impressions and 1 click for /dmz/ plus 3 impressions for the /dmz hub (89 in all). The executor did not trace the 101 versus 89 difference.
+- Wardogs Season 3 data apply state (latest Season 3 entries: Briefs 359 to 374, all 2026-11-11 to 2026-11-12; read-only check 2026-11-30T18:43Z):
+  - Applied: game_patches row id 2 (wardogs season-3, released_on 2026-11-12, created_at 2026-11-12T21:49:48Z; Brief 367 SQL, run per Brief 368). game_patches has 2 rows in total (wardogs season-2 and season-3).
+  - Applied: the Brief 369 price and level updates. wardogs_economy_items 51 cost 6800, 5 cost 6250, 17 cost 10480, 21 cost 26000, 39 unlock_level 5; weapon_stats AMR 50 unlock_class_level 41. Values and verified_source md5s equal the Brief 370 check; updated_at 2026-11-12T22:40:03Z to 22:41:43Z. Ids 40 and 43 unchanged.
+  - Applied: feed_items 213b32e2 wardogs-economy (Brief 372 SQL), published, 8685 chars, md5 681f4c5ed0993bfd87778edfd0786742 (the Brief 372 expected value), updated_at 2026-11-12T23:38:22Z.
+  - Applied: feed_items 5a4d5cf6 Season 3 patch-notes article, published, 12829 chars, md5 7f9c0d635a591595a26983cbf8d144d2 (the Brief 364 expected value), updated_at 2026-11-12T20:39:10Z.
+  - Pending: Season 3 combat numbers. No HANDOFF entry records a Season 3 combat apply. Newest updated_at: wardogs_ballistics 2026-11-07T22:40:26Z, wardogs_ttk 2026-11-07T22:41:17Z (the Season 2 apply); weapon_stats wardogs 37 rows, none updated after the AMR 50 row (2026-11-12T22:41:43Z). The Season 3 notice text recorded in Brief 368 says "Combat numbers are being updated."
+  - Also seen (report only): two unpublished Wardogs drafts created after Season 3, both is_published false and rejected false: 82dc7a3e wardogs-patch-031-lmg-verba-and-tank-price-cuts-e3ch (created 2026-11-19T19:10:53Z) and f930c08d wardogs-patch-032-no-balance-changes-prices-matter-147d (created 2026-11-25T19:10:49Z). No HANDOFF entry records a review of either; 82dc7a3e is only named in a Bodycam read.
+- No verdict recorded here; the planning chat reads the result with the operator.
+- No DB writes, no writes to Google, no Request Indexing, no IndexNow, no model calls, no callofduty.com fetch.
+
+---
+
 ## 2026-11-30 -- Brief 452 - IndexNow submit, classes article
 
 - Prepare (no submit): HEAD 1d286d4c5db854e8e6006f6c978bfbf5933c4f85. git status unchanged: 78 untracked, the same list as the saved baseline. List: scratchpad b452/urls.txt, 1 line, 74 bytes, LF (CR 0), sha256 aa6975d5e411620a849c1b590fbc6df82eb2ab7919a2f317a61af69799369bf6 (equal to Brief 449). The one URL: https://cyberneticpunks.com/bodycam/field-intel/does-bodycam-have-classes (658ee121).
