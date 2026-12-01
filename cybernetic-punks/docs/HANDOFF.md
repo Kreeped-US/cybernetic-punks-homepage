@@ -7,6 +7,26 @@ Newest entries on top.
 
 ---
 
+## 2026-12-01 -- Brief 470 - IndexNow submit: Marathon Symbiosis page
+
+- Sources of this entry: operator statements are recorded as the operator's statements.
+- Sitemap precondition (Brief 469, 2026-12-01T21:22Z): slug marathon-symbiosis-dec-8-what-the-developer-has-said present in sitemap-marathon-intel.xml (387 URLs, lastmod 2026-12-01T11:01:09-08:00).
+  - Sitemap filters for the Marathon intel branch are published, marathon and not noindex only (lib/sitemap/eligible.js); the only cache is the hourly revalidate (app/sitemap-marathon-intel.xml/route.js, revalidate 3600).
+  - The earlier miss was the hourly revalidate window. One copy built after the insert (about 19:02:30Z) still lacked the row; cause not established.
+  - Two earlier "not present" script results (Briefs 468 and 469 step 1) had a regex bug; the sitemap contents were confirmed by a printed url block. The Brief 468 result still held on its own counts (386 URLs, newest lastmod 2026-11-16).
+- Dry run (2026-12-01T21:23Z): 1 URL selected out of 655 in 6 child sitemaps; nothing sent.
+- Operator GO: the operator's message was exactly "GO submit" (the whole message). The executor cannot see message timestamps; it was received after the Brief 469 report and immediately before the submit run at 2026-12-01T23:07:51Z.
+- Submit: one POST to https://api.indexnow.org/indexnow at 2026-12-01T23:07:51Z, URL list file sha256 ff870123733ad75117fdf15842e75d6ad57051124414a956434bff6e950e7977 (one URL, the page above); response ACCEPTED (200), exit 0; key masked and not printed; no retry; one key file in public/.
+- Scope note: IndexNow reaches Bing and other participating engines, not Google. No Request Indexing was done.
+- This was the first IndexNow submit for this URL.
+- Pending:
+  - (1) After 2026-12-08, a dated Update paragraph once patch notes are out and checked in game; any edit gets its own IndexNow only on the operator's exact words "GO submit".
+  - (2) Hub notice link brief (the notice ends 2026-12-15).
+  - (3) Bing check of the page about a week after submit, read-only, using the Page Traffic export if the operator sends it.
+- No DB writes, no model calls, no Request Indexing, no callofduty.com fetch.
+
+---
+
 ## 2026-12-01 -- Brief 467 - Marathon Symbiosis page: SQL run by operator, verified read-only
 
 - Sources of this entry: operator statements are recorded as the operator's statements.
