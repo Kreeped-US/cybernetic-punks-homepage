@@ -7,6 +7,41 @@ Newest entries on top.
 
 ---
 
+## 2026-12-01 -- Brief 459 - Audience decision: path B, Dec 15 question changed (operator decision)
+
+- Sources of this entry: operator statements are recorded as the operator's statements. The thresholds below are the planning chat's judgment calls, not derived from data.
+- Facts (Brief 457, committed 5d69ca96):
+  - site_events has no user, session, account or IP field, so non-operator sessions cannot be separated from the operator's.
+  - Production Wardogs loadouts_generate events in the tool's whole life: 5 (2026-09-23, 09-27, 10-05, and two on 10-29); all got an anonymous result; no production sign-in click, save or share; no Wardogs loadouts event since 2026-10-29.
+  - /wardogs/loadouts page views in the last three weeks: 5, 1, 1.
+  - No change to the loadout tool code or copy after 2026-11-12.
+  - Marathon advisor events (advisor_generate_failed and related) fell from 25 in week 46 to 0 in weeks 47 to 49. Cause not established; unexplained; possible traffic loss or a tracking regression; one read-only check to be planned separately.
+- Operator statements, 2026-12-01 about 06:25 to 06:30 PT:
+  - No Discord beta has been started.
+  - No X testing has been done.
+  - Google has not sent traffic since the September drop and the site has picked up nothing since.
+  - The operator has "at least 10-20 hours a week if the site has some growth or pulse".
+- Reading by the planning chat:
+  - The binding constraint is audience, not product quality.
+  - The Dec 15 kill test (no usage from non-operator sessions) would be met today because nobody has been sent to the tool, so it would measure traffic, not the tool.
+  - The plan's fallback (port the engine to DMZ) is superseded by the 2026-11-30 decision to hold DMZ at maintenance level.
+- Decision (operator, 2026-12-01 about 06:29 PT):
+  - The 2026-12-15 date becomes an audience decision, not a kill test; no engine port and no kill on that date.
+  - Path B chosen: hold the base at maintenance and run a bounded six-week audience test to 2027-01-15 (the plan's existing gate date) at about 4 to 5 hours a week:
+    - (1) Link-back notes to the five creators credited on the site (Axolwaffles, emlorp, Evo4Fun, LordTT, neodeye), sent by the operator from his own accounts, drafts by the planning chat.
+    - (2) Community presence of about 2 hours a week, one sourced post per patch, no links except stable URLs.
+    - (3) A small beta only after the first two have produced contacts.
+    - (4) First test: the Marathon Symbiosis launch on 2026-12-08.
+- Review questions for 2027-01-15 (planning chat's proposal, to be confirmed by the operator):
+  - At least 3 links from real outside domains.
+  - At least 10 real players have tried the Wardogs tool.
+  - Bing and Google clicks flat or rising over the last two weeks versus about 1.4 a day Bing site-wide in Nov 24-28.
+  - A pulse means at least two of the three. If a pulse shows, effort scales up (the operator's stated 10 to 20 hours a week) and DMZ and the build advisor resume; if none moved, the honest case is path C, a minimal site.
+- Checkpoints: 2026-12-08 Symbiosis launch; 2026-12-15 audience review (what is done, what contacts exist); 2027-01-15 review as above.
+- No DB writes, no model calls, no write endpoints, no IndexNow, no Request Indexing, no callofduty.com fetch.
+
+---
+
 ## 2026-11-30 -- Brief 457 - site_events read for the Wardogs usage signal (read-only)
 
 - Purpose: facts for the planning chat to define the Dec 15 usage signal (claude/build-advisor-program-plan-2026-11-07.md). No metric or verdict recorded here.
