@@ -7,6 +7,39 @@ Newest entries on top.
 
 ---
 
+## 2026-12-01 -- Brief 467 - Marathon Symbiosis page: SQL run by operator, verified read-only
+
+- Sources of this entry: operator statements are recorded as the operator's statements.
+- Purpose: one attributed Marathon page before the Symbiosis launch (2026-12-08 10AM PT), the first audience test under the 2026-12-01 audience decision (Brief 459, 9faafbe0).
+- Source record: project doc claude/marathon-dev-insights-part2-capture-2026-12-01.md.
+  - Source: developer text "Future of Marathon, Part 2" as pasted by the operator. The X post link 2127765564588466616 was supplied by the operator and was NOT opened by us (x.com blocks automated fetching). The page says it is based on a copy of the developer text.
+  - Names that differ from the 2026-11-12 record (Challenge Run versus Critical Incident; Reservoir and the Burrows) were handled in the text: Challenge Run is stated as the developer's new name and the zones are not named.
+- Reads that informed it:
+  - Brief 462: none of the 20 stated names is in Marathon ground truth tables; no code guard checks article text for unknown names; prompt rules only; cron drafts are held for approval.
+  - Brief 463: the Marathon "freeze" is a daily rule in lib/content/patchCoverage.js, not a switch: NEXUS runs only when an official Bungie Steam post with a patch-style title is under 48 hours old; so whether a NEXUS draft appears on 2026-12-06 to 12-08 cannot be known from code; any draft would be held and unpublished.
+- Brief 464: SQL file docs/migrations/2026-12-01-marathon-symbiosis-page.sql, sha256 cf573179b07fa6223e4c0b51c70b8dd87b5bd27182cc535827ab505080b53245, committed e90848e3 (staged-diff sha256 7a53c14cae07023818b3c6774526b57e726cd848552f8069a19de2b95851dd8c). One INSERT with a WHERE NOT EXISTS guard on the slug.
+- Operator DB action: the operator ran that statement in the Supabase SQL editor and stated "SQL was run successfully" (2026-12-01 about 11:01 PT; row created_at 2026-12-01T19:01:09Z).
+- Verification (Brief 466, read-only, 2026-12-01T19:02Z):
+  - Exactly 1 row for slug marathon-symbiosis-dec-8-what-the-developer-has-said, id e96c0704-6b64-40f1-a5ad-75b219a50920; marathon, NEXUS, is_published true, noindex false, provenance_tier attributed.
+  - Body length 5649, md5 e11d11dd9bcc050bc9a54c6b88f723b3, byte-equal to the body built by the committed SQL file.
+  - Marathon rows 427 to 428 and published 386 to 387; no other Marathon row changed since 2026-11-16.
+  - Live page: HTTP 200, canonical correct, no robots meta, byline "Approved by Justin on December 1, 2026", four Sources URLs linked; listed on /marathon/intel.
+  - NOT yet in sitemap-marathon-intel.xml (revalidate 3600); the IndexNow dry run selected 0 URLs and sent nothing.
+- Known cosmetic items, not changed:
+  - The meta description cuts inside the quoted post title (unclosed quotation mark).
+  - The JSON-LD description is a raw 155-character cut (sitewide behavior).
+  - The provenance badge caption says "community-reported" although the source is the developer (sitewide label for the attributed tier).
+  - Marathon article pages have no key-facts block.
+- Pending:
+  - (1) Re-run the IndexNow dry run after the sitemap includes the URL; IndexNow is submitted ONLY on the operator's exact words "GO submit".
+  - (2) A dated Update paragraph after the Symbiosis patch notes are out and checked in game.
+  - (3) The hub notice (lib/games/announcements.js) disappears on 2026-12-16 and does not link this page; a link needs a separate brief.
+  - (4) The older roadmap page lists Bishop abilities under "what we do not know yet" and will go stale after launch (later correction).
+  - (5) Dec 6 to 8: if a NEXUS draft appears, treat it as unreviewed; compare against the developer text before any approval.
+- No DB writes by the executor, no IndexNow, no Request Indexing, no callofduty.com fetch.
+
+---
+
 ## 2026-12-01 -- Brief 459 - Audience decision: path B, Dec 15 question changed (operator decision)
 
 - Sources of this entry: operator statements are recorded as the operator's statements. The thresholds below are the planning chat's judgment calls, not derived from data.
