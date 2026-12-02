@@ -7,6 +7,30 @@ Newest entries on top.
 
 ---
 
+## 2026-12-01 -- Brief 473 - Bishop shell: add once after launch, with in-game numbers (operator decision)
+
+- Sources of this entry: operator statements are recorded as the operator's statements; the recommendation was the planning chat's.
+- Request: the operator asked (2026-12-01 about 15:39 PT) to add the Bishop shell to the site.
+- Brief 472 (read-only, 2026-12-01T23:40Z) findings:
+  - A bare Bishop row in shell_stats would go live at /marathon/shells/bishop and into the sitemap automatically (no per-row noindex; the page title always promises stats and tier list).
+  - The advisor picker would list Bishop and then fail with HTTP 400 (app/api/advisor/route.js:110, SHELLS list of 8 in lib/advisor/generateBuild.js:26).
+  - A new row sets updated_at, which marks every canonical build stale (lib/advisor/buildStaleness.js:12); the 08:00 UTC build-refresh cron would regenerate each with paid model calls.
+  - Copy would turn false: guides/page.js:441 "across 9 shells", the 8-shell roster lines in lib/games/marathon.js, and the shells hub says 7 Runners (a pre-existing mismatch).
+  - shell_stat_values.stat_value is NOT NULL, so unknown stats cannot be stored as null.
+  - Safe lists that would not include Bishop: matchups, guides/shells, cipher.js, sitrep-data.
+  - Precedent: Brief 152 (Wardogs S2 weapon rows with null stats) needed Brief 153 (code-only fix).
+- Recommendation by the planning chat: add Bishop once, after launch, with in-game numbers; no pre-launch announced row (five code or schema changes for a page with no numbers). Until then the Symbiosis page covers Bishop with developer-stated text only.
+- Decision (operator, 2026-12-01 about 15:56 PT, "Lets go after your suggestions"): adopted that recommendation. Park until after the 2026-12-08 launch.
+- Plan after launch:
+  - (1) The operator captures Bishop in game during Open Play Week (2026-12-08 to 12-15): health, shield, speed, ability names, descriptions, cooldowns, ranges, which slot each ability fills, shell-screen screenshots, date and build.
+  - (2) One planning pass: capture sheet, code changes (advisor list, staleness cost decision, page title and copy, roster lists) and an operator-run SQL insert with verified_source naming the in-game check.
+  - (3) Decide the build-regeneration cost knowingly.
+- Open: the operator has not yet confirmed he can capture Bishop in game during Open Play Week.
+- Project doc: claude/bishop-shell-addition-findings-2026-12-01.md.
+- No DB writes, no code changes, no IndexNow, no Request Indexing, no callofduty.com fetch.
+
+---
+
 ## 2026-12-01 -- Brief 470 - IndexNow submit: Marathon Symbiosis page
 
 - Sources of this entry: operator statements are recorded as the operator's statements.
