@@ -7,6 +7,58 @@ Newest entries on top.
 
 ---
 
+## 2026-12-03 -- Briefs 489-497 - Marathon PvE hub, advisor product direction, Symbiosis Dec 3 preview block (operator DB run, verified)
+
+- Sources of this entry: operator statements are recorded as the operator's statements. Findings are from read-only checks on 2026-12-03 (Briefs 489, 492, 493, 497).
+- Operator decisions (as stated by the operator on 2026-12-03):
+  - Build out /marathon/pve and make sure it is not noindex (Briefs 490, 491). The live check (Brief 491, 2026-12-03T14:55Z) showed robots "index, follow" and the canonical https://cyberneticpunks.com/marathon/pve intact.
+  - The Build Advisor is the product. The operator wants the root page and the site to feel like a product, and said the site cannot compete with other sites on content volume. Direction F (Oct 30) is not yet re-confirmed as the build target.
+  - Wardogs leads the way and Marathon follows. The operator also said to address the Marathon sign-in wall and, in the operator's words, "lets try it without the wall".
+  - PROPOSED, NOT DECIDED: limits for a signed-out Marathon generate (3 anonymous generates per visitor per day, 40 per day overall, token usage logged, the stored standard build shown inline when a limit is hit). The operator has not approved them.
+  - Update the Symbiosis page with the developer December 3 balance preview (Brief 496).
+- Results and commits today:
+  - Brief 490, 050d8958: /marathon/pve content updated to the developer Dec 1-2 text. Live check recorded in the Brief 491 entry below (2026-12-03T14:44Z, deploy dpl_4Sg4hsND8VvFvUX13CpzcwV5mmAj, all five checks passed).
+  - Brief 491, efa51476: FAQPage JSON-LD removed from /marathon/pve (doctrine A1). The three open POST-OCT-20 TODO items are closed by reference in the Brief 491 entry below. Live check (not recorded before, 2026-12-03T14:55:28Z, deploy dpl_2H7F6ft5dLDWKycvQkM8vf1gmLxt): HTTP 200, robots "index, follow", canonical intact, title unchanged; JSON-LD exactly BreadcrumbList, no "FAQPage" or "acceptedAnswer" in the HTML; all 3 FAQ questions render and answer 2 shows the new wording; the Brief 490 content is still there; sitemap-marathon-entities lastmod 2026-12-03.
+  - Brief 494, 642d9c18: Marathon advisor and build page claims corrected. Live check (not recorded before, 2026-12-03T16:55:13Z, deploy dpl_Etsa2hfnUfRe9fJJ9FtkcEihRvMG): /marathon/advisor HTTP 200, robots "index, follow", new wording visible, neither "live meta data" nor "unconfirmed values left out" in the HTML, JSON-LD description ends "drawn from our Marathon game data."; all 14 build URLs (list from build_pages, read 2026-12-03T16:55:14Z) return 200 and serve the new meta and intro, 0 serve the old phrase.
+  - Brief 496, a9fc47fe: the SQL file docs/migrations/2026-12-03-marathon-symbiosis-preview-dec3-block.sql committed (not run by the executor).
+- Brief 496 DB run:
+  - The operator ran docs/migrations/2026-12-03-marathon-symbiosis-preview-dec3-block.sql (LF-form sha256 1ed02e1aea3058212b21c40c87aee7f46aebb60aa909be2c36ac3723af3fae35) in the Supabase SQL editor on 2026-12-03 and reported it succeeded. Row e96c0704-6b64-40f1-a5ad-75b219a50920 updated_at 2026-12-03T19:17:52Z.
+  - Brief 497 verification (DB read 2026-12-03T19:18:43Z, host vgtupaioekklyjupnpmp.supabase.co; live page read 2026-12-03T19:19:00Z): length 12896, md5 ffcd98415a2bb08ef87d789c0fc01d55 (both as expected); body LF only; "Update, December 3" once; headings in order (Dec 2 at 4657, Dec 3 at 7559, What We Do Not Know Yet at 11677); Sources has 5 URLs, ending with x.com status 2128519797684216091, rendered as a link. The live page serves the section (HTTP 200, MISS, deploy dpl_AcG5sPCSeFFRL4X9uXrD6whmcvio); h2 order Dec 2, Dec 3, Movement heat and shields, Ballistic SMGs, Other weapons, Chips and equipment, Shells and cores, What We Do Not Know Yet; JSON-LD dateModified 2026-12-03T11:17:52-08:00; the meta and JSON-LD descriptions are unchanged (the first 7561 body characters are unchanged).
+  - The label "OUR READ:" renders as an "Our Read" callout by design (lib/articleBody.js:39); the page shows 2 such callouts.
+  - Sitemap lastmod lagged: sitemap-marathon-intel.xml still showed 2026-12-02T11:54:10-08:00 at 2026-12-03T19:19:30Z (one-hour cache, revalidate 3600).
+  - The SQL was not rerun to test the guards; the row shows exactly one application.
+- Source basis for the block:
+  - The developer Symbiosis Update Preview, text pasted by the operator (sha256 7990c99b2cb801a0f00edd550218a3160053bc09e08196fada241f6983ac2381, 194 lines, held on the operator Desktop, never staged).
+  - Link supplied by the operator: https://x.com/MarathonTheGame/status/2128519797684216091.
+  - The date December 3 is inferred, not stated: the preview text calls the Extraction blog "yesterday" (recorded as Dec 2), and the tweet ID decodes to 2026-12-03T16:00Z.
+  - Evidence pack: all numbers matched. One wording difference was caught and fixed before the run ("in most cases tuned to the old purple version"), and the Frag Grenade sentence was reworded for clarity (minimum and maximum detonation times stated separately).
+  - Project doc: claude/marathon-symbiosis-update-preview-capture-2026-12-03.md (not in this repo).
+- Advisor findings (Briefs 492 and 493, read 2026-12-03, no writes):
+  - "Build Advisor" is two tools sharing the name "Loadout Finder": Marathon (sign-in required, live model call claude-sonnet-4-6, max_tokens 4096, no caching, no per-IP limit, no spend cap, no recorded cost per generate) and Wardogs (public first result, deterministic calculation, per-number sources). DMZ has fixed build pages only.
+  - All 83 advisor_generate_failed events since 2026-09-01 are HTTP 401 (signed-out visitors); the tool is not broken. Page views fell to 6, 2, 1 in W47-49. The 6 successful generates were on 2026-11-06 and 11-07.
+  - advisor_cta_impression 3,216 (article call-to-action) to 1 advisor_cta_click since 2026-09-01.
+  - Wardogs production loadouts_generate in the tool life: 5, the last 2026-10-29.
+  - A deterministic Marathon engine is blocked by data (shell shields and speed null, weapon prices and unlock rules missing, most mod effects as text), not by code.
+  - The 2026-11-03 operator rule "value first, sign-in only for saving or sharing" was not found in the repo; recorded here as an operator statement from the planning chat.
+- Developer Symbiosis Update Preview impact: the Marathon stat tables (SMGs, Hardline PR, Magnum MC, Misriah, WSTR, Overrun, Frag Grenade, Signal Jammer, Parting Gift, cores, chip rarity model) go stale on 2026-12-08. Any Marathon stat-table edit marks all 14 stored builds stale, and the 08:00 UTC build-refresh cron regenerates each with a paid model call (Briefs 472, 493). No store is to be changed before the full patch notes.
+- Known, not changed:
+  - The /marathon/pve meta description still says "Run Kits".
+  - The /marathon/pve countdown flips at 2026-12-08T17:00Z while the developer states 10AM PT (18:00Z).
+  - The shells hub label says "7 RUNNER SHELLS" while shell_stats has 8 rows.
+  - docs/dmz-demand-map.md still says /dmz emits a FAQPage although it was removed 2026-07-29.
+  - The Nightfall page links to /marathon/pve after Dec 7.
+- Pending:
+  - (1) Operator decision on the spend limits for the signed-out Marathon generate, then the wall brief (target live by about 2026-12-06).
+  - (2) Dec 8 flip brief for /marathon/pve (pills, "not live yet", "pre-launch", FAQ tense, meta, footer, countdown 18:00Z, Nightfall link text).
+  - (3) Dec 8 data refresh from the full patch notes, and the paid regeneration decision.
+  - (4) Root page plan: the advisor scored against the five product criteria (personalized, per-number receipts, current after a patch, honest unknowns, tradeoff explained); Wardogs leads.
+  - (5) IndexNow batch, only on the operator's exact words "GO submit": the PvE page, the 14 build pages and the advisor page, the Symbiosis page (dateModified moved). Recommended after the Dec 8 flip.
+  - (6) Open: the operator has not answered whether the executor fetch of the live callofduty.com page in Brief 428 was authorized (the standing rule says the operator pastes the patch notes).
+  - (7) Symbiosis launch 2026-12-08 10AM PT; Open Play Week to 12-15; Dec 15 audience review; 2027-01-15 pulse review.
+- No DB writes by the executor, no model calls, no IndexNow, no Request Indexing, no callofduty.com, x.com or youtube.com fetch.
+
+---
+
 ## 2026-12-03 -- Brief 494 - Marathon advisor and build pages: two inaccurate claims corrected (no behavior change)
 
 - Sources of this entry: operator statements are recorded as the operator's statements.
