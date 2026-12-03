@@ -6,8 +6,7 @@
 // - Title leads with searcher intent ("Marathon Loadout Finder") instead of
 //   the unknown brand name (DEXTER). Brand identity lives inside the page.
 // - Description drops front-facing "AI-engineered" framing (AI-skeptical
-//   audience), uses concrete value language ("in seconds") and plain words
-//   ("rank goal" not "rank target").
+//   audience), uses plain words ("rank goal" not "rank target").
 // - OG and Twitter aligned to the new copy.
 // - WebApplication schema description left as-is (it serves Google's E-E-A-T
 //   quality raters, not the search-result snippet — AI transparency wins
@@ -36,11 +35,11 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: { absolute: 'Marathon Loadout Finder - Best Loadouts & Builds' },
-  description: 'Marathon Loadout Finder. Pick your shell, playstyle, and rank goal — get the best loadout with weapons, mods, cores, implants, and a Cradle stat plan in seconds.',
+  description: 'Marathon Loadout Finder. The advisor builds a complete loadout for any Runner shell: weapons, mods, cores, implants, and a Cradle stat plan.',
   keywords: 'Marathon loadout, Marathon loadouts, Marathon loadout finder, best Marathon loadout, Marathon loadout generator, Marathon builds, best Marathon builds, Marathon shell loadout, Marathon mods cores implants, Marathon ranked loadouts, Marathon weapon loadouts, Marathon Cradle build, Sentinel loadout Marathon',
   openGraph: {
     title: 'Marathon Loadout Finder - Best Loadouts & Builds | Cybernetic Punks',
-    description: 'Pick your shell, playstyle, and rank goal. Get a complete Marathon loadout in seconds — weapons, mods, cores, implants, and a Cradle stat plan.',
+    description: 'The advisor builds a complete Marathon loadout for any Runner shell: weapons, mods, cores, implants, and a Cradle stat plan.',
     url: 'https://cyberneticpunks.com/marathon/advisor',
     siteName: 'Cybernetic Punks',
     type: 'website',
@@ -49,7 +48,7 @@ export const metadata = {
     card: 'summary_large_image',
     site: '@Cybernetic87250',
     title: 'Marathon Loadout Finder - Best Loadouts & Builds',
-    description: 'Pick your shell, get a complete Marathon loadout in seconds.',
+    description: 'The advisor builds a complete Marathon loadout for any Runner shell.',
   },
   alternates: {
     canonical: 'https://cyberneticpunks.com/marathon/advisor',
@@ -241,7 +240,7 @@ export default async function AdvisorPage({ searchParams }) {
             Marathon Loadout Finder — Best Loadouts & Cradle Builds
           </h1>
           <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.55)', lineHeight: 1.7, maxWidth: 820, margin: '0 0 12px' }}>
-            Build a complete Marathon loadout for any Runner shell in seconds. Pick your shell,
+            Build a complete Marathon loadout for any Runner shell. A custom build takes about a minute to generate. Pick your shell,
             playstyle, priority, and rank goal, and the advisor engineers a full build — primary
             and secondary weapons, weapon mods, shell cores, implants, and a{' '}
             <a href="/marathon/cradle" style={{ color: '#ff8800', textDecoration: 'none' }}>Cradle stat-track plan</a>{' '}

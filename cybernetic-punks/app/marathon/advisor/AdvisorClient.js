@@ -166,7 +166,7 @@ function SectionHeader({ num, label, sub }) {
 // --- Loading, timeout and response handling (Brief 295) ---------------------------------------------------
 // The old loading screen ran a timer that climbed to 99% in about 3 seconds and then sat there for the whole
 // model call (diagnosed 2026-09-10). It is replaced by an indeterminate bar, an elapsed-seconds counter and one
-// true message. No percentage and no duration are claimed. The fetch is aborted after ADVISOR_TIMEOUT_MS.
+// true message. No percentage is claimed; the wait is described as about a minute (Brief 505). The fetch is aborted after ADVISOR_TIMEOUT_MS.
 export var ADVISOR_TIMEOUT_MS = 120000;
 export var ADVISOR_TIMEOUT_MESSAGE = 'This is taking longer than expected. Try again.';
 export var ADVISOR_BAD_RESPONSE_MESSAGE = 'Something went wrong while building your loadout. Try again.';
@@ -211,6 +211,9 @@ export function AdvisorLoading({ accentColor, symbol, subline, elapsed, isMobile
           {symbol}
         </div>
         <div style={{ fontFamily: 'Orbitron, monospace', fontSize: 14, fontWeight: 900, letterSpacing: 3, color: accentColor, marginBottom: 5, textTransform: 'uppercase' }}>Building your loadout</div>
+        <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.7)', lineHeight: 1.6, margin: '8px 0 12px' }}>
+          A custom build usually takes about a minute. Keep this tab open.
+        </div>
         <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)', letterSpacing: 2, marginBottom: 24, fontFamily: 'monospace', fontWeight: 700 }}>
           {subline}
         </div>
@@ -571,7 +574,7 @@ export default function AdvisorClient({ urlShell, profilePrefill, shells, initia
               SURPRISE ME
             </button>
             <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.3)', lineHeight: 1.5 }}>
-              Not sure where to start? Let the build engine pick a shell and engineer a build instantly.
+              Not sure where to start? Let the build engine pick a shell and engineer a build.
             </span>
           </div>
 

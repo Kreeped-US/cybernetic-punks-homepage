@@ -1,5 +1,5 @@
 // app/marathon/advisor/AdvisorLoading.test.mjs
-// Brief 295: the Advisor loading screen claims no percentage or duration (indeterminate bar, elapsed seconds,
+// Brief 295: the Advisor loading screen claims no percentage (indeterminate bar, elapsed seconds,
 // one true message, reduced motion respected), and the three failure cases (timeout, a non-JSON 504 page, a
 // 200 with no build) end on the input screen with a readable message. Rendered with react-dom/server through
 // the JSX harness; no DB, no network, no model call.
@@ -38,12 +38,19 @@ function thrownMessage(fn) {
 test('loading state: indeterminate bar, elapsed seconds, one true message, no percentage', () => {
   const html = render(M.AdvisorLoading, { accentColor: '#ff8800', symbol: 'T', subline: 'THIEF', elapsed: 7, isMobile: false });
   assert.ok(html.includes('Building your loadout'));
+  assert.ok(html.includes('A custom build usually takes about a minute. Keep this tab open.'));
   assert.ok(html.includes('7s ELAPSED'));
   assert.ok(html.includes('role="progressbar"'));
   assert.ok(!/aria-valuenow/.test(html), 'indeterminate: no value claimed');
   const visible = html.replace(/<style>[\s\S]*?<\/style>/, '').replace(/<[^>]+>/g, ' '); // text only, not CSS or inline styles
   assert.ok(!/\d+\s*%/.test(visible) && !/COMPLETE/.test(visible), 'no percentage shown');
   assert.ok(html.includes('@media (prefers-reduced-motion: reduce)'), 'reduced motion stops the sweep and the pulse');
+});
+
+// Brief 505: a signed-out build measured 73 seconds, so the page must not promise a near-instant one.
+test('neither the advisor page nor its client says a build is ready in seconds or instantly', () => {
+  const page = readFileSync(path.resolve('app/marathon/advisor/page.js'), 'utf8');
+  for (const src of [page, SRC]) assert.ok(!/in\s+seconds|instantly/i.test(src));
 });
 
 test('the fake timer and its steps are gone from the client', () => {

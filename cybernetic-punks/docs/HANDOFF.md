@@ -7,6 +7,24 @@ Newest entries on top.
 
 ---
 
+## 2026-12-03 -- Brief 505 - Marathon advisor: "in seconds" and "instantly" claims removed, wait time stated (copy only)
+
+- Sources of this entry: operator statements are recorded as the operator's statements.
+- Operator test result (as stated by the operator, 2026-12-03): one signed-out build took about 73 seconds. Numbers the operator gave from advisor_anon_usage: 3201 output tokens, duration_ms 72850. One measurement only; the executor did not read the table for this entry.
+- Changed, wording only:
+  - app/marathon/advisor/page.js: the meta, OG and Twitter descriptions no longer claim a time. The intro says a custom build takes about a minute to generate.
+  - app/marathon/advisor/AdvisorClient.js: the Surprise Me line drops "instantly". The loading screen adds: "A custom build usually takes about a minute. Keep this tab open." The elapsed counter stays.
+- Not changed: the JSON-LD description (it made no time claim), titles, timeouts, model, max_tokens, API behavior.
+- Tests: no test asserted the old strings. New test: neither file may say "in seconds" or "instantly"; it fails on the old text of each file. The loading test also checks the new line. Full suite 1750 pass, 0 fail (1749 before); npm run build exit 0.
+- Open:
+  - (1) The speed decision is pending.
+  - (2) The function max duration in Vercel is not confirmed from the repo (Brief 504).
+  - (3) Browser aborts (120 seconds) and token-cap failures still consume one of the 3 signed-out builds.
+  - (4) Five other places still say the advisor takes seconds: app/marathon/builds/page.js:116 and :1011, app/marathon/guides/shells/[name]/page.js:596, app/marathon/intel/page.js:173, app/marathon/meta/MetaClient.js:1247. Out of scope here.
+- No DB writes, no model calls, no IndexNow, no Request Indexing, no callofduty.com, x.com or youtube.com fetch.
+
+---
+
 ## 2026-12-03 -- Brief 499 - Marathon advisor without the sign-in wall: 3 signed-out builds a day (code; needs the Brief 501 table)
 
 - Sources of this entry: operator statements are recorded as the operator's statements.
