@@ -7,6 +7,37 @@ Newest entries on top.
 
 ---
 
+## 2026-12-03 -- Briefs 501-506 - advisor sign-in wall removed: operator steps, first live build, timing findings
+
+- Sources of this entry: operator statements are recorded as the operator's statements. The executor verified none of them. Separately, one executor SELECT at 2026-12-03T22:09:49Z found advisor_anon_usage readable with 0 rows.
+- Commits on main: 5c87bc34 (Brief 501, DDL files), fd2e6709 (Brief 499, anonymous generate), 44d12ab0 (Brief 505, copy).
+- Deploys, with the time of the live check: dpl_6hbM4Y3qMM292ZFr7BEsmwFSL4VS (2026-12-03T22:09:48Z) and dpl_9wfTCDhuctw2rVKvJnMauS1STm1i (2026-12-03T23:14:06Z).
+- Operator statements:
+  - The operator ran the six DDL statements of docs/migrations/2026-12-03-advisor-anon-usage.sql in the Supabase SQL editor, plain Run, one at a time, no errors.
+  - The operator ran the six verify queries and reported: table exists true; 10 columns; RLS on with 0 policies; anon and authenticated have no privileges; service_role has all privileges; 3 indexes (the 2 created plus the primary key); 0 rows before the first build.
+  - The operator added ADVISOR_ANON_SECRET in Vercel (Production) at about 14:03 PT, before the deploy checked at 22:09:48Z. The executor cannot see Vercel; the name and environment are the operator's statement.
+  - The operator generated one build signed out, in a private window, at about 22:18Z, and saw a full build with the line "Generated for you now. Signed-out builds are limited to 3 a day, and a free account removes that limit." The label read 15 of 15 parts verified.
+  - The operator reported it took about 74 seconds.
+- Operator's read-only query of advisor_anon_usage (reported by the operator): one row, status done, model claude-sonnet-4-6, input_tokens 11952, output_tokens 3201, duration_ms 72850. This is one measurement.
+- Cost, an estimate, NOT verified: at an assumed 3 dollars per million input tokens and 15 dollars per million output tokens, one build is about 8 cents. The visitor cap is about 25 cents per visitor per day. The overall cap of 40 is about 3.40 dollars a day at this build's size, or about 3.90 if every reply reached the 4096-token limit. The rates are unchecked against the Anthropic pricing page.
+- Brief 504 findings (executor, read only):
+  - app/api/advisor/route.js has no maxDuration, and vercel.json has only crons.
+  - The repo does not settle the default function limit: lib/gsc/inspectionRun.js:20 implies 60 seconds; the 2026-11-07 Brief 302 entry in this file says 300 and marks it unconfirmed.
+  - Inference: a 73-second build finished in production, so the limit is above 73 seconds.
+  - The browser aborts at 120 seconds (AdvisorClient.js, ADVISOR_TIMEOUT_MS). A browser abort does not stop the server call.
+  - max_tokens is 4096. A cut-off reply fails JSON parsing and returns 422.
+- Open items:
+  - Speed decision pending (shorter output, faster model, or streaming).
+  - Vercel Function Max Duration value not confirmed (operator to check Settings, Functions).
+  - Browser abort and token-cap failures still consume one of the 3 signed-out builds.
+  - The build analysis can open with "Let me be direct:" (the model addressing the reader); separate brief.
+  - Five other places still say the advisor takes seconds: app/marathon/builds/page.js:116 and :1011, app/marathon/guides/shells/[name]/page.js:596, app/marathon/intel/page.js:173, app/marathon/meta/MetaClient.js:1247.
+  - The advisor page is on the pending batched IndexNow list; no IndexNow until the operator's exact words "GO submit".
+  - Cost per build is based on one row; revisit once more rows exist.
+- By the executor: no DB writes, no model calls, no IndexNow, no Request Indexing, no callofduty.com, x.com or youtube.com fetch.
+
+---
+
 ## 2026-12-03 -- Brief 505 - Marathon advisor: "in seconds" and "instantly" claims removed, wait time stated (copy only)
 
 - Sources of this entry: operator statements are recorded as the operator's statements.
