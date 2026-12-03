@@ -7,6 +7,32 @@ Newest entries on top.
 
 ---
 
+## 2026-12-03 -- Brief 490 - /marathon/pve updated to the developer's Dec 1-2 text (page stays pre-launch; no flip, no FAQ change)
+
+- Sources of this entry: operator statements are recorded as the operator's statements.
+- Decision (operator, 2026-12-03, as stated in Brief 490): build out the PvE page now. The operator authorized it as a stale-fact correction on a protective-fixes-only game (Brief 489 found stale and incomplete lines against the developer's Dec 1-2 text).
+- Source for the new wording: only the live Symbiosis page body (SELECT, id e96c0704-6b64-40f1-a5ad-75b219a50920, md5 e792a84198f3219385d6102911ad896e, read 2026-12-03T14:33Z) and the page's existing bungie.net sources. Our own wording; developer-stated lines are attributed, none called confirmed or verified in game. The bungie.net pages were not reopened.
+- Changed (app/marathon/pve/page.js, lib/marathon/pageDates.js, two test files):
+  - Challenge Run: the Run Series card and the renamed "Challenge Runs" card say the third run is the Challenge Run, attributed, and say once that the Dev Deep Dive called it a Critical Incident. The Dev Deep Dive activity list is kept as that source's statement; the newer text only says Pinwheel and Upper Complex become more dangerous.
+  - Cash-out: the Dev Deep Dive ("reset at any point to cash out") and the Dec 1 text ("after a successful exfil ... cash out or continue") are shown side by side as described differently in different Bungie material, and listed under unknowns.
+  - "Run Kits" card renamed "Faction loadouts" (the Symbiosis body does not use "Run Kit"); adds Loadout Upgrades, Loadout Overrides and Cradle upgrades, attributed.
+  - "What carries over": the Dev Deep Dive "sold when the Run Series ends" line is kept, attributed, next to the Dec 1 Run Score description (credit value of gear decides the reward package; not converted item by item) and the Dec 2 Extraction post (Expedition keeps Valuables and Salvage, not gear). Listed under unknowns as described differently.
+  - New "Beginner difficulty" card (before Runner Level 12, Perimeter and Night Marsh), attributed.
+  - Stale lines removed: the Sep 24 "will share a deeper look before the update launches" quote, and "a deeper look comes in Dev Insights Part 2 on December 1". Replaced by a line that Dev Insights Part 2 is out, linking to the Symbiosis page. The March Phase 2 line is kept.
+  - Unknowns: Run Kit contents now faction loadout contents; reward amounts and Run Score formula; difficulty beyond Beginner and the Challenge Run; new items for the cash-out and gear difference and for damage, cooldowns, durations and drop rates.
+  - New "Launch week" block: Open Play Week 2026-12-08 to 12-15 and Crew Up 2026-12-08 12PM PT to 12-22 10AM PT, as the Symbiosis page states them, with a link to it.
+  - Footer: one line pointing to the Symbiosis page for the Dec 1-2 developer text and its links.
+  - Meta description: "Critical Incidents" changed to "Challenge Runs" only; pveFaq.test.mjs test (d) updated to match. OG and twitter did not contain it.
+  - PVE_LAST_UPDATED and PVE_CONTENT_CHANGED set to 2026-12-03; pageDates.test.mjs updated.
+- Deliberately not changed: LAUNCH_ISO, the countdown, the pills, the "not live yet" and "pre-launch" wording (the Dec 8 flip is a separate brief); the FAQ array, pveFaqSchema and the FAQPage JSON-LD bytes (test c unchanged and passing; the A1 removal is a separate brief); the title, canonical, OG and twitter text; the zone list (Perimeter, Night Marsh, Outpost, Cryo Archive) and the Reservoir and Burrows names, which the newer text does not name and are unverified against it; the Nightfall page, the Nav, the Symbiosis article and the hub.
+- Noindex check: no robots noindex or X-Robots-Tag applies to /marathon/pve (page metadata sets none; root layout robots index true, follow true; app/marathon/layout.js sets none; proxy.js matcher does not include /marathon/pve; next.config.mjs headers set no X-Robots-Tag).
+- Verification: full suite 1725 pass, 0 fail (1725 before); npm run build exit 0. Rendered page words 1185 to 1659. No local browser preview: the dev server opens on the homepage, which posts page_view to /api/track and would write to production site_events.
+- Known, not changed: the meta description still says "Run Kits", a name the page body no longer uses; the countdown flips at 2026-12-08T17:00Z while the developer states 10AM PT (18:00Z).
+- Pending: (1) Dec 8 flip brief (pills, "not live yet", "pre-launch", FAQ tense, countdown time). (2) A1 FAQPage removal. (3) The Nightfall page links here after Dec 7 ("Symbiosis is now live"). (4) No IndexNow until the operator's exact words "GO submit".
+- No DB writes, no model calls, no IndexNow, no Request Indexing, no callofduty.com, x.com or youtube.com fetch.
+
+---
+
 ## 2026-12-03 -- Brief 486 - Dec 2 content updates: Symbiosis Extraction section and DMZ Dec 2 block (operator DB runs, verified, IndexNow submitted)
 
 - Sources of this entry: operator statements are recorded as the operator's statements.

@@ -3,7 +3,8 @@
 // render visibly from PVE_FAQ_ITEMS, the same array that feeds the FAQPage JSON-LD. The JSON-LD text is
 // pinned byte-for-byte to the production capture taken before the change. The title, meta, OG, twitter and
 // canonical strings are pinned as a regression guard; the Oct 20 freeze that first pinned them ended
-// 2026-10-23, and Brief 376 (2026-11-12) updated them to the Expedition text.
+// 2026-10-23, and Brief 376 (2026-11-12) updated them to the Expedition text. Brief 490 (2026-12-03) changed
+// only "Critical Incidents" to "Challenge Runs" in the meta description; OG and twitter did not contain it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -43,7 +44,7 @@ test('(c) FAQPage JSON-LD text is byte-identical to production', () => {
 test('(d) title, meta, OG, twitter, canonical pinned (regression guard)', () => {
   for (const s of [
     "title: { absolute: 'Marathon PvE: Expedition, Everything We Know (Symbiosis, December 8) | Cybernetic Punks' },",
-    "description: \"Marathon's first permanent PvE mode, Expedition, launches with the Symbiosis update on December 8, 2026. Bungie has described its structure: Run Series, Critical Incidents, Flash Boosts and Run Kits. Here is what Bungie has confirmed, what is still unknown, and what we will cover at launch. Pre-launch and sourced.\",",
+    "description: \"Marathon's first permanent PvE mode, Expedition, launches with the Symbiosis update on December 8, 2026. Bungie has described its structure: Run Series, Challenge Runs, Flash Boosts and Run Kits. Here is what Bungie has confirmed, what is still unknown, and what we will cover at launch. Pre-launch and sourced.\",",
     'alternates: { canonical: PAGE_URL },',
     "title: \"Marathon's First PvE, Expedition, Is Coming December 8 -- Everything We Know\",",
     "description: \"Marathon's first permanent PvE mode, Expedition, launches with Symbiosis on December 8, 2026. What Bungie has described, the honest unknowns, and what we'll cover at launch.\",",

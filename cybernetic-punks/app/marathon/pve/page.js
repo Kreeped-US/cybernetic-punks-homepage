@@ -93,14 +93,21 @@ const CONFIRMED = [
   },
   {
     title: 'A place without other Runners hunting you',
-    // The Future of Marathon (Sep 24, 2026): both quotes are Bungie's wording (operator-confirmed 2026-11-12).
-    body: "In The Future of Marathon (September 24), Bungie describes the PvE mode as \"a place where players can explore, experiment, and take on challenges without worrying about being hunted by other Runners.\" Bungie added: \"We're still finalizing parts of the experience and will share a deeper look before the update launches.\"",
+    // The Future of Marathon (Sep 24, 2026): the quote is Bungie's wording (operator-confirmed 2026-11-12).
+    // Brief 490 (2026-12-03): the second quote ("will share a deeper look before the update launches") was
+    // removed as stale; that deeper look is out (see the "What Bungie says comes next" card below).
+    body: "In The Future of Marathon (September 24), Bungie describes the PvE mode as \"a place where players can explore, experiment, and take on challenges without worrying about being hunted by other Runners.\"",
     accent: CYAN,
   },
 ];
 
 // EXPEDITION, as Bungie describes it in Dev Deep Dive: Expedition - Phase 1. Our wording, Bungie's facts.
 // Nothing here describes how a run plays moment to moment, and no Flash Boost effect or number is given.
+// Brief 490 (2026-12-03): cards that use the developer's December 1 and 2 text (Future of Marathon, Part 2;
+// Dev Insights Part 2; The Future of Extraction Mode) say so in the card. Source for that wording: our
+// Symbiosis page (SYMBIOSIS_PAGE below), which carries the original links. Developer-stated, not checked in game.
+// Where the Dev Deep Dive and the newer text describe something differently, the card says so and the
+// point is listed under UNKNOWNS.
 const EXPEDITION = [
   {
     title: 'A permanent co-op PvE mode',
@@ -119,12 +126,12 @@ const EXPEDITION = [
   },
   {
     title: 'A Run Series of three runs',
-    body: 'A session is a Run Series: three runs of rising difficulty. The third is the Critical Incident, where you can raise the difficulty for better rewards. A series can be rolled into a new one, or reset at any point to cash out. Joining a crew already in progress starts you at that crew\'s highest run, with faction loadouts only.',
+    body: 'A session is a Run Series: three runs of rising difficulty. The third is the Challenge Run, where you can raise the difficulty for better rewards. The Dev Deep Dive says a series can be rolled into a new one, or reset at any point to cash out. The developer\'s December 1 text says that after a successful exfil you can cash out the rewards of the Run Series or continue for a tougher challenge and a chance at a better payout. The two are described differently in different Bungie material, so the exact cash-out rule is listed under unknowns. Joining a crew already in progress starts you at that crew\'s highest run, with faction loadouts only.',
     accent: ORANGE,
   },
   {
-    title: 'Critical Incidents',
-    body: 'The Critical Incident activities Bungie names are solving Upper Complex (Night Marsh), accessing Pinwheel (Outpost) and fighting the Tick Queen (Perimeter).',
+    title: 'Challenge Runs',
+    body: 'The developer\'s December 1 text says the hardest objectives come at the end of a Run Series in a Challenge Run, and that this was previously called a Critical Incident, the name Bungie\'s Dev Deep Dive used. The Dev Deep Dive named its activities as solving Upper Complex (Night Marsh), accessing Pinwheel (Outpost) and fighting the Tick Queen (Perimeter). The newer text only says Pinwheel and Upper Complex become more dangerous and mentions the lair of the Tick Queen, without detail.',
     accent: CYAN,
   },
   {
@@ -133,19 +140,25 @@ const EXPEDITION = [
     accent: GREEN,
   },
   {
-    title: 'Run Kits',
-    body: 'Each faction has its own Run Kit loadouts. Your loadout is locked for a Run Series, but you can loot or improve weapons and items during it, and faction upgrades improve the starting loadout over time.',
+    title: 'Faction loadouts',
+    body: 'Each faction has its own loadout. The Dev Deep Dive says your loadout is locked for a Run Series, but you can loot or improve weapons and items during it. The developer\'s December 1 text says each faction loadout can be upgraded and is used in both Expedition and Extraction. Loadout Upgrades raise the floor of your starting gear. Loadout Overrides give short-term gains, for example a Shield Implant or Backpack one rarity tier higher, or a Purple or Gold Unique in place of a weapon; you buy them in Faction Upgrades or earn them from a Run Series. Cradle upgrades still apply.',
     accent: ORANGE,
   },
   {
     title: 'What carries over',
-    body: 'Flash Boosts and gear picked up in Expedition are sold when the Run Series ends. Credits and XP carry over to other modes.',
+    body: 'The Dev Deep Dive says Flash Boosts and gear picked up in Expedition are sold when the Run Series ends, and that Credits and XP carry over to other modes. The developer\'s December 1 text describes it differently: the credit value of the gear in your loadout and backpack adds up to a Run Score, the Run Score decides your reward package, and gear is not turned into credits or XP one item at a time. It lists Faction XP, Cradle Progress, Gear, Boosters and Schemas as possible rewards. The developer\'s December 2 Extraction post adds that in Expedition you keep Valuables and Salvage but not gear.',
     accent: CYAN,
   },
   {
-    title: 'What Bungie says comes next',
-    body: 'Bungie says a deeper look comes in Dev Insights Part 2 on December 1, and that Expedition Phase 2 will be revealed in March.',
+    title: 'Beginner difficulty',
+    body: 'The developer\'s December 1 text describes a temporary Beginner difficulty for new players, for Expedition on Perimeter and Night Marsh. It is available before Runner Level 12 and removed after that point.',
     accent: GREEN,
+  },
+  {
+    title: 'What Bungie says comes next',
+    body: 'Dev Insights Part 2, which the Dev Deep Dive said would come on December 1, is out. We summarize it, with the developer\'s December 2 Extraction post, on our Symbiosis page. Bungie says Expedition Phase 2 will be revealed in March.',
+    link: true,
+    accent: ORANGE,
   },
 ];
 
@@ -163,17 +176,23 @@ const SYMBIOSIS_ALSO = [
 const UNKNOWNS = [
   'How Expedition plays moment to moment. We have not played it, and Bungie\'s descriptions are all we have.',
   'What individual Flash Boosts do, how many there are, and what the rarity tiers mean.',
-  'What each faction\'s Run Kit contains.',
-  'Reward amounts, including what selling Flash Boosts and gear at the end of a Run Series pays.',
-  'What difficulty options exist beyond raising the difficulty in the Critical Incident.',
+  'What each faction\'s loadout contains.',
+  'Reward amounts and the Run Score formula. The developer has described what decides the reward package, but not the numbers.',
+  'What difficulty options exist beyond the Beginner difficulty for new players and raising the difficulty in the Challenge Run.',
+  'When exactly you can cash out a Run Series, and what happens to the gear you picked up. Bungie material describes both differently (see the Run Series and What carries over cards above).',
+  'Damage, cooldowns, durations and drop rates. The developer text gives no numbers.',
   'The Tick Queen fight itself: no stats or behavior, beyond its name and its zone.',
   'Matchmaking rules, beyond solo, duo or trio and joining a crew already in progress.',
   'What Phase 2 adds. Bungie says it will be revealed in March.',
 ];
 
+// Brief 490 (2026-12-03): our Symbiosis page, which summarizes the developer's December 1 and 2 text with
+// the original links. Linked from the "What Bungie says comes next" card, the Launch week block and the footer.
+const SYMBIOSIS_PAGE = '/marathon/intel/marathon-symbiosis-dec-8-what-the-developer-has-said';
+
 export const metadata = {
   title: { absolute: 'Marathon PvE: Expedition, Everything We Know (Symbiosis, December 8) | Cybernetic Punks' },
-  description: "Marathon's first permanent PvE mode, Expedition, launches with the Symbiosis update on December 8, 2026. Bungie has described its structure: Run Series, Critical Incidents, Flash Boosts and Run Kits. Here is what Bungie has confirmed, what is still unknown, and what we will cover at launch. Pre-launch and sourced.",
+  description: "Marathon's first permanent PvE mode, Expedition, launches with the Symbiosis update on December 8, 2026. Bungie has described its structure: Run Series, Challenge Runs, Flash Boosts and Run Kits. Here is what Bungie has confirmed, what is still unknown, and what we will cover at launch. Pre-launch and sourced.",
   keywords: 'Marathon PvE, Marathon Expedition, Marathon permanent PvE, Marathon Symbiosis PvE, Marathon PvE release date, when does Marathon PvE launch, Marathon PvE mode, Marathon Symbiosis, Marathon December update, Marathon PvE 2026, is Marathon getting PvE',
   alternates: { canonical: PAGE_URL },
   openGraph: {
@@ -278,16 +297,30 @@ export default function MarathonPveHub() {
         </div>
       </section>
 
-      {/* EXPEDITION -- what Bungie has described (Dev Deep Dive: Expedition - Phase 1) */}
+      {/* LAUNCH WEEK -- Brief 490 (2026-12-03): developer-stated dates, as our Symbiosis page states them. */}
+      <section style={sectionWrap}>
+        <h2 style={h2}>Launch week</h2>
+        <div style={{ background: DEEP_BG, border: '1px solid ' + BORDER, borderRadius: 3, padding: '16px 18px', maxWidth: 820 }}>
+          <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.75)', lineHeight: 1.6, margin: 0 }}>
+            The developer says Open Play Week runs from December 8 to December 15, and that you keep your progression if you buy the game afterward. It says the Crew Up event runs from December 8 at 12PM PT to December 22 at 10AM PT, and that you need a Marathon license after December 15. These dates come from the developer&rsquo;s earlier Symbiosis announcement, as summarized on <Link href={SYMBIOSIS_PAGE} style={{ color: 'rgba(0,212,255,0.75)', textDecoration: 'none' }}>our Symbiosis page</Link>.
+          </p>
+        </div>
+      </section>
+
+      {/* EXPEDITION -- what Bungie has described (Dev Deep Dive: Expedition - Phase 1; Brief 490 adds the
+          developer's December 1 and 2 text, marked in each card that uses it) */}
       <section style={sectionWrap}>
         <h2 style={h2}>Expedition: what Bungie has described</h2>
-        <p style={lede}>From Bungie&rsquo;s Dev Deep Dive: Expedition - Phase 1, in our words. This is how Bungie describes the mode; it is not live yet and we have not played it.</p>
+        <p style={lede}>From Bungie&rsquo;s Dev Deep Dive: Expedition - Phase 1 and, where a card says so, the developer&rsquo;s December 1 and 2 text, in our words. This is how Bungie describes the mode; it is not live yet and we have not played it.</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 12 }}>
           {EXPEDITION.map(function (c) {
             return (
               <div key={c.title} style={{ background: CARD_BG, border: '1px solid ' + BORDER, borderTop: '2px solid ' + c.accent, borderRadius: '0 0 3px 3px', padding: '18px 20px' }}>
                 <div style={{ fontFamily: 'Orbitron, monospace', fontSize: 15, fontWeight: 800, color: c.accent, letterSpacing: '-0.2px', marginBottom: 8 }}>{c.title}</div>
                 <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.75)', lineHeight: 1.6, margin: 0 }}>{c.body}</p>
+                {c.link ? (
+                  <Link href={SYMBIOSIS_PAGE} style={{ display: 'inline-block', marginTop: 8, fontSize: 13, color: 'rgba(0,212,255,0.75)', textDecoration: 'none' }}>Read our Symbiosis page &rarr;</Link>
+                ) : null}
               </div>
             );
           })}
@@ -353,6 +386,10 @@ export default function MarathonPveHub() {
               </div>
             );
           })}
+          {/* Brief 490: the developer's December 1 and 2 text is not on bungie.net; its links are on our Symbiosis page. */}
+          <div style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.55)', lineHeight: 1.6 }}>
+            Developer text of December 1 and 2 (Future of Marathon, Part 2; Dev Insights Part 2; The Future of Extraction Mode): summarized, with its original links, on <Link href={SYMBIOSIS_PAGE} style={{ color: 'rgba(0,212,255,0.75)', textDecoration: 'none' }}>our Symbiosis page</Link>
+          </div>
           <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.3)', marginTop: 10, lineHeight: 1.5 }}>
             Pre-launch page &mdash; last checked against the sources {LAST_UPDATED}. All dates and features are as Bungie stated them. Bungie&rsquo;s statements describe a mode that is not yet live, and we have not played it, so nothing here describes gameplay beyond what Bungie has said. This page updates as Bungie shares more and evolves into the full PvE hub at launch.
           </div>

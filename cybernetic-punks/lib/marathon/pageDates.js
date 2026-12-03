@@ -18,9 +18,10 @@
 export const NIGHTFALL_LAST_UPDATED = '2026-09-17';
 export const NIGHTFALL_CONTENT_CHANGED = '2026-10-16';
 
-// PVE. Whole-page source check 2026-11-12 (Brief 376: the Sep 14 dev update, The Future of Marathon
-// of Sep 24, and Dev Deep Dive: Expedition - Phase 1). Content changed 2026-11-12 (the Expedition section,
-// Bishop and the zone lines, the rewritten unknowns). Earlier: source check 2026-09-14, content change
-// 2026-10-15 (3e1e3200).
-export const PVE_LAST_UPDATED = '2026-11-12';
-export const PVE_CONTENT_CHANGED = '2026-11-12';
+// PVE. Source check and content change 2026-12-03 (Brief 490: the Expedition cards checked against the
+// developer's December 1 and 2 text as summarized on our Symbiosis page; Challenge Run rename, faction
+// loadouts, Run Score, Beginner difficulty, the Launch week block, updated unknowns). The bungie.net source
+// pages were not reopened on 2026-12-03. Earlier: source check and content change 2026-11-12 (Brief 376);
+// source check 2026-09-14, content change 2026-10-15 (3e1e3200).
+export const PVE_LAST_UPDATED = '2026-12-03';
+export const PVE_CONTENT_CHANGED = '2026-12-03';
