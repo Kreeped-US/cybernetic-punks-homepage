@@ -7,6 +7,27 @@ Newest entries on top.
 
 ---
 
+## 2026-12-03 -- Brief 501 - Private advisor_anon_usage table: DDL file (NOT run; the operator runs it)
+
+- Sources of this entry: operator statements are recorded as the operator's statements.
+- Operator decisions (2026-12-03, as stated in Briefs 499 and 501 and the answers to the Brief 499 questions):
+  - Try the Marathon advisor without the sign-in wall. Signed-out generates are limited to 3 per visitor per day, with an overall cap of 40 per day.
+  - The counter lives in a PRIVATE table, not site_events. site_events is publicly readable: anon SELECT was kept on 2026-09-30 for three public counters.
+  - The visitor is identified by a keyed hash (HMAC) of the IP plus the UTC date, no user-agent, never a raw IP. The key is ADVISOR_ANON_SECRET, which the operator adds in Vercel (Production) after the table exists.
+- Files:
+  - docs/migrations/2026-12-03-advisor-anon-usage.sql (sha256 f42184e7742a213c57991b79752a50572791794334ed16d920b1966c07e72f1b)
+  - docs/migrations/2026-12-03-advisor-anon-usage-verify.sql, SELECT only (sha256 58d979d0fe9d3ad64ba3249d55a6aa1533a23e96ee7213e9586ce9a5df71da06)
+- The operator runs the SQL in the Supabase SQL editor. Plain Run, never Run and enable RLS: the file enables RLS itself.
+- Execution order (6 statements, each runnable alone and re-runnable): (1) CREATE TABLE, (2) index on day and visitor_hash, (3) index on day and status, (4) ENABLE ROW LEVEL SECURITY, (5) REVOKE ALL from anon and authenticated, (6) GRANT SELECT, INSERT, UPDATE to service_role. Then the verify file.
+- Security: RLS on with no policies; anon and authenticated hold no grants; service_role bypasses RLS.
+- Statement 6 is an addition to the Brief 501 spec. Supabase stopped granting API access on new public tables by default for existing projects on 2026-10-30 (supabase.com changelog 45329). In the replay with the new defaults, service_role got "permission denied" without it.
+- Replay (PGlite, PostgreSQL 18.3, empty schema, under the old and the new default grants): every statement ran alone, twice; default INSERT accepted; invalid status rejected; anon and authenticated denied. Not tested: the production Postgres version and its actual role settings.
+- Retention: none for now. The hash includes the UTC date, so rows cannot be linked across days. A cleanup of rows older than 30 days is a later item.
+- Pending: (1) The operator runs the DDL, then a verification brief. (2) The operator adds ADVISOR_ANON_SECRET in Vercel. (3) The Brief 499 code is committed only after both the DDL run and its verification.
+- No DB writes by the executor, no model calls, no IndexNow, no Request Indexing, no callofduty.com, x.com or youtube.com fetch.
+
+---
+
 ## 2026-12-03 -- Briefs 489-497 - Marathon PvE hub, advisor product direction, Symbiosis Dec 3 preview block (operator DB run, verified)
 
 - Sources of this entry: operator statements are recorded as the operator's statements. Findings are from read-only checks on 2026-12-03 (Briefs 489, 492, 493, 497).
