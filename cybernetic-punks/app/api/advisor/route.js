@@ -13,16 +13,19 @@ import { checkRateLimit } from '@/lib/rateLimit';
 import { checkFeatureAccess } from '@/lib/entitlements';
 import { generateBuild, SHELLS } from '@/lib/advisor/generateBuild';
 import { withBuildLabel } from '@/lib/advisor/advisorLabel';
+import { anonUsageStore, runAnonGenerate, utcDay, visitorHash } from '@/lib/advisor/anonGenerate';
 
-// SECURITY (audit #2): this route makes a PAID Claude call per request. It is
-// gated on the cp_player_id session cookie (same pattern as /api/audit and
-// /api/ask-editor) so it can't be triggered anonymously, plus a per-player
-// rate limit as defense-in-depth. Tunable: 10 builds / 60s is generous for a
+// SECURITY (audit #2): this route makes a PAID Claude call per request. Signed-in
+// callers are gated on the session, plus a per-player rate limit as defense-in-depth.
+// Signed-out callers (Brief 499) must opt in with anonOk: true, which only the advisor
+// page sends, and are held to the daily limits in lib/advisor/anonGenerate.js; without
+// the flag they get 401, so BuildRefiner stays signed-in only. Tunable: 10 builds / 60s is generous for a
 // real user but stops a tight abuse loop. The injection hardening below
 // (sanitizeFreeText + <user_input> delimiters + system-prompt guard) is
 // unchanged.
 const ADVISOR_RATE_LIMIT = 10;
 const ADVISOR_RATE_WINDOW_MS = 60 * 1000;
+const ANON_BURST_LIMIT = 3; // per instance, on top of the durable daily limits
 
 // PROMPT-INJECTION HARDENING (June 8, 2026):
 // Most advisor inputs are safe by construction - `shell` is allowlisted, and
@@ -50,6 +53,44 @@ function sanitizeFreeText(value, maxLen) {
   return s;
 }
 
+// Client IP (Vercel sets x-forwarded-for). Used only to make the keyed visitor hash.
+function clientIp(req) {
+  const xff = req.headers.get('x-forwarded-for') || '';
+  return xff.split(',')[0].trim() || req.headers.get('x-real-ip') || null;
+}
+
+// Service client that never reuses a cached response: the anonymous counts must be live.
+function liveClient() {
+  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY, {
+    global: { fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }) },
+  });
+}
+
+// Anonymous events are written here, not through /api/track, so a visitor cannot forge them.
+// site_events is publicly readable: no visitor hash and no token counts.
+async function logAnonEvent(supabase, name, data) {
+  try {
+    const { error } = await supabase.from('site_events').insert({
+      event_name: name, event_data: { ...data, env: process.env.VERCEL_ENV || 'development' }, game_slug: 'marathon',
+    });
+    if (error) console.error('[advisor] event insert failed:', error.message);
+  } catch (e) { console.error('[advisor] event insert failed:', e.message); }
+}
+
+// A signed-out generate was not run: reply with the stored standard build for the shell (no model call).
+async function standardBuildResponse(supabase, shell, limit) {
+  if (limit !== 'burst') await logAnonEvent(supabase, 'advisor_anon_limit_hit', { limit });
+  let standard = { build: null, label: null };
+  try {
+    const { data } = await supabase.from('build_pages').select('build_json')
+      .eq('game_slug', 'marathon').eq('slug', shell.toLowerCase())
+      .is('goal', null).is('weapon_slug', null).eq('is_indexable', true).maybeSingle();
+    if (data && data.build_json) standard = await withBuildLabel(supabase, data.build_json);
+  } catch (e) { console.error('[advisor] standard build not loaded:', e.message); }
+  return Response.json({ anonLimit: limit, build: standard.build, label: standard.label },
+    { status: 429, headers: { 'Cache-Control': 'no-store' } });
+}
+
 // Per-request timing (Brief 295): ONE console.log per request, JSON on one line, durations in ms, no user data.
 // generate_ms covers generateBuild as a whole (context queries + model call + parse).
 export async function POST(req) {
@@ -63,6 +104,65 @@ export async function POST(req) {
   return res;
 }
 
+// Validated and sanitized generateBuild inputs, or null for an invalid shell. Shared by both paths.
+function advisorInputs(body) {
+  const shell = body.shell;
+  if (!shell || !SHELLS.includes(shell)) return null;
+  return {
+    shell,
+    // Free-text fields: the injection surface. Sanitize hard (strip control
+    // chars/newlines, cap length) before they ever reach the prompt.
+    playstyle: sanitizeFreeText(body.playstyle, 60) || 'balanced',
+    weaponPreference: sanitizeFreeText(body.weaponPreference, 80),
+    teamSize: sanitizeFreeText(body.teamSize, 40) || 'Solo',
+    // Key-lookup fields: validated by use (unknown value -> undefined guidance).
+    rankTarget: body.rankTarget || 'gold',
+    priority: body.priority || 'combat',
+    experienceLevel: body.experienceLevel || 'learning',
+  };
+}
+
+// Truncated/malformed model output (e.g. it hit max_tokens mid-JSON) -> a clean, specific 422 the
+// front-end shows as a friendly message. Any other error is rethrown and hits the generic 500.
+function parseFailureResponse(genErr) {
+  if (!genErr || genErr.code !== 'BUILD_PARSE_FAILED') throw genErr;
+  console.error('[advisor] parse error:', genErr.parseError, '| output length:', genErr.cleanLength);
+  return Response.json(
+    { error: 'The build generation did not complete. Please try again.' },
+    { status: 422, headers: { 'Cache-Control': 'no-store' } }
+  );
+}
+
+// Signed-out generate (Brief 499). Throws reach handleAdvisor's catch -> 500.
+async function handleAnonymous(req, body, timing) {
+  const inputs = advisorInputs(body);
+  if (!inputs) return Response.json({ error: 'Invalid shell' }, { status: 400 });
+
+  const supabase = liveClient();
+  const day = utcDay();
+  const hash = visitorHash({ secret: process.env.ADVISOR_ANON_SECRET, ip: clientIp(req), day });
+  let t = Date.now();
+  let out;
+  try {
+    out = await runAnonGenerate({
+      store: anonUsageStore(supabase), hash, day, env: process.env.VERCEL_ENV || 'development',
+      burstOk: () => checkRateLimit('advisor-anon:' + hash, ANON_BURST_LIMIT, ADVISOR_RATE_WINDOW_MS).ok,
+      generate: (opts) => generateBuild({ ...inputs, ...opts }),
+    });
+    timing.generate_ms = Date.now() - t;
+  } catch (genErr) {
+    timing.generate_ms = Date.now() - t;
+    return parseFailureResponse(genErr);
+  }
+  if (out.limit) return standardBuildResponse(supabase, inputs.shell, out.limit);
+
+  await logAnonEvent(supabase, 'advisor_anon_generate', { anon: true, model: out.usage.model, duration_ms: out.usage.duration_ms });
+  t = Date.now();
+  const payload = await withBuildLabel(supabase, out.build);
+  timing.label_ms = Date.now() - t;
+  return Response.json({ ...payload, anon: true }, { headers: { 'Cache-Control': 'no-store' } });
+}
+
 async function handleAdvisor(req, timing) {
   try {
     // Auth gate + hardening via the shared resolver. validate:true confirms the
@@ -74,8 +174,13 @@ async function handleAdvisor(req, timing) {
     // accountId-based access (4b): advisor is stateless (form inputs + game tables
     // -> Claude, no per-user data), so ANY authenticated account may use it --
     // Bungie OR Discord-only. Reject only when NEITHER identity is present.
-    if (!session || (!session.accountId && !session.playerProfileId)) {
-      return Response.json({ error: 'Not authenticated' }, { status: 401 });
+    const isAnon = !session || (!session.accountId && !session.playerProfileId);
+    if (isAnon) {
+      const anonBody = await req.json().catch(() => null);
+      if (!anonBody || anonBody.anonOk !== true) {
+        return Response.json({ error: 'Not authenticated' }, { status: 401 });
+      }
+      return await handleAnonymous(req, anonBody, timing);
     }
     // Prefer accountId; fall back to playerProfileId for an un-bridged Bungie session.
     const advisorId = session.accountId || session.playerProfileId;
@@ -104,53 +209,19 @@ async function handleAdvisor(req, timing) {
       );
     }
 
-    const body = await req.json();
-    const shell = body.shell;
-
-    if (!shell || !SHELLS.includes(shell)) {
+    const inputs = advisorInputs(await req.json());
+    if (!inputs) {
       return Response.json({ error: 'Invalid shell' }, { status: 400 });
     }
-
-    // Key-lookup fields: validated by use (unknown value -> undefined guidance).
-    const playstyle = body.playstyle;
-    const rankTarget = body.rankTarget;
-    const priority = body.priority;
-    const experienceLevel = body.experienceLevel;
-
-    // Free-text fields: the injection surface. Sanitize hard (strip control
-    // chars/newlines, cap length) before they ever reach the prompt.
-    const safePlaystyle = sanitizeFreeText(playstyle, 60) || 'balanced';
-    const safeWeaponPreference = sanitizeFreeText(body.weaponPreference, 80);
-    const safeTeamSize = sanitizeFreeText(body.teamSize, 40) || 'Solo';
 
     let build;
     t = Date.now();
     try {
-      // Same inputs (and same defaults) the route applied before extraction, so the
-      // generated build is identical to the pre-refactor path.
-      ({ build } = await generateBuild({
-        shell,
-        playstyle: safePlaystyle,
-        rankTarget: rankTarget || 'gold',
-        weaponPreference: safeWeaponPreference,
-        teamSize: safeTeamSize,
-        priority: priority || 'combat',
-        experienceLevel: experienceLevel || 'learning',
-      }));
+      ({ build } = await generateBuild(inputs));
       timing.generate_ms = Date.now() - t;
     } catch (genErr) {
       timing.generate_ms = Date.now() - t;
-      if (genErr && genErr.code === 'BUILD_PARSE_FAILED') {
-        // Truncated/malformed model output (e.g. it hit max_tokens mid-JSON). Return
-        // a clean, specific 422 the front-end shows as a friendly message, instead of
-        // letting it fall into the generic 500 below. Other throws still hit the 500.
-        console.error('[advisor] parse error:', genErr.parseError, '| output length:', genErr.cleanLength);
-        return Response.json(
-          { error: 'The build generation did not complete. Please try again.' },
-          { status: 422, headers: { 'Cache-Control': 'no-store' } }
-        );
-      }
-      throw genErr;
+      return parseFailureResponse(genErr);
     }
 
     // Confidence label (Brief 293): the same loadBuildLabel the stored build pages use, run on this build

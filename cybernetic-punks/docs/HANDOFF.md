@@ -7,6 +7,28 @@ Newest entries on top.
 
 ---
 
+## 2026-12-03 -- Brief 499 - Marathon advisor without the sign-in wall: 3 signed-out builds a day (code; needs the Brief 501 table)
+
+- Sources of this entry: operator statements are recorded as the operator's statements.
+- Operator decisions (2026-12-03): try the Marathon advisor without the sign-in wall; 3 signed-out generates per visitor per day (operator-approved); 40 per day overall as a bot safeguard, adjustable; counter in the private advisor_anon_usage table; hash the IP only; replace the signed-out notice; retries off for signed-out builds; BuildRefiner stays signed-in only.
+- Requires, before it works: the Brief 501 DDL run and verified, and ADVISOR_ANON_SECRET in Vercel (Production). Without either, signed-out visitors get the standard build.
+- Design (lib/advisor/anonGenerate.js, called by app/api/advisor/route.js):
+  - Visitor key: HMAC-SHA256 of the IP plus the UTC date. The raw IP is never stored.
+  - Order: burst guard (3 per 60 seconds, per instance), insert a reserved row, visitor count (3), overall count (40), then the model call. Over a limit, the row is marked failed and does not count.
+  - Fail closed: a missing secret, IP or table, or any counter error, means no model call.
+  - A model call that errors is marked failed and does not count. A call the model answered but whose answer could not be used is marked done and counts, because it was billed; otherwise input that forces unusable answers would allow unlimited paid calls.
+  - The advisor page sends anonOk: true. A signed-out request without it still gets 401, which is what BuildRefiner relies on.
+- When blocked: HTTP 429 with the stored standard build, shown inline with its label and no date. The daily-limit wording appears only when a daily limit was reached; other blocks say signed-out builds are not available right now.
+- Events, written by the server: advisor_anon_generate (anon, model, duration_ms) and advisor_anon_limit_hit (which limit; not for the burst guard). They are not in the /api/track allowlist, so visitors cannot forge them. No hash or token count goes to site_events. The client still fires advisor_generate for each build shown.
+- Cost logging: model, input_tokens, output_tokens and duration_ms go to advisor_anon_usage. Open: the real cost per generate stays unknown until those rows accumulate. Signed-in generates are still not logged.
+- Known limits: people on a shared network share the 3 builds; someone with many IPs is held only by the overall 40.
+- Deliberately not changed: signed-in limits, model call and events; BuildRefiner; the cron; stored builds; stat tables; sitemap; metadata.
+- Verification: full suite 1749 pass, 0 fail (1725 before); npm run build exit 0. No build was generated, and the page was not opened in a browser (local pages write to production site_events).
+- Pending: (1) Dec 8 flip brief. (2) Dec 8 data refresh. (3) Root page plan. (4) No IndexNow until the operator's exact words "GO submit".
+- No DB writes, no model calls, no IndexNow, no Request Indexing, no callofduty.com, x.com or youtube.com fetch.
+
+---
+
 ## 2026-12-03 -- Brief 501 - Private advisor_anon_usage table: DDL file (NOT run; the operator runs it)
 
 - Sources of this entry: operator statements are recorded as the operator's statements.

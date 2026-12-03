@@ -5,6 +5,7 @@ import { useIsMobile } from '@/lib/useIsMobile';
 import { track } from '@/lib/useTrack';
 import { createClient } from '@supabase/supabase-js';
 import BuildLabelNote from '@/components/marathon/BuildLabelNote';
+import StandardBuildFallback from './StandardBuildFallback';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -179,7 +180,17 @@ export function readAdvisorResponse(bodyText) {
   if (!json || typeof json !== 'object') throw new Error(ADVISOR_BAD_RESPONSE_MESSAGE);
   if (json.error) throw new Error(json.error);
   if (!json.build || typeof json.build !== 'object') throw new Error(ADVISOR_BAD_RESPONSE_MESSAGE);
-  return { build: json.build, label: json.label || null };
+  var out = { build: json.build, label: json.label || null };
+  if (json.anon) out.anon = true; // generated signed out -> the result view adds one line about the limit
+  return out;
+}
+
+// A signed-out generate that was not run (Brief 499) -> { limit, build, label }, else null.
+export function readAnonLimit(bodyText) {
+  try {
+    var json = JSON.parse(bodyText);
+    return json && json.anonLimit ? { limit: json.anonLimit, build: json.build || null, label: json.label || null } : null;
+  } catch (e) { return null; }
 }
 
 var LOADING_CSS = [
@@ -267,9 +278,12 @@ export default function AdvisorClient({ urlShell, profilePrefill, shells, initia
   var [stickyVisible, setStickyVisible] = useState(false);
   // Anonymous path (client-side only; SSR renders neither, so the page's server HTML is unchanged):
   //   signedIn: null = unknown/SSR, true, false (from /api/account/me on mount) -> gates the anon notice.
-  //   fallbackShell: set on a 401 generate -> shows the canonical-build + sign-in fallback for that shell.
+  //   fallbackShell: set when a signed-out generate was not run -> shows the standard build for that shell.
+  //   standard: { limit, build, label } from /api/advisor for that fallback. anonResult: result made signed out.
   var [signedIn, setSignedIn] = useState(null);
   var [fallbackShell, setFallbackShell] = useState(null);
+  var [standard, setStandard] = useState(null);
+  var [anonResult, setAnonResult] = useState(false);
   var noticeShownRef = useRef(false);
   var draftRestoredRef = useRef(false);
 
@@ -388,8 +402,9 @@ export default function AdvisorClient({ urlShell, profilePrefill, shells, initia
       teamSize:         cfg.teamSize || teamSize,
       priority:         cfg.priority || priority,
       experienceLevel:  cfg.experienceLevel || experienceLevel,
+      anonOk:           true, // opts in to the limited signed-out path; ignored when signed in
     };
-    setPhase('loading'); setElapsed(0); setError(null); setBuild(null); setBuildLabel(null); setFallbackShell(null);
+    setPhase('loading'); setElapsed(0); setError(null); setBuild(null); setBuildLabel(null); setFallbackShell(null); setStandard(null); setAnonResult(false);
     // httpStatus captures the outcome for the failure event: the HTTP code once the response
     // returns, or 'network' if fetch itself rejects (offline / DNS / CORS) before a response.
     var httpStatus = 'network';
@@ -406,8 +421,19 @@ export default function AdvisorClient({ urlShell, profilePrefill, shells, initia
       httpStatus = res.status;
       // Read as text, then parse: a non-JSON body (a platform 504 page) or a reply with no build gives a
       // readable message, never a raw parse error or a blank result.
-      var result = readAdvisorResponse(await res.text());
+      var bodyText = await res.text();
+      var limited = readAnonLimit(bodyText);
+      if (limited) {
+        clearTimeout(abortTimer);
+        setStandard(limited);
+        setFallbackShell(shellToUse);
+        track('advisor_anon_fallback_shown', { shell: shellToUse });
+        setPhase('input');
+        return;
+      }
+      var result = readAdvisorResponse(bodyText);
       clearTimeout(abortTimer);
+      setAnonResult(!!result.anon);
       setBuild(result.build);
       setBuildLabel(result.label); // null -> no label shown
       setPhase('result');
@@ -553,26 +579,16 @@ export default function AdvisorClient({ urlShell, profilePrefill, shells, initia
               unchanged). Signed-in users (signedIn === true) and the unknown/SSR state see nothing. */}
           {signedIn === false && !fallbackShell && (
             <div style={{ marginTop: 16, padding: '11px 15px', background: 'rgba(255,136,0,0.06)', border: '1px solid rgba(255,136,0,0.25)', borderLeft: '3px solid #ff8800', borderRadius: '0 3px 3px 0', fontSize: 12.5, color: 'rgba(255,255,255,0.75)', lineHeight: 1.6 }}>
-              Personalized builds need a free account (sign in with Discord).{' '}
-              <Link href="/join?intent=marathon" onClick={function() { onSignIn('notice'); }} style={{ color: '#ff8800', fontWeight: 700, textDecoration: 'none' }}>Sign in</Link>
-              {selectedShell ? (
-                <>{', or '}<Link href={'/marathon/tools/build/' + selectedShell.toLowerCase()} style={{ color: '#ff8800', fontWeight: 700, textDecoration: 'none' }}>see the standard {selectedShell} build</Link>{'.'}</>
-              ) : '.'}
+              Signed-out builds are limited to 3 a day.{' '}
+              <Link href="/join?intent=marathon" onClick={function() { onSignIn('notice'); }} style={{ color: '#ff8800', fontWeight: 700, textDecoration: 'none' }}>A free account</Link>{' removes that limit.'}
             </div>
           )}
 
-          {/* 401 fallback: an anonymous generate attempt -> the verified canonical build for the
-              chosen shell + a sign-in CTA (inputs are saved to sessionStorage on the click). */}
+          {/* Signed-out generate not run: the stored standard build for the chosen shell, inline, plus a
+              sign-in link (inputs are saved to sessionStorage on the click). */}
           {fallbackShell && (
-            <div style={{ marginTop: 16, padding: '14px 16px', background: 'rgba(255,136,0,0.07)', border: '1px solid rgba(255,136,0,0.3)', borderLeft: '3px solid #ff8800', borderRadius: '0 3px 3px 0' }}>
-              <div style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.82)', lineHeight: 1.6, marginBottom: 12 }}>
-                Sign in free to tailor this to your playstyle, rank and team size. Meanwhile, view the standard {fallbackShell} build.
-              </div>
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <Link href="/join?intent=marathon" onClick={function() { onSignIn('fallback'); }} style={{ padding: '10px 18px', background: '#ff8800', color: '#121418', borderRadius: 2, fontSize: 11, fontWeight: 800, letterSpacing: 1, textDecoration: 'none' }}>Sign in free &rarr;</Link>
-                <Link href={'/marathon/tools/build/' + fallbackShell.toLowerCase()} style={{ padding: '10px 18px', background: 'transparent', color: '#ff8800', border: '1px solid rgba(255,136,0,0.4)', borderRadius: 2, fontSize: 11, fontWeight: 800, letterSpacing: 1, textDecoration: 'none' }}>See the standard {fallbackShell} build &rarr;</Link>
-              </div>
-            </div>
+            <StandardBuildFallback shell={fallbackShell} limit={standard && standard.limit} build={standard && standard.build}
+              label={standard && standard.label} accent={accentColor} onSignIn={function() { onSignIn('fallback'); }} />
           )}
 
           <AdvisorErrorBox message={error} />
@@ -1169,6 +1185,12 @@ export default function AdvisorClient({ urlShell, profilePrefill, shells, initia
               </Link>
             </div>
           </div>
+
+          {anonResult && (
+            <div style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.75)', lineHeight: 1.6, margin: '0 0 12px' }}>
+              Generated for you now. Signed-out builds are limited to 3 a day, and a free account removes that limit.
+            </div>
+          )}
 
           {/* ══ SHARE ══════════════════════════════════════════ */}
           <div className="result-block" style={{ animationDelay: '0.3s' }}>

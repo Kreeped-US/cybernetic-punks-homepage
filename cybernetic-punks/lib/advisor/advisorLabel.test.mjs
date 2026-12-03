@@ -103,7 +103,7 @@ test('a build that names no parts gives label null with its own logged reason', 
 test('/api/advisor returns the withBuildLabel body after generateBuild, through the service client', () => {
   const src = readFileSync(path.resolve('app/api/advisor/route.js'), 'utf8');
   assert.ok(src.includes("import { withBuildLabel } from '@/lib/advisor/advisorLabel';"));
-  const gen = src.indexOf('await generateBuild({');
+  const gen = src.indexOf('await generateBuild(inputs)');
   const lab = src.indexOf('const payload = await withBuildLabel(gateSupabase, build);');
   const ret = src.indexOf('return Response.json(payload, {');
   assert.ok(gen > 0 && lab > gen && ret > lab, 'generateBuild -> withBuildLabel -> response');

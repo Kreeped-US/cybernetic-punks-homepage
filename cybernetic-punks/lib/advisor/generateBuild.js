@@ -442,7 +442,8 @@ export async function generateBuild(opts) {
     max_tokens: 4096,
     system: ADVISOR_SYSTEM_PROMPT,
     messages: [{ role: 'user', content: prompt }],
-  });
+  }, ...(o.maxRetries === undefined ? [] : [{ maxRetries: o.maxRetries }]));
+  if (o.onMessage) o.onMessage(message); // before parsing, so a caller can record usage of an unusable reply
 
   const text = message.content[0].text;
   const clean = text.replace(/```json|```/g, '').trim();

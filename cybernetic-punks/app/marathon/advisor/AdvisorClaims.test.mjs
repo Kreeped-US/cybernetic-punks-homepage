@@ -22,6 +22,7 @@ before(async () => {
       react: "import R from '" + reactUrl + "';\nexport const useState = R.useState;\nexport const useRef = R.useRef;\nexport const useEffect = R.useEffect;\n",
       '@/lib/useIsMobile': 'export function useIsMobile() { return false; }\n',
       '@/lib/useTrack': 'export function track() {}\n',
+      './StandardBuildFallback': 'export default function StandardBuildFallback() { return null; }\n',
       '@supabase/supabase-js': 'export function createClient() { return {}; }\n',
       '@/components/marathon/BuildLabelNote': 'export default function BuildLabelNote() { return null; }\n',
     },
