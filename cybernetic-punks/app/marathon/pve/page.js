@@ -26,7 +26,7 @@
 
 import Link from 'next/link';
 import { safeJsonLd } from '@/lib/security/safeJsonLd';
-import { PVE_FAQ_ITEMS, pveFaqSchema } from '@/lib/marathon/pveFaq';
+import { PVE_FAQ_ITEMS } from '@/lib/marathon/pveFaq';
 import { PVE_LAST_UPDATED } from '@/lib/marathon/pageDates';
 
 export const dynamic = 'force-dynamic';
@@ -230,8 +230,8 @@ export default function MarathonPveHub() {
       { '@type': 'ListItem', position: 3, name: 'PvE', item: PAGE_URL },
     ],
   };
-  // FAQ: one source (lib/marathon/pveFaq.js) feeds BOTH this JSON-LD and the visible FAQ section below.
-  var faqSchema = pveFaqSchema();
+  // FAQ: visible text only, from lib/marathon/pveFaq.js. No FAQPage JSON-LD (doctrine A1; removed in
+  // Brief 491, 2026-12-03). BreadcrumbList is the only JSON-LD on this page.
 
   var sectionWrap = { padding: '0 24px 40px', maxWidth: 1100, margin: '0 auto' };
   var h2 = { fontFamily: 'Orbitron, monospace', fontSize: 'clamp(18px,2.6vw,24px)', fontWeight: 800, color: '#fff', letterSpacing: '-0.3px', margin: '0 0 6px' };
@@ -240,7 +240,6 @@ export default function MarathonPveHub() {
   return (
     <main style={{ background: BG, minHeight: '100vh', color: '#fff', paddingTop: 48, paddingBottom: 60, fontFamily: 'system-ui, sans-serif' }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(faqSchema) }} />
 
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" style={{ padding: '12px 24px', maxWidth: 1100, margin: '0 auto', display: 'flex', gap: 8, fontSize: 10, letterSpacing: 1.5, fontFamily: 'monospace', fontWeight: 700 }}>
@@ -359,7 +358,7 @@ export default function MarathonPveHub() {
         </div>
       </section>
 
-      {/* FAQ -- visible, from the same PVE_FAQ_ITEMS array that feeds the JSON-LD (same card pattern as
+      {/* FAQ -- visible only, from PVE_FAQ_ITEMS; no FAQPage JSON-LD (doctrine A1, Brief 491) (same card pattern as
           the FAQ on /marathon/modes/vault-breaker, the page this one shares its design tokens with). */}
       <section style={sectionWrap}>
         <h2 style={h2}>FAQ</h2>

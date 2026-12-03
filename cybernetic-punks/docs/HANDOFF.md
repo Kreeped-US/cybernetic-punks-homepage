@@ -7,6 +7,27 @@ Newest entries on top.
 
 ---
 
+## 2026-12-03 -- Brief 491 - /marathon/pve: FAQPage JSON-LD removed (doctrine A1), FAQ answer 2 reworded
+
+- Sources of this entry: operator statements are recorded as the operator's statements.
+- Decision (operator, 2026-12-03, as stated in Brief 491): do the queued A1 removal now.
+- Doctrine A1 (docs/doctrine-v3-amendments.md): "No FAQPage markup, on any page, any game." Visible FAQ content is fine; the schema block is not.
+- Closes, by reference (the old entries are not edited): the 2026-09-22 "FAQPage sweep + parked post-freeze cleanup" POST-OCT-20 TODO; item 1 of the 2026-10-15 23:10Z "SEO audit findings and operator actions" queue (remove the /marathon/pve FAQPage JSON-LD and pveFaqSchema, update test (c), keep the visible FAQ, reword answer 2); and the Brief 376 (2026-11-12) open item "the FAQPage JSON-LD (doctrine A1)".
+- Changed:
+  - app/marathon/pve/page.js: the FAQPage script tag and the pveFaqSchema import and call are removed. BreadcrumbList is the only JSON-LD. The visible FAQ still renders from PVE_FAQ_ITEMS, unchanged in markup.
+  - lib/marathon/pveFaq.js: pveFaqSchema deleted (no other importer in app, lib, components or scripts). Header comment now says the A1 removal is done.
+  - FAQ answer 2 reworded in our own words, no quotation marks, attributed to Bungie, future tense kept. Old: "Yes. Bungie confirmed Marathon's first permanent PvE experience -- a new way to explore and progress beyond the extraction loop -- arriving with Symbiosis on December 8, 2026." New: "Yes. Bungie says Marathon is getting its first permanent PvE experience, a lasting mode rather than a limited-time event, and that it gives players a way to explore and progress outside the usual PvPvE extraction matches. It is due to arrive with the Symbiosis update on December 8, 2026." The CONFIRMED card quote is unchanged.
+  - Tests: pveFaq.test.mjs (b) keeps the visible-FAQ checks (its JSON-LD parts moved out); (c) now asserts no FAQPage JSON-LD (rendered JSON-LD types exactly BreadcrumbList), pveFaqSchema gone, and the visible questions rendered; the 958-character production pin is dropped. (a) and (d) unchanged. pageDates.test.mjs: the pve JSON-LD type list is now BreadcrumbList only.
+  - PVE_LAST_UPDATED and PVE_CONTENT_CHANGED stay 2026-12-03 (already that date from Brief 490), so no date or date-test change.
+- Sitewide check: no other FAQPage emitter in app, lib or components; every other FAQPage match is a comment. No other FAQ-type schema (Question, QAPage, HowTo) found. The /dmz FAQPage noted in docs/dmz-demand-map.md was removed 2026-07-29 per that doc; app/dmz/page.js now has only a comment.
+- Verification: full suite 1725 pass, 0 fail before and after (test c replaced, not added); npm run build exit 0.
+- Deliberately not changed: FAQ answers 1 and 3; the title, meta, OG and twitter text; the pre-launch wording, pills and countdown (the Dec 8 flip is a separate brief).
+- Brief 490 live check (2026-12-03T14:44Z, read-only): commit 050d8958, deploy dpl_4Sg4hsND8VvFvUX13CpzcwV5mmAj; all five checks passed: HTTP 200, robots "index, follow", meta with "Challenge Runs"; new text present and the stale lines absent; FAQPage JSON-LD then still 958 characters; sitemap-marathon-entities lastmod 2026-12-03; the Symbiosis page link returns 200.
+- Pending: (1) Dec 8 flip brief (pills, "not live yet", "pre-launch", FAQ tense). (2) The Nightfall page links here after Dec 7 ("Symbiosis is now live"). (3) The meta description still says "Run Kits", which the page body no longer uses. (4) The countdown flips at 2026-12-08T17:00Z while the developer states 10AM PT (18:00Z). (5) No IndexNow until the operator's exact words "GO submit".
+- No DB writes, no model calls, no IndexNow, no Request Indexing, no callofduty.com, x.com or youtube.com fetch.
+
+---
+
 ## 2026-12-03 -- Brief 490 - /marathon/pve updated to the developer's Dec 1-2 text (page stays pre-launch; no flip, no FAQ change)
 
 - Sources of this entry: operator statements are recorded as the operator's statements.

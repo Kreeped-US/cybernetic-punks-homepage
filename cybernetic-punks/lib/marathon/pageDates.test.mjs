@@ -44,7 +44,8 @@ test('nightfall: dateModified = CONTENT_CHANGED; visible label reads LAST_UPDATE
 test('pve: no WebPage JSON-LD (unchanged, so no dateModified); visible label reads LAST_UPDATED; sitemap imports the constant', async () => {
   const mod = await loadComponent('app/marathon/pve/page.js');
   const html = render(mod.default);
-  assert.deepEqual(ld(html).map((x) => x['@type']).sort(), ['BreadcrumbList', 'FAQPage']);
+  // Brief 491 (doctrine A1): the FAQPage JSON-LD was removed; BreadcrumbList is the only JSON-LD.
+  assert.deepEqual(ld(html).map((x) => x['@type']).sort(), ['BreadcrumbList']);
   // Brief 376: three sources now, so the footer says "sources". The footer phrase with the date appears once.
   // The bare date is not counted: 2026-11-12 also appears in the Dev Deep Dive source entry ("checked 2026-11-12").
   const footer = 'last checked against the sources ' + PVE_LAST_UPDATED;

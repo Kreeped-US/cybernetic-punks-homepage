@@ -1,13 +1,13 @@
 // lib/marathon/pveFaq.js
-// The /marathon/pve FAQ -- ONE source for both the visible FAQ section and the FAQPage JSON-LD
-// (app/marathon/pve/page.js), so the two cannot drift. Lives in lib/ because a Next.js page module
-// may not export extra names. Every answer is Bungie-sourced: the Sep 14, 2026 "Nightfall Refresh and
-// Symbiosis" dev update (and, for the Dec 8 date, the Oct 6 roadmap). Strings are byte-identical to
-// what the page emitted before 2026-10-15.
+// The /marathon/pve FAQ -- the single source for the visible FAQ section (app/marathon/pve/page.js).
+// Lives in lib/ because a Next.js page module may not export extra names. Every answer is Bungie-sourced:
+// the Sep 14, 2026 "Nightfall Refresh and Symbiosis" dev update (and, for the Dec 8 date, the Oct 6 roadmap).
 //
-// DOCTRINE NOTE: doctrine A1 bans @type:FAQPage sitewide (docs/HANDOFF.md). This page re-added one on
-// 2026-09-14. It is kept byte-identical for now only because JSON-LD is frozen until after Oct 20;
-// removing it (and keeping the visible FAQ) is a post-Oct-20 item.
+// DOCTRINE A1 (no FAQPage markup, on any page, any game; docs/doctrine-v3-amendments.md): DONE in Brief 491
+// (2026-12-03). The FAQPage JSON-LD this page re-added on 2026-09-14 is removed, together with the
+// pveFaqSchema helper that built it. The visible FAQ stays. Do not re-add FAQPage schema here.
+// Brief 491 also reworded answer 2 in our own words (no quotation marks): the old text matched an earlier
+// misquote of Bungie (flagged in Brief 72). Answers 1 and 3 are unchanged.
 
 export const PVE_FAQ_ITEMS = [
   {
@@ -16,20 +16,10 @@ export const PVE_FAQ_ITEMS = [
   },
   {
     q: 'Is Marathon getting a PvE mode?',
-    a: 'Yes. Bungie confirmed Marathon\'s first permanent PvE experience -- a new way to explore and progress beyond the extraction loop -- arriving with Symbiosis on December 8, 2026.',
+    a: 'Yes. Bungie says Marathon is getting its first permanent PvE experience, a lasting mode rather than a limited-time event, and that it gives players a way to explore and progress outside the usual PvPvE extraction matches. It is due to arrive with the Symbiosis update on December 8, 2026.',
   },
   {
     q: 'What is Marathon Symbiosis?',
     a: 'Symbiosis is Marathon\'s December 8, 2026 update. Bungie says it brings the first permanent PvE experience, a refreshed Perimeter zone, a new Runner shell, a social space with a firing range, an experimental Team Deathmatch mode, and onboarding improvements.',
   },
 ];
-
-// Same shape and key order as the object the page built inline before, so safeJsonLd output is unchanged.
-export function pveFaqSchema() {
-  return {
-    '@context': 'https://schema.org', '@type': 'FAQPage',
-    mainEntity: PVE_FAQ_ITEMS.map(function (f) {
-      return { '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } };
-    }),
-  };
-}
