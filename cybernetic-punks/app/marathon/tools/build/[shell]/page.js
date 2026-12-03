@@ -101,7 +101,7 @@ export async function generateMetadata({ params }) {
   const title = name + ' Build — Marathon Season 2';
   const description =
     'The best Marathon ' + name + ' loadout: ' + primary +
-    ', plus weapon mods, shell cores, implants, and a Cradle stat plan - built from our Marathon data, with unconfirmed values left out.';
+    ', plus weapon mods, shell cores, implants, and a Cradle stat plan - built from our Marathon data, with unverified numbers withheld.';
   const url = BASE + '/marathon/tools/build/' + shell;
   return {
     title,
@@ -159,8 +159,8 @@ export default async function BuildPage({ params }) {
             A complete Marathon {name} loadout — primary and secondary weapons, weapon mods, shell cores,
             implants, and a{' '}
             <Link href="/marathon/cradle" style={{ color: accent, textDecoration: 'none' }}>Cradle stat-track plan</Link>{' '}
-            — engineered from the {name}&rsquo;s playstyle and built from our Marathon data, with unconfirmed
-            values left out. Browse the full{' '}
+            — engineered from the {name}&rsquo;s playstyle and built from our Marathon data. Unverified numbers are
+            withheld from the build engine, and the build carries a label showing how many of its parts are verified, where that can be worked out. Browse the full{' '}
             <Link href={'/marathon/shells/' + shell} style={{ color: 'rgba(255,255,255,0.65)', textDecoration: 'underline' }}>{name} shell data</Link>{' '}
             and every <Link href="/marathon/weapons" style={{ color: 'rgba(255,255,255,0.65)', textDecoration: 'underline' }}>weapon</Link> behind these picks.
           </p>

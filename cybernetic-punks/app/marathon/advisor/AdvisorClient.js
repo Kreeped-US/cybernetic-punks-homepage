@@ -511,7 +511,7 @@ export default function AdvisorClient({ urlShell, profilePrefill, shells, initia
               <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.4)', lineHeight: 1.6, maxWidth: 520, margin: 0 }}>
                 {isPrefilled
                   ? 'We\'ve pre-filled your profile preferences. Tweak anything, then let the build engine assemble the full loadout — including a Cradle stat plan.'
-                  : 'Tell us your shell and playstyle. Get a complete loadout — weapons, mods, cores, implants, and a Cradle stat plan — engineered from live meta data.'}
+                  : 'Tell us your shell and playstyle. Get a complete loadout — weapons, mods, cores, implants, and a Cradle stat plan — built from our Marathon game data.'}
               </p>
             </div>
 

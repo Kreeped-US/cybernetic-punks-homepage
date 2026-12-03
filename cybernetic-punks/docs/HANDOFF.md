@@ -7,6 +7,27 @@ Newest entries on top.
 
 ---
 
+## 2026-12-03 -- Brief 494 - Marathon advisor and build pages: two inaccurate claims corrected (no behavior change)
+
+- Sources of this entry: operator statements are recorded as the operator's statements.
+- Decision (operator, 2026-12-03, as stated in Brief 494): fix the Marathon advisor claims found in Brief 493 section 5. A protective accuracy correction.
+- Why: generateBuild reads only six stat tables (mod, core, implant, shell, weapon, cradle) and never meta_tiers (app/api/cron/build-refresh/route.js:9-11), so "live meta data" was false. honestNumber (lib/verification.js:102-104) withholds unverified numbers from the build engine, but unverified parts can still be picked and labeled Unconfirmed, so "unconfirmed values left out" overstated it.
+- Changed (wording only):
+  - app/marathon/advisor/AdvisorClient.js:514 (hero subheading): "engineered from live meta data." to "built from our Marathon game data."
+  - app/marathon/advisor/page.js:104 (WebApplication JSON-LD description): "drawn from live meta data." to "drawn from our Marathon game data."
+  - app/marathon/advisor/page.js:248 (intro): "- built from our Marathon data, with unconfirmed values left out." to "- built from our Marathon data. Unverified numbers are withheld from the build engine, and builds carry a label showing how many of their parts are verified, where that can be worked out."
+  - app/marathon/tools/build/[shell]/page.js:104 and [shell]/[weapon]/page.js:119 (meta, OG and twitter description): "with unconfirmed values left out." to "with unverified numbers withheld." Same length (33 characters each); the 14 descriptions stay 174 to 207 characters (unchanged, computed from the live build_pages rows 2026-12-03T16:12Z).
+  - The same two pages, visible intro (:162-163 and :177-178): "built from our Marathon data, with unconfirmed values left out." to "built from our Marathon data. Unverified numbers are withheld from the build engine, and the build carries a label showing how many of its parts are verified, where that can be worked out."
+  - [shell]/[weapon]/page.js header comment: the stale "ZERO today (no variants seeded ...)" now says WS1b seeded 6 variants (6 of 14 build_pages rows have weapon_slug, read 2026-12-03). Comment only.
+- Not changed: behavior, the stored builds, the 401 route, the cron, any DB value, titles, the meta descriptions apart from the phrase above. No test pinned these strings.
+- Other "live meta" uses, report only: the shells hub (app/marathon/shells/page.js:41 reads meta_tiers) and the sitrep (app/marathon/sitrep/page.js:109 reads meta_tiers) do read meta_tiers, so "LIVE META DATA" there refers to real data. The shells hub label says "7 RUNNER SHELLS" while shell_stats has 8 rows (pre-existing, noted in Brief 472).
+- Stored builds labeled Unconfirmed (HANDOFF 2026-11-03, Brief 283 checks): recon, recon/longshot, thief, triage, each held back by one part (Hardline PR). Not re-read here.
+- Verification: full suite 1725 pass, 0 fail (1725 before); npm run build exit 0.
+- Pending: (1) Sign-in wall removal via the stored build shown inline as the first result (Brief 493 option b). (2) Article call-to-action gap: 3,216 advisor_cta_impression to 1 advisor_cta_click since 2026-09-01 (Brief 493). (3) Dec 8 data refresh: any Marathon stat-table edit marks all 14 stored builds stale and the 08:00 UTC build-refresh cron regenerates each with a paid model call. (4) No IndexNow until the operator's exact words "GO submit".
+- No DB writes, no model calls, no IndexNow, no Request Indexing, no callofduty.com, x.com or youtube.com fetch.
+
+---
+
 ## 2026-12-03 -- Brief 491 - /marathon/pve: FAQPage JSON-LD removed (doctrine A1), FAQ answer 2 reworded
 
 - Sources of this entry: operator statements are recorded as the operator's statements.

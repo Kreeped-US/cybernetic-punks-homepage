@@ -101,7 +101,7 @@ const webApplicationSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: 'Marathon Loadout Finder',
-  description: 'Marathon loadout generator. Pick your Runner shell, playstyle, and rank target, and get a complete build — primary weapon, secondary, mods, cores, implants, and a Cradle stat-track plan — drawn from live meta data.',
+  description: 'Marathon loadout generator. Pick your Runner shell, playstyle, and rank target, and get a complete build — primary weapon, secondary, mods, cores, implants, and a Cradle stat-track plan — drawn from our Marathon game data.',
   url: 'https://cyberneticpunks.com/marathon/advisor',
   applicationCategory: 'GameApplication',
   operatingSystem: 'Web',
@@ -245,7 +245,8 @@ export default async function AdvisorPage({ searchParams }) {
             playstyle, priority, and rank goal, and the advisor engineers a full build — primary
             and secondary weapons, weapon mods, shell cores, implants, and a{' '}
             <a href="/marathon/cradle" style={{ color: '#ff8800', textDecoration: 'none' }}>Cradle stat-track plan</a>{' '}
-            - built from our Marathon data, with unconfirmed values left out. Covers all eight shells, including
+            - built from our Marathon data. Unverified numbers are withheld from the build engine, and builds carry a
+            label showing how many of their parts are verified, where that can be worked out. Covers all eight shells, including
             the Season&nbsp;2 defensive shell, Sentinel.
           </p>
           <p style={{ fontSize: 14, color: 'rgba(255,255,255,0.4)', lineHeight: 1.7, maxWidth: 820, margin: 0 }}>

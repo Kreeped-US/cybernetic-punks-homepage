@@ -5,8 +5,8 @@
 // agnostic -- same component the canonical uses). Static + revalidate:false; the A5 poller
 // keeps it fresh. dynamicParams:false so only generated variants resolve; anything else 404s.
 //
-// INFRA-ONLY (WS1a): generateStaticParams reads the variant rows -- ZERO today (no variants
-// seeded; WS1b seeds the 6). So this route generates no pages yet; it exists, ready. The
+// generateStaticParams reads the variant rows. WS1b seeded 6 variants (build_pages rows with
+// weapon_slug set: 6 of 14, read 2026-12-03, Brief 493/494), so this route serves 6 pages. The
 // canonical hub route ([shell]/page.js) stays weapon_slug-IS-NULL-only, so the two routes
 // never overlap.
 
@@ -116,7 +116,7 @@ export async function generateMetadata({ params }) {
   const url = BASE + '/marathon/tools/build/' + shell + '/' + weapon;
   const description =
     'The best Marathon ' + name + ' ' + weaponName + ' loadout: ' + primary +
-    ', plus weapon mods, shell cores, implants, and a Cradle stat plan - built from our Marathon data, with unconfirmed values left out.';
+    ', plus weapon mods, shell cores, implants, and a Cradle stat plan - built from our Marathon data, with unverified numbers withheld.';
   return {
     title: variantTitle(name, weaponName),
     description,
@@ -174,8 +174,8 @@ export default async function VariantBuildPage({ params }) {
             A complete Marathon {name} loadout built around the {weaponName} — weapon mods, shell cores,
             implants, and a{' '}
             <Link href={'/marathon/tools/build/' + shell + '#cradle'} style={{ color: accent, textDecoration: 'none' }}>Cradle stat-track plan</Link>{' '}
-            — engineered from the {name}&rsquo;s playstyle and built from our Marathon data, with unconfirmed
-            values left out. See the full{' '}
+            — engineered from the {name}&rsquo;s playstyle and built from our Marathon data. Unverified numbers are
+            withheld from the build engine, and the build carries a label showing how many of its parts are verified, where that can be worked out. See the full{' '}
             <Link href={'/marathon/tools/build/' + shell} style={{ color: 'rgba(255,255,255,0.65)', textDecoration: 'underline' }}>{name} build hub</Link>{' '}
             and the <Link href="/marathon/weapons" style={{ color: 'rgba(255,255,255,0.65)', textDecoration: 'underline' }}>{weaponName}</Link> stats behind these picks.
           </p>
