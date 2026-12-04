@@ -7,6 +7,76 @@ Newest entries on top.
 
 ---
 
+## 2026-12-04 -- Briefs 513-515 - INCIDENT: Marathon tier notes showed unreleased Symbiosis changes (restore NOT yet run)
+
+- Sources of this entry: operator statements are recorded as the operator's statements. Findings are from read-only checks (Briefs 512 to 515).
+- Status: the restore SQL is written and replayed. It is NOT yet run. The operator runs it.
+- What ran: the daily /api/cron job (19:00Z). On 2026-12-03 its NEXUS editor rewrote the Marathon tier notes at 19:01:38Z.
+- Cause: the official Steam post "Marathon Symbiosis Update Preview" was accepted as a patch, because the keyword setting at lib/games/marathon.js:298 includes "update preview". The model wrote notes from the preview, and the code saved them unchecked (app/api/cron/route.js:897).
+- What changed: meta_tiers.note in 40 rows. The same run also set updated_at on those rows, added 38 routine rows to meta_tier_snapshots and created one held draft article. Tier letters did not change. No stat table was found changed. None of the 14 stored builds was regenerated.
+- Visitor impact: 42 public pages: /marathon/meta, /marathon/builds, all 8 shell pages and all 32 weapon pages. The notes sat beside the "STATS VERIFIED" badge on the tier list, and under labels such as "Owner-verified in-game (S2)" on the shell and weapon pages. Example, on the Bully SMG page: "Damage 15 to 13.5; optimal TTK now 1.0s."
+- Window: from 2026-12-03T19:01:38Z until the restore runs.
+- Contradiction: the published Symbiosis page says our weapon, shell and gear pages still show the current live values until Symbiosis launches on December 8.
+- Recovery source: one database response cached by a local build, dated 2026-12-03T16:47:16Z (file sha256 dad0948a513f4296d5a58f1fec0899f9e7c558d61ba1a9a6424f63c0deb3f47d). The homepage-data and sitrep-data responses from the same build match it, but they are not an independent source. No independent source exists: nothing in feed_items, HANDOFF, the repo or git history.
+- Matching: the ids came from the live table. The old text was matched to them by (type, name), not by id, because the cache holds no ids (operator decision, Brief 515). Both sides have 40 rows and the same 40 pairs.
+- Files:
+  - docs/migrations/2026-12-04-marathon-tier-notes-restore.sql (sha256 3106e4c9c27ed102e4bfa730f5376a8c1fae99046e94a9f320c4ffa6d5993dca): 1 statement. It updates only the note column, and only where the id, type, name and md5 of the current note all match.
+  - docs/migrations/2026-12-04-marathon-tier-notes-restore-verify.sql (sha256 d1f7f4c627b3ef71d187155993e1184a8012c9a9764f116bfb31b9ea9f61f40b): 4 SELECT statements.
+- Replay (PGlite, copy of the live table): 40 rows restored, each equal to the cached text byte for byte; a second run changes 0; a row whose note, name, type or id differs is left untouched.
+- Dates: the statement does not touch updated_at. No trigger on meta_tiers is recorded in the repo, and the stored values look app-written, so updated_at should stay 2026-12-03T19:01:38Z. The last-modified date on /marathon/meta and /marathon/builds would then stay there too. The first verify statement lists any trigger. Nothing is backdated.
+- Open:
+  - (1) The operator runs the restore, then the verify file.
+  - (2) Code guard so a preview cannot rewrite tier notes (separate brief). It must not block the real December 8 patch notes.
+  - (3) The held draft marathon-symbiosis-patch-notes-shell-tier-shifts-854k claims nine tier moves that did not happen (Brief 512).
+- By the executor: no DB writes, no model calls, no cron triggers, no IndexNow.
+
+The 40 rows (md5 of the old note, md5 of the December 3 note):
+
+| id | type | name | old note md5 | Dec 3 note md5 |
+|---|---|---|---|---|
+| dd3e1f5c-03bd-4515-8567-896e1afd414b | shell | Assassin | 80c7825c35a011f1212fcf3713539e57 | 496a76d96f83c1c4532fd64b1ac9bad2 |
+| 6d5f73cb-bbed-435c-a43a-256890e8d9a9 | shell | Destroyer | ace67cb4bf646aa125be54aeb748550b | fe8ce933c98fe40f9066d3994ad731ad |
+| 20ab4558-8ff9-4ceb-9433-9e2156d50c93 | shell | Recon | 7d09689f70a675c77e8b005335539225 | 874be36d97811c397317b2a66e503ad9 |
+| 824aed37-28b0-4166-a8ff-64a142776873 | shell | Rook | fe27d74c00a0c20fbea6a42ea6afa8a4 | 11ab875a42f8ab499ae2291043cb5771 |
+| de8beb82-3ba1-4ca3-bb14-0326d803bc5d | shell | Sentinel | 3cb9a704248fe93a69680d98a453f309 | 7126d3946776f0d79c63352f7de835ac |
+| 891e7e0b-32cc-44ab-be62-bd48a162c555 | shell | Thief | dcae756e5da2bc1ce40fcf3b916c96d4 | dcc1241109bd610b34acecc6fbf726cd |
+| 97b02d81-d8cf-4915-817c-bec8f2d827e6 | shell | Triage | 2fbedae6d42d0f2f049a906d78a232f3 | 0f1fb1ca9ef18bf9ff92c0756127d193 |
+| 71b4b226-2336-4b25-913d-f64212433336 | shell | Vandal | b43861ea52916a90140ce644640a5281 | 210abe8191a61e51a0ef3d2b7fc025d3 |
+| 34c75514-623c-49cf-aa4d-5868fbfa1c77 | weapon | Ares RG | 5a276a2efbd2223e7988175e0f6f039f | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| f30d5ddf-f200-4d21-ac68-97187f03a5b8 | weapon | BR33 Volley Rifle | 7f373b9701e1803ebf8aad397ee49f4c | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| 0a13763f-5472-45b8-9fa0-0b399bc6293f | weapon | BRRT SMG | 01882722df028d11271d2736880cdf59 | e270501870117e850d6e6979af0ff324 |
+| c7d3a46d-882b-47ef-a592-522ce6a9e47d | weapon | Biotoxic Disinjector | 3ce3365cf5dc9de4564a430640c0611b | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| 91ac2397-67b0-41cf-a4f9-6169c71570bf | weapon | Bully SMG | ad9e53ae1cf199ec4aa6ff177eb61f33 | 914be86c4e0c03a4f4c26b282fdccc35 |
+| f92c4c15-98fd-4b5c-bee8-6ab0f4cfda37 | weapon | CE Tactical Sidearm | ad5ae94d3cf64ab0f1a5122d1ee54a7e | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| d0a95fb3-80cf-4eb4-8f9d-708516c4746b | weapon | Conquest LMG | 9bb702e75ce216dd588da6f1092c41ba | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| 9e253820-61fb-4b72-87ba-36e4871e0923 | weapon | Copperhead RF | 6c0e9785edc819a9c2fbe72e4be1f3d8 | 4dd2acff34aa97a83978f5501ce0ce95 |
+| 48d289c6-6870-4e9b-8616-42c71ed0eb7b | weapon | D54 Battle Pistol | bc43d10f776953e9c2d2dabc0d5ad316 | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| 0717af0b-2026-41c4-bf96-8086fac9a74e | weapon | Demolition HMG | 0ef371f7dd7fbce4aad0516f38e8ffb6 | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| e7213f2a-eaaf-44c9-a8da-0fcb36685925 | weapon | Hardline PR | 6ef8d0a374cea5903e138d9365c11677 | 40d09717a145e11ea6ab31e5def98793 |
+| 454204b2-81b4-432f-bd37-950b0bb69584 | weapon | Impact HAR | e6b6e205dbbbf513760fd760b9977a59 | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| 55667faf-ea82-436e-ba96-63162c9849ce | weapon | KKV-9SD | b148465fcb035bee0336f44e53849e85 | 96c1b1f3e6965c70a68fb3c2cc4a0a90 |
+| ee8608ec-86f6-46da-a26f-8f3560b4994c | weapon | Knife | 12be1e6f454dbcc1ee3489f86ee4a8a5 | dfce83229d257b6b0739af7086691b52 |
+| 4dada867-1cdf-4eb9-a190-1fed0c88c646 | weapon | Longshot | 58a6f06e5f7e9ba67ea96904a5ebce1f | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| 6a667d85-9582-4644-93b1-6fc59934ef32 | weapon | M77 Assault Rifle | 4d05e0757c2da56216ad5d78b2f6ea5f | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| fc3b16ba-edd3-40c7-a9ea-96444949b2a4 | weapon | Magnum MC | 5f02e4cea47d72a58b90b4980e449749 | 5bfe9f07b840e60ac094f2d540c58506 |
+| 4525a689-6613-41c4-adaf-c706191080e0 | weapon | Misriah 2442 | eea48b7cde38fbccf2f09fbb61049ec5 | 87f7af8d0278754092aa7d720b5e7a9d |
+| 0ece4fd2-c780-4526-a790-276937e738d5 | weapon | Outland | b41dad184dbb101c47b8726dbb968f5d | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| d434f528-10cf-4b66-931c-bc5bd5da6be7 | weapon | Overrun AR | 7280282c5a88497b4b599c73310cb7c5 | 73b349fdb5ac75131ad2b471dfbde4b5 |
+| 851e5aee-2861-4853-b95f-26ae1ed28aee | weapon | Repeater HPR | 829efd797f48d79c135426cd7c4b3008 | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| c25aa2ad-e8f1-44a7-937e-a063aa11ba79 | weapon | Retaliator LMG | 06c451d99c61994dbc612751afab4d32 | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| 6a6cb967-b6a9-41d9-90ca-380abb13d980 | weapon | Stryder M1T | 8c96d342501646992074ec3e74e5fc45 | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| 0d81051f-91de-4439-aa55-4fac31f0356a | weapon | Twin Tap HBR | fdd5ecefba3f0fe3d102ca83be329b56 | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| f2c2bbfd-3e02-434d-92b3-3d780d97c0ba | weapon | V00 Zeus RG | 95e221b07cc76a80ae012c68cb59cd4e | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| 0bb994a1-d722-4c8b-8432-781bfd5ba0d7 | weapon | V11 Punch | 27f1014c1d623cda792539d5c56423fb | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| fed904c6-693e-4687-810e-d568b4c30c22 | weapon | V22 Volt Thrower | 42c73af7061b5f1b9e58ab9fef0f0bfd | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| 39eacbc9-6be4-40d8-bedc-6b01cf9f4d57 | weapon | V66 Lookout | 8dd6f8c881477deb4c93dda95c0ad7f8 | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| 7167eb28-4869-4b54-92ef-2d14f8a53dea | weapon | V75 Scar | d6e1d1fc6f06a803e00f1e68d8159b2f | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| e642839e-c8e0-4bb3-ae4a-93f286e9c866 | weapon | V85 Circuit Breaker | 303673d54c84022fa27d34b2a99fbb55 | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| 00387773-976b-44ac-803c-b749206be9d4 | weapon | V99 Channel Rifle | 06da232653fbdec56ce0219638aa0587 | db5d274fe712bb8dcc3cf4b41e4ac266 |
+| 77814874-e081-4ca1-b591-2a99d82d3c83 | weapon | WSTR Combat Shotgun | ed4dd6b8c84d2102f08d3edbf7daa902 | b1554cf20ce85462c4acc3e0140a4b86 |
+
+---
+
 ## 2026-12-03 -- Brief 510 - Marathon pages: five "advisor in seconds" sentences replaced (copy only)
 
 - Why: a real custom build took about 73 seconds (Briefs 501-506 entry), so "in seconds" could not be backed. Two of the sentences also said "tuned to the current meta" or "tuned to current meta"; that is removed because the generator does not read the tier list (Brief 494).
