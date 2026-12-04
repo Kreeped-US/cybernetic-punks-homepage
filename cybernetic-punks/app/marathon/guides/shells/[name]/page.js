@@ -593,7 +593,7 @@ export default async function ShellGuidePage({ params }) {
               GET A<br /><span style={{ color: shell.color }}>{shell.name.toUpperCase()} BUILD.</span>
             </div>
             <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.45)', lineHeight: 1.5 }}>
-              Our build AI will engineer a complete {shell.name} loadout — weapons, mods, implants, cores — tuned to your playstyle in seconds.
+              Our build AI will engineer a complete {shell.name} loadout — weapons, mods, implants, cores — tuned to your playstyle. A custom build takes about a minute.
             </div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>

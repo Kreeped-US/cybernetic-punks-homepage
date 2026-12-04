@@ -1244,7 +1244,7 @@ export default function MetaClient({ metaTiers, weapons, shells, modCount, recen
             <div>
               <div style={{ fontSize: 11, fontWeight: 700, color: '#ff8800', letterSpacing: 2, marginBottom: 6, textTransform: 'uppercase' }}>Not sure what to run?</div>
               <div style={{ fontSize: 14, color: 'rgba(255,255,255,0.4)', lineHeight: 1.6, maxWidth: 460 }}>
-                Our build AI engineers a complete loadout in seconds — shell, weapons, mods, cores, and implants tuned to your playstyle.
+                Our build AI engineers a complete loadout — shell, weapons, mods, cores, and implants — tuned to your playstyle. A custom build takes about a minute.
               </div>
             </div>
             <Link href="/marathon/advisor" style={{

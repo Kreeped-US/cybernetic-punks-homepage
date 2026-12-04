@@ -7,6 +7,26 @@ Newest entries on top.
 
 ---
 
+## 2026-12-03 -- Brief 510 - Marathon pages: five "advisor in seconds" sentences replaced (copy only)
+
+- Why: a real custom build took about 73 seconds (Briefs 501-506 entry), so "in seconds" could not be backed. Two of the sentences also said "tuned to the current meta" or "tuned to current meta"; that is removed because the generator does not read the tier list (Brief 494).
+- Before and after (long dashes in the code are written as hyphens here):
+  - app/marathon/builds/page.js:116, visible FAQ answer. Before: "The Loadout Finder at /advisor generates a complete loadout in seconds based on your shell, playstyle, and rank goal - weapons, mods, cores, and implants tuned to the current meta." After: "The Loadout Finder at /advisor generates a complete loadout from your shell, playstyle, and rank goal: weapons, mods, cores, and implants. A custom build takes about a minute to generate."
+  - app/marathon/builds/page.js:1011. Before: "Tell our build AI your shell and playstyle - get a complete loadout with weapons, mods, cores, and implants in seconds." After: "Tell our build AI your shell and playstyle and get a complete loadout with weapons, mods, cores, and implants. A custom build takes about a minute."
+  - app/marathon/guides/shells/[name]/page.js:596. Before: "Our build AI will engineer a complete {shell.name} loadout - weapons, mods, implants, cores - tuned to your playstyle in seconds." After: "Our build AI will engineer a complete {shell.name} loadout - weapons, mods, implants, cores - tuned to your playstyle. A custom build takes about a minute."
+  - app/marathon/intel/page.js:173, visible FAQ answer. Before: "The Loadout Finder at /advisor generates a complete loadout in seconds - pick your shell, playstyle, and rank goal, and get back weapons, mods, cores, and implants tuned to current meta." After: the same sentences as builds/page.js:116.
+  - app/marathon/meta/MetaClient.js:1247. Before: "Our build AI engineers a complete loadout in seconds - shell, weapons, mods, cores, and implants tuned to your playstyle." After: "Our build AI engineers a complete loadout - shell, weapons, mods, cores, and implants - tuned to your playstyle. A custom build takes about a minute."
+- Checks before editing:
+  - (a) Neither FAQ answer is copied anywhere else: not in JSON-LD, a shared constants file or a test fixture. Both FAQs are visible text only. No FAQPage markup exists (A1 holds).
+  - (b) No date was bumped. builds and meta take dateModified from the tier data, intel from its newest article. The meta and intel sitemap entries carry no date, and the sitemap code has no entry for /marathon/builds. The shell guides have a hand-set updated date per shell, to be moved when that shell's own prose changes; this sentence is shared text outside those blocks.
+  - (c) No test asserted the old sentences.
+- Left alone: the Wardogs Loadout Finder wording ("quick read", "SOLVED IN REAL TIME"). Its signed-out result is calculated with no model call, so it is a different claim.
+- Stored data was checked clean (Brief 509, SELECT only, 2026-12-03T23:50:47Z): 493 feed_items and 14 build_pages rows, no speed claim about the advisor.
+- Tests: new lib/marathon/advisorSpeedCopy.test.mjs covers the four files (builds/page.js holds two of the sentences); it fails on the old text of each file. Full suite 1754 pass, 0 fail (1750 before); npm run build exit 0.
+- No IndexNow was sent. No DB writes, no model calls, no Request Indexing, no callofduty.com, x.com or youtube.com fetch.
+
+---
+
 ## 2026-12-03 -- Briefs 501-506 - advisor sign-in wall removed: operator steps, first live build, timing findings
 
 - Sources of this entry: operator statements are recorded as the operator's statements. The executor verified none of them. Separately, one executor SELECT at 2026-12-03T22:09:49Z found advisor_anon_usage readable with 0 rows.
