@@ -7,6 +7,25 @@ Newest entries on top.
 
 ---
 
+## 2026-12-04 -- Brief 517 - Guard: a preview post cannot rewrite tier notes
+
+- Why: on 2026-12-03 an official "Update Preview" post counted as a patch and NEXUS rewrote the live Marathon tier notes from it (incident entry, Briefs 513-515).
+- Rule (lib/content/previewGuard.js, shared by every game): a tier regrade is blocked while the newest patch-style official post is a preview. It is based on what the post says, with no time window. A real patch that has not been regraded yet is always allowed, even if it follows or sits beside a preview.
+- What counts as a preview, in order: "preview", "sneak peek" or "first look" in the title; then "patch notes", "hotfix" or "live now" in the title means real; then "coming in" or "arrives on" in the title means preview; then a version number means real; only then the opening of the body decides, including an announced date still ahead.
+- Paths covered (app/api/cron/route.js): a new patch post, the 23-hour timer, the no-tiers and read-error fallbacks, and a NEXUS assignment. There is no separate manual trigger. The block runs last, so nothing overrides it, and it logs why.
+- When a regrade is allowed, the text of any preview still in the feed is removed from the NEXUS prompt, so the notes can only use what is live. A preview can still get a held draft article, without the instruction to adjust tiers.
+- Other games: only Marathon has a tier model (nexusTierRegrade). Wardogs also has the "update preview" keyword, but it can only trigger an article. DMZ, Bodycam and PUBG: Dead Net have no preview keyword.
+- Left out: a check on the wording of each note ("states a change as live"). It would need to judge meaning and could not be done cleanly.
+- Not covered:
+  - Full patch notes posted before the update is live are treated as real, so notes could change early. Blocking them would lose the regrade, because the patch counts as covered after one run.
+  - Official posts whose titles are not patch-style, and creator videos about unreleased changes, can still be in the prompt during a real regrade.
+  - A December 8 post is only noticed if its title has "Update" plus a version number, "patch notes", "hotfix", "update preview" or "combat tuning". This is unchanged.
+  - lib/gather/dexter-stats.js fills in missing stat values from wikis, videos and player posts. It does not read official posts and is not part of this guard.
+- Tests: app/api/cron/previewRegrade.test.mjs runs the real cron route with the database, feed and model faked. On the old code 5 of its 6 tests fail, including the December 3 incident; the sixth is the normal no-preview run, which passes on both. It includes December 3 preview, then December 8 patch notes: the regrade happens. lib/content/previewGuard.test.mjs covers the wording rules. Full suite 1765 pass, 0 fail (1754 before); npm run build exit 0.
+- No DB writes, no model calls, no cron triggers, no IndexNow.
+
+---
+
 ## 2026-12-04 -- Briefs 513-515 - INCIDENT: Marathon tier notes showed unreleased Symbiosis changes (restore NOT yet run)
 
 - Sources of this entry: operator statements are recorded as the operator's statements. Findings are from read-only checks (Briefs 512 to 515).

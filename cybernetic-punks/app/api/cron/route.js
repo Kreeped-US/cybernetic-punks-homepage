@@ -29,6 +29,7 @@ import { buildTierSnapshotRows } from '@/lib/content/tierSnapshots';
 import { nexusMaintainsTierList } from '@/lib/editors/nexusTierList';
 import { checkVoice } from '@/lib/content/voiceCheck';
 import { authorizeCron } from '@/lib/security/cronAuth';
+import { splitPreviews, withoutPreviewText } from '@/lib/content/previewGuard';
 import { isPatchCovered, siteEventMarkerExists, patchKeysFor, markPatchCovered, patchOverrideActive, patchGatedRunDecision, patchKeyColumnReady } from '@/lib/content/patchCoverage';
 
 export const dynamic = 'force-dynamic';
@@ -232,9 +233,10 @@ function normalizeTitle(t) { return (t || '').toLowerCase().replace(/\s+/g, ' ')
 
 // config (optional): the producing game. A game WITHOUT a NEXUS tier table (lib/editors/nexusTierList.js)
 // drops the "For NEXUS: adjust tier placements" line; a tier game, or a call without config, keeps it.
-function buildPatchPriorityBlock(patchItems, config) {
+// previewOnly: every item is a preview, so there are no live changes to grade.
+function buildPatchPriorityBlock(patchItems, config, previewOnly) {
   if (!patchItems || patchItems.length === 0) return '';
-  var nexusTierLine = (config === undefined || nexusMaintainsTierList(config))
+  var nexusTierLine = !previewOnly && (config === undefined || nexusMaintainsTierList(config))
     ? 'For NEXUS: adjust tier placements to account for any balance changes. '
     : '';
   return (
@@ -1206,6 +1208,12 @@ export async function GET(req) {
     var patchKeys = patchKeysFor(patchItems, { appId: patchNotesCfg.appId });
     var currentPatchKey = patchKeys.key;
 
+    // PREVIEW GUARD (Brief 517): a preview may still get an article, but it never drives a tier regrade.
+    // With no preview in the feed, releasedItems === the patch items and nothing below changes.
+    var previewSplit = splitPreviews(rawData.bungieNews, patchItems, patchNotesCfg.detection);
+    var releasedItems = previewSplit.released;
+    var regradeKeys = patchKeysFor(releasedItems, { appId: patchNotesCfg.appId });
+
     // FIX A (2026-10-01): PATCH-COVERAGE memory. hasPatch is recomputed every run from the feed +
     // a 48h window with NO memory of prior coverage, so a patch still inside that window re-forced
     // the override every cycle (the Wardogs 0.1.2 re-cover, 09-30 AND 10-01). Here we read the
@@ -1225,7 +1233,8 @@ export async function GET(req) {
       patchCoveredBy = covered.by;
     }
     var patchActive = patchOverrideActive(hasPatch, patchAlreadyCovered);
-    var patchBlock = patchActive ? buildPatchPriorityBlock(patchItems, PRODUCING_GAME) : '';
+    var articleItems = releasedItems.length > 0 ? releasedItems : patchItems;
+    var patchBlock = patchActive ? buildPatchPriorityBlock(articleItems, PRODUCING_GAME, releasedItems.length === 0) : '';
 
     if (hasPatch) {
       console.log('[CRON] Patch detected: ' + patchItems.map(function(p) { return p.title; }).join(', ') +
@@ -1236,10 +1245,10 @@ export async function GET(req) {
     }
 
     var patchAlreadyRegraded = false;
-    if (hasPatch) {
+    if (releasedItems.length > 0) {
       try {
         // Game-scoped (site_events is shared); matches the new OR legacy key. THROWS on a read error.
-        patchAlreadyRegraded = await siteEventMarkerExists(supabase, PRODUCING_GAME_SLUG, 'patch_regrade', patchKeys.keys);
+        patchAlreadyRegraded = await siteEventMarkerExists(supabase, PRODUCING_GAME_SLUG, 'patch_regrade', regradeKeys.keys);
       } catch (pdErr) {
         // FAIL-CLOSED: on a read error, treat as ALREADY regraded so a transient
         // DB hiccup does not re-run the patch-triggered regrade. The 24h-timer
@@ -1248,7 +1257,7 @@ export async function GET(req) {
         console.log('[CRON] patch_regrade dedup check failed -- failing CLOSED (treating as already regraded): ' + pdErr.message);
       }
     }
-    var patchShouldTrigger = hasPatch && !patchAlreadyRegraded;
+    var patchShouldTrigger = releasedItems.length > 0 && !patchAlreadyRegraded;
     if (hasPatch) {
       console.log('[CRON] Patch present: hasPatch=true, alreadyRegradedThisPatch=' + patchAlreadyRegraded + ', patchShouldTrigger=' + patchShouldTrigger);
     }
@@ -1303,10 +1312,18 @@ export async function GET(req) {
       regradeContext.shouldRegrade = true;
     }
 
+    // PREVIEW GUARD: runs last, so neither the 23h timer nor the fallbacks above can override it. Only a real
+    // patch that has not been regraded yet may regrade while the newest patch-style post is a preview.
+    if (previewSplit.newestIsPreview && !regradeContext.patchShouldTrigger) {
+      regradeContext.shouldRegrade = false;
+      console.log('[CRON] NEXUS tier regrade BLOCKED: the newest official patch-style post is a preview, not a live patch (' +
+        previewSplit.previews.map(function(p) { return p.title; }).join(', ') + ')');
+    }
+
     if (regradeContext.patchShouldTrigger) {
       try {
-        await supabase.from('site_events').insert({ game_slug: PRODUCING_GAME_SLUG, event_name: 'patch_regrade', event_data: { patch_key: currentPatchKey, title: (patchItems[0] && patchItems[0].title) || null } });
-        console.log('[CRON] Recorded patch_regrade marker for patch_key="' + currentPatchKey + '" -- this patch will not re-trigger regrade again');
+        await supabase.from('site_events').insert({ game_slug: PRODUCING_GAME_SLUG, event_name: 'patch_regrade', event_data: { patch_key: regradeKeys.key, title: (releasedItems[0] && releasedItems[0].title) || null } });
+        console.log('[CRON] Recorded patch_regrade marker for patch_key="' + regradeKeys.key + '" -- this patch will not re-trigger regrade again');
       } catch (prErr) {
         console.log('[CRON] Failed to record patch_regrade marker (non-fatal): ' + prErr.message);
       }
@@ -1341,6 +1358,8 @@ export async function GET(req) {
     }
 
     if (typeof prompts.NEXUS === 'string') {
+      // PREVIEW GUARD: a regrade may only use what is live, so preview text leaves the prompt first.
+      if (regradeContext.shouldRegrade) prompts.NEXUS = withoutPreviewText(prompts.NEXUS, previewSplit.previews);
       // DURABILITY GATE (input side). NEXUS = "Meta & News", the cron's churn
       // source: a detected patch injects a "cover this patch, priority over all"
       // override (the 1.1.9.1-style snapshots) and a directive-less cycle lets it
@@ -1353,7 +1372,7 @@ export async function GET(req) {
       // reset auto-lifts) -> byte-identical to before. See lib/content/durabilityGate.js.
       var nexusRestricted = isResetRestricted(PRODUCING_GAME);
       if (patchActive) { // FIX A: an already-covered patch no longer re-forces the NEXUS override
-        var nexusPatchBlock = nexusRestricted ? buildDurablePatchBlock(patchItems, PRODUCING_GAME) : patchBlock;
+        var nexusPatchBlock = nexusRestricted ? buildDurablePatchBlock(articleItems, PRODUCING_GAME) : patchBlock;
         prompts.NEXUS = nexusPatchBlock + '\n\n' + prompts.NEXUS;
       }
       prompts.NEXUS += currentTierBlock;
