@@ -7,6 +7,26 @@ Newest entries on top.
 
 ---
 
+## 2026-12-07 -- Brief 522 - /marathon/nightfall switches to "Symbiosis is now live" at 18:00Z, not 17:00Z
+
+- Change: app/marathon/nightfall/page.js WINDOW_END_ISO 2026-12-08T17:00:00Z to 2026-12-08T18:00:00Z, the developer-stated launch time (10AM PT). Nothing else on the page changed.
+- What the page shows:
+  - Before 18:00Z on Dec 8 (including 17:00Z to 18:00Z): the active view. Pills "LIVE NOW", "WEEK 9", "THROUGH DEC 7"; status "Week 9 of the Refresh - This week's sponsored zone: Sponsored Night Marsh"; lede "The Nightfall Refresh is live, running through December 7 (per the calendar in Bungie's Oct 6 roadmap post on Steam) before Symbiosis on December 8."
+  - From 18:00Z: pills "ENDED DEC 7, 2026", "SYMBIOSIS IS LIVE"; status "Symbiosis is now live" with the link "Go to the Marathon PvE hub"; lede "The Nightfall Refresh has ended and the Symbiosis update is now live."; the "SYMBIOSIS IS LIVE" handoff block.
+  - Known, not changed: from Dec 8 00:00 PT (08:00Z) until the switch, the active view still says the Refresh is live "running through December 7".
+- Other launch-time checks in the repo (not changed, for a separate decision):
+  - app/marathon/pve/page.js:44 LAUNCH_ISO 2026-12-08T17:00:00Z. Between 17:00Z and 18:00Z the countdown shows "Launching today" (it already does from 17:00Z on Dec 8 until 17:00Z on Dec 9). The staged Brief 521 moves it to 18:00Z.
+  - lib/games/announcements.js:18-19 the Symbiosis notice is by PT calendar day (showFromPT 2026-11-10, hideAfterPT 2026-12-15). Nothing changes at 17:00Z or 18:00Z; it keeps saying Bungie "has announced that the Symbiosis update launches on December 8" through Dec 15 PT.
+  - No other date check on Dec 8 in components, lib, the home page, intel pages, the sitemap or tests. app/marathon/ranked/RankedClient.js:7 notes a clock flip on Dec 8 that was removed earlier.
+- Dec 7 source for the Brief 521 link label ("The Nightfall Refresh, Oct 6 to Dec 7"): the title of the calendar image in Bungie's Oct 6 Steam post "Marathon: Nightfall Refresh and Symbiosis Roadmap", recorded in this file on 2026-10-16 as "NIGHTFALL REFRESH CALENDAR OCT.06-DEC.07". The Nightfall page already attributes Dec 7 to that calendar. No restage of Brief 521 is needed for the label.
+- Dates (lib/marathon/pageDates.js): NIGHTFALL_LAST_UPDATED stays 2026-09-17 (no source check). NIGHTFALL_CONTENT_CHANGED 2026-10-16 to 2026-12-07, the planned commit date; if the commit slips, it moves to the real date first.
+- Brief 521 (still staged in the main checkout, branch brief-521-pve-flip) also edits NIGHTFALL_CONTENT_CHANGED, pageDates.test.mjs, nightfall.test.mjs and this file. After this commit it has to be restaged on top of the new main.
+- Tests: lib/marathon/nightfall.test.mjs adds "launch switch: not live at 17:30Z on December 8, live from 18:00Z"; it fails on the old code (17:30Z showed "Symbiosis is now live"). dateModified and NIGHTFALL_CONTENT_CHANGED pins updated. Full suite 1766 pass, 0 fail; npm run build exit 0, with the preload that refuses non-GET requests to Supabase (it blocked one POST steam_snapshots; no row was written).
+- Built in the spare worktree cnp-wt-499 on branch brief-522-nightfall-1800, from main ab194d2d, so the staged Brief 521 in the main checkout was not touched.
+- No DB writes, no model calls, no cron triggers, no IndexNow.
+
+---
+
 ## 2026-12-04 -- Brief 517 - Guard: a preview post cannot rewrite tier notes
 
 - Why: on 2026-12-03 an official "Update Preview" post counted as a patch and NEXUS rewrote the live Marathon tier notes from it (incident entry, Briefs 513-515).

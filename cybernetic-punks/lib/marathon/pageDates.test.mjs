@@ -22,7 +22,8 @@ function sitemapLine(path, constName) {
 
 test('values: source-check dates unchanged, content-change dates from git, never earlier', () => {
   assert.equal(NIGHTFALL_LAST_UPDATED, '2026-09-17');
-  assert.equal(NIGHTFALL_CONTENT_CHANGED, '2026-10-16');
+  // Brief 522: the launch switch moved to 18:00Z on Dec 8, committed 2026-12-07.
+  assert.equal(NIGHTFALL_CONTENT_CHANGED, '2026-12-07');
   // Brief 490: the /marathon/pve source check and content change moved to 2026-12-03 (earlier 2026-11-12, Brief 376).
   assert.equal(PVE_LAST_UPDATED, '2026-12-03');
   assert.equal(PVE_CONTENT_CHANGED, '2026-12-03');

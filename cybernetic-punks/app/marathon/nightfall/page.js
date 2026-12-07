@@ -48,7 +48,7 @@ const PAGE_URL = 'https://cyberneticpunks.com/marathon/nightfall';
 
 // Window anchors (the only absolute dates the source states).
 const WINDOW_START_ISO = '2026-10-06T17:00:00Z'; // Nightfall Refresh begins Oct 6, 2026
-const WINDOW_END_ISO   = '2026-12-08T17:00:00Z'; // ends when Symbiosis launches Dec 8 (Refresh runs through Dec 7)
+const WINDOW_END_ISO   = '2026-12-08T18:00:00Z'; // Symbiosis launch, Dec 8 at 10AM PT (developer-stated; Brief 522, was 17:00Z). The Refresh runs through Dec 7
 const SYMBIOSIS_LABEL  = 'December 8, 2026';
 
 // Sources -- ONE definition feeding the visible source line, the footer, and the

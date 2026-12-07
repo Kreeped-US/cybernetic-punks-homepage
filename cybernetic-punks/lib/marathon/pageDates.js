@@ -15,8 +15,10 @@
 // Content changed 2026-10-16 (328f8af2, Ranked note and hero lede wording, Brief 77). Partial checks
 // after the whole-page check, which do NOT move LAST_UPDATED: 2026-10-07 (ce2977ea) four rows against
 // the Oct 6 roadmap; 2026-10-16 (328f8af2) the Ranked wording against the Sep 16 X post.
+// Content changed 2026-12-07 (Brief 522): the switch to "Symbiosis is now live" moved from 17:00Z to
+// 18:00Z on Dec 8 (10AM PT, developer-stated). No source check, so LAST_UPDATED stays.
 export const NIGHTFALL_LAST_UPDATED = '2026-09-17';
-export const NIGHTFALL_CONTENT_CHANGED = '2026-10-16';
+export const NIGHTFALL_CONTENT_CHANGED = '2026-12-07';
 
 // PVE. Source check and content change 2026-12-03 (Brief 490: the Expedition cards checked against the
 // developer's December 1 and 2 text as summarized on our Symbiosis page; Challenge Run rename, faction

@@ -56,7 +56,25 @@ test('sources: X calendar, Sep 14 dev update and Oct 6 roadmap; LAST_UPDATED sta
   for (const url of [X_CALENDAR, DEV_UPDATE, ROADMAP]) assert.ok(ld.includes('"url":"' + url + '"'), 'JSON-LD ' + url);
   assert.ok(textOf(html).includes('Marathon: Nightfall Refresh and Symbiosis Roadmap (2026-10-06)'));
   assert.ok(textOf(html).includes('Checked against source on 2026-09-17'));
-  // Brief 137: dateModified is the last content change (2026-10-16); the visible check date stays 2026-09-17.
-  assert.ok(html.includes('"dateModified":"2026-10-16"'));
+  // Brief 137: dateModified is the last content change; the visible check date stays 2026-09-17.
+  // Brief 522: the last content change is now 2026-12-07 (the launch switch moved to 18:00Z).
+  assert.ok(html.includes('"dateModified":"2026-12-07"'));
   assert.ok(!html.includes('2026-10-07'));
+});
+
+// Brief 522: the page switches to "Symbiosis is now live" at the developer-stated launch time, 10AM PT
+// (2026-12-08T18:00:00Z), not an hour early. Until then it is the active Refresh view (week 9).
+test('launch switch: not live at 17:30Z on December 8, live from 18:00Z', () => {
+  Date.now = () => Date.parse('2026-12-08T17:30:00Z');
+  const before = textOf(render(mod.default));
+  assert.ok(!/Symbiosis is now live/i.test(before), 'no "Symbiosis is now live" at 17:30Z');
+  assert.ok(!before.includes('SYMBIOSIS IS LIVE'), 'no live pill at 17:30Z');
+  assert.ok(before.includes('Week 9 of the Refresh'), 'still the week 9 view at 17:30Z');
+  for (const iso of ['2026-12-08T18:00:00Z', '2026-12-09T12:00:00Z']) {
+    Date.now = () => Date.parse(iso);
+    const after = textOf(render(mod.default));
+    assert.ok(after.includes('Symbiosis is now live'), iso + ': status line');
+    assert.ok(after.includes('SYMBIOSIS IS LIVE'), iso + ': pill');
+    assert.ok(!after.includes('Week 9 of the Refresh'), iso + ': no week view');
+  }
 });
