@@ -7,6 +7,45 @@ Newest entries on top.
 
 ---
 
+## 2026-12-08 -- Briefs 526-528 - Update 1.3.0: NEXUS regrade at 19:01Z, 8 tier notes corrected by guarded SQL (STAGED, SQL NOT RUN)
+
+- Status: three SQL files and this entry staged on branch brief-528-tier-notes-130 (from main f350aca2), NOT committed. The SQL has NOT been run. The operator runs it.
+- The 19:00Z Marathon cron ran NEXUS on the 1.3.0 post (read-only DB reads 2026-12-08 19:11Z to 22:03Z):
+  - Steam post "Marathon Update 1.3.0", 2026-12-08T18:00:08Z, JSON gid 1851095567592451, patch_key steam:3065800:1796752808. isPreviewPost false (version number in the title), so the Brief 517 guard allowed the regrade by design.
+  - cron_runs 32048011-0775-459a-bdac-b99edc734fff: 19:00:18Z to 19:02:00Z, kind all_succeeded, has_patch true, NEXUS attempted, MIRANDA skipped (self_select_no_directive).
+  - site_events patch_regrade marker 19:00:31Z (577d1254), patch_discord marker 19:00:47Z (ddb77818). meta_tiers regrade 19:01:45Z: all 40 notes rewritten by the model; tier letters and trends unchanged (38 stable, Rook and Sentinel null). 38 meta_tier_snapshots rows, regrade_id 2026-12-08T19:01:45.966Z. The letters still come from the pre-patch weapon_stats and shell_stats.
+  - By 19:11Z the run had finished, so it could not be stopped (Brief 526). For a future patch, the existing no-code switch is a site_events patch_covered row with the patch key, which can only be written once the post exists.
+- Brief 527 check of the 40 notes against the operator-pasted notes (Desktop copy, sha256 7f269be1046b83b874075f81baa9160b17cdafdd38e9855ddcff5cd7c6b34cc2): 17 rows fully in the notes; 23 describe a stat change while the letter and trend did not move; 5 add a claim not in the notes; 6 contradict the notes or our tables.
+  - The pre-regrade text was the Brief 514 restore text (old_note column of docs/migrations/2026-12-04-marathon-tier-notes-restore.sql). meta_tier_snapshots holds tiers only, no notes. Reverting is not proposed: the old text says "no change" for 23 items that 1.3.0 changed.
+- Held draft feed_items 9e3a5a87-068c-4841-8ccc-cc8e2b7eebb8, "Marathon 1.3.0 Weapon Meta: SMG TTK Reset Explained" (is_published false, gate_status clear, same patch_key):
+  - Every patch figure in it matches the notes, but its tier claims contradict the tier rows, which did not move. 11 weapon claims: downgraded BRRT SMG, Bully SMG, M77, Demolition HMG, KKV-9SD, Biotoxic Disinjector and V85; Stryder to S; CE Tactical Sidearm and V11 Punch to A; Hardline PR up a notch. Also 3 shell claims: Sentinel enters at B, Thief climbs, Assassin drops to B.
+  - The operator is asked to reject it. Any state (held, published or rejected) keeps 1.3.0 covered. Do NOT delete the row before 2026-12-10T18:00Z: no patch_covered marker exists for 1.3.0, so without the row the next run would treat the patch as uncovered and regrade again.
+- Discord: the patch alert path ran (marker at 19:00:47Z, then notifyPatchNotes: title "Marathon Update 1.3.0", text "New official Bungie communication detected. NEXUS is analyzing impact on the meta."). Delivery depends on the production webhook setting, which we cannot see. The meta update was NOT sent: it posts only on up or down trends, and there were none. The held draft was not broadcast.
+- The 8 corrected notes (approved wording is the planning-chat decision, recorded as such, not verified by us; every figure was checked against the notes file):
+  - Demolition HMG: notes L259 (30.5 to 27), L260 (1.07s to 1.33s); our weapon_stats damage 31.
+  - KKV-9SD: L206 (10.5 to 9), L207 (0.85s to 1.0s); ours 9.
+  - Magnum MC: L305 (140rpm to 110rpm), L306 (39 to 43), L313-314 (falloff start increases), L307 (0.87s to 1.07s); ours 138 RPM and 35 damage.
+  - Overrun AR: L264 (same optimal TTK), L266 (25 to 28), L269-272 (Adaptive Mag); ours magazine 20.
+  - Stryder M1T: L247 (1.5x to 1.6x), L248 (31 to 32), L249 (1.2s to 0.9, 4 crit); ours damage 36.
+  - WSTR Combat Shotgun: L302 (+25% against PVE enemies in both Expedition and Extraction), L303 (100 to 110); ours 15 per pellet.
+  - V22 Volt Thrower: L231 (14.4 to 15.4), L232 (to 1.33s), L233 (111 to 100), L234 (80m/s to 78m/s), L235-236 (falloff end 47 m regardless of Range stat, previously 35 up to 55).
+  - Vandal: L150 and L152 (Low Profile core buffed), L106-107 (Amplify visual feedback), L69, L75, L78-79 (runner-wide heat).
+- Files (staged blob sha256):
+  - docs/migrations/2026-12-08-marathon-tier-notes-130-fix.sql (c8cb8506bbae2cc6b585468270a70648bf1606026a9af658e1cc14ddff2e2a92): 1 statement. Updates the note column only, on the 8 rows, where id, type, name and md5 of the current note all match. updated_at, tier and trend are not touched.
+  - docs/migrations/2026-12-08-marathon-tier-notes-130-fix-verify.sql (aee04475db68e27030efba0fb8687e18234ea4a604e4a903687d6d53c938884d): 3 SELECT statements (triggers; per-row checks with expect-8 counts; 40 rows and 40 updated_at unchanged).
+  - docs/migrations/2026-12-08-marathon-tier-notes-130-fix-rollback.sql (f9f2cbad5df1be25f0e33738f8387aa2b5cda0720769886b97811bbb7ea102a2): 1 statement. Restores the 19:01Z notes, guarded by the md5 of the corrected note.
+- Replay (PGlite, copy of the live 40 rows read 2026-12-08T22:03:22Z): fix updates 8, the new notes equal the approved text byte for byte, the other 32 rows and every other column are untouched, a second run updates 0; verify before 0 fixed, after 8 of 8; rollback restores all 40 rows byte for byte, a second rollback updates 0; a row whose note, name, type or id differs, or whose note is null, is left untouched (7 updated); verify catches a changed trend.
+- Operator steps: (1) run the fix file with plain Run; (2) run the verify file (expect 8 fixed, 0 previous, 8 tier and trend unchanged, 8 other columns unchanged, 40 rows, 40 updated_at unchanged). Pages: /marathon/meta, /marathon/builds, /marathon/shells/[slug] and /marathon/weapons/[slug] are force-dynamic and change at once; /api/homepage-data and /api/sitrep-data (revalidate 300) serve one stale copy, then refresh.
+- Brief 521 shipped: f350aca2 pushed to main on 2026-12-08 at about 22:00Z; live check passed at 22:00:39Z. Operator statement (recorded as stated, not verified by us): Justin said at 13:48 PT on 2026-12-08 that Expedition is live and playable. The 2026-12-07 Brief 521 entry below still reads "STAGED, NOT COMMITTED" and is left as written.
+- Brief 519 correction to the 2026-12-04 incident entry below (left as written):
+  - The tier-notes restore was applied; the executor verified 40 of 40 rows.
+  - The Brief 517 guard was not exercised by released notes; the 1.3.0 regrade was a release, which the guard allows by design.
+  - A local build writes one production steam_snapshots row through /api/steam-count; builds now run with the preload that blocks it.
+  - Incident window: 2026-12-03T19:01Z to no later than 2026-12-04T17:06Z.
+- No DB writes, no model calls, no cron triggers, no IndexNow.
+
+---
+
 ## 2026-12-07 -- Brief 521 - /marathon/pve launch-day flip (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-521-pve-flip, NOT committed, NOT merged, NOT pushed. Condition for committing: the operator confirms on 2026-12-08 that the PvE mode (Expedition) is live. Until then the live page keeps its pre-launch text.
