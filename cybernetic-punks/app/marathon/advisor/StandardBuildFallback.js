@@ -4,6 +4,7 @@
 import Link from 'next/link';
 import BuildLabelNote from '@/components/marathon/BuildLabelNote';
 import BuildView from '@/app/marathon/tools/build/[shell]/BuildView';
+import MarathonDataNotice from '@/components/marathon/MarathonDataNotice';
 
 export default function StandardBuildFallback({ shell, limit, build, label, accent, onSignIn }) {
   const dailyLimit = limit === 'visitor' || limit === 'global';
@@ -23,6 +24,8 @@ export default function StandardBuildFallback({ shell, limit, build, label, acce
           )}
         </div>
       </div>
+      {/* Brief 529: a stored build is never shown without the 1.3.0 data notice. */}
+      {build && <MarathonDataNotice style={{ marginBottom: 12 }} />}
       {build && <BuildLabelNote label={label} />}
       {build && <BuildView build={build} accent={accent} />}
     </div>

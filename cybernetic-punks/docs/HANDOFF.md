@@ -7,6 +7,27 @@ Newest entries on top.
 
 ---
 
+## 2026-12-08 -- Brief 529 - Marathon 1.3.0 data notice on the advisor and build pages (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-529-data-notice (from main 236f1eb5), NOT committed.
+- Why: Marathon Update 1.3.0 went live on 2026-12-08. Our weapon, shell, core, chip and implant tables, the 14 stored builds and the live advisor still hold pre-1.3.0 data, and chips now have one rarity each (notes L320). 8 of 14 stored builds name a chip with a rarity: assassin, sentinel, triage, vandal, assassin-knife, destroyer-v85-circuit-breaker, sentinel-kkv-9sd, recon-longshot. This notice is a STOPGAP until the tables are refreshed.
+- Source of truth: lib/marathon/dataNotice.js, MARATHON_DATA_NOTICE = { active: true, patch: "1.3.0", since: "2026-12-08", text }. Text: "Heads up: Marathon Update 1.3.0 (December 8) changed many weapon, shell, core and chip values. Our stat tables are still being updated from Bungie's patch notes, so builds here may use pre-update numbers, and chip rarities may be out of date because Bungie now uses one rarity per chip."
+- REMOVAL CONDITION: when the Marathon stat tables are refreshed for 1.3.0, set active to false (one line). That hides the notice on every surface. The /marathon/tools/build pages are static, so the change shows after the next deploy.
+- One shared component, components/marathon/MarathonDataNotice.js (visible text in a role="note" box, no structured data, no time claim, no finish date). Placed on:
+  - /marathon/advisor, input view: above the generator (AdvisorClient.js), hidden while the standard-build fallback is shown, because the fallback carries its own.
+  - /marathon/advisor, generated-result view: above the confidence label (AdvisorClient.js).
+  - /marathon/advisor, standard-build fallback: directly above the stored build, only when a build is shown (StandardBuildFallback.js).
+  - /marathon/builds: under the hero paragraph (app/marathon/builds/page.js).
+  - /marathon/tools/build/[shell] (8 pages) and /marathon/tools/build/[shell]/[weapon] (6 variants): in the intro, under the paragraph, above the build. The local build's prerendered HTML has the notice once on all 14.
+  - Not added (not build pages): /marathon/meta, /marathon/shells, /marathon/weapons, shell and weapon detail pages (their "Best Builds" teasers link to the build pages), /marathon, /marathon/pve. The advisor loading screen shows no build, so no notice.
+- Not changed: stored builds, build_pages, prompts, any *_LAST_UPDATED. No *_CONTENT_CHANGED constant exists for these pages.
+- Tests: new lib/marathon/dataNotice.test.mjs (7): exact text (snapshot), ASCII, no "in seconds" or "instantly", no finish-date claim; removal comment on line 1; renders once on each of the 6 surfaces when active and on none when inactive; fallback without a build has none; non-build pages do not import it. lib/marathon/gridMin.test.mjs pin for app/marathon/builds/page.js moved from line 481 to 485 (the notice added 4 lines above it). Full suite 1778 pass, 0 fail (was 1771).
+- Build: npm run build exit 0 with the preload that refuses non-GET requests to Supabase. It blocked one write, POST steam_snapshots (/api/steam-count, known).
+- Step 0 (read-only, 2026-12-08T22:31:59Z): the Brief 528 tier-notes fix has NOT been applied yet. All 8 rows (Vandal, Demolition HMG, KKV-9SD, Magnum MC, Overrun AR, Stryder M1T, V22 Volt Thrower, WSTR Combat Shotgun) still carry the previous md5, not the fixed md5; tiers and trends unchanged; updated_at 2026-12-08T19:01:45.587Z. meta_tiers has 40 rows, all 40 with that updated_at.
+- No DB writes, no model calls, no cron triggers, no IndexNow.
+
+---
+
 ## 2026-12-08 -- Briefs 526-528 - Update 1.3.0: NEXUS regrade at 19:01Z, 8 tier notes corrected by guarded SQL (STAGED, SQL NOT RUN)
 
 - Status: three SQL files and this entry staged on branch brief-528-tier-notes-130 (from main f350aca2), NOT committed. The SQL has NOT been run. The operator runs it.

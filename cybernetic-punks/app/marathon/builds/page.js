@@ -24,6 +24,7 @@ import { getLiveStats } from '@/lib/liveStats';
 import Link from 'next/link';
 import { Sep } from '@/components/Sep';
 import { safeJsonLd } from '@/lib/security/safeJsonLd';
+import MarathonDataNotice from '@/components/marathon/MarathonDataNotice';
 
 export const dynamic = 'force-dynamic';
 
@@ -436,6 +437,9 @@ export default async function BuildsPage() {
         <p style={{ fontSize: 15, color: 'rgba(255,255,255,0.45)', lineHeight: 1.6, maxWidth: 540, marginBottom: 24 }}>
           Best Marathon builds and loadouts for every Runner Shell. Live weapon stats, shell rankings, implant meta, mod analysis, and ranked-viable loadout guides — refreshed throughout the day.
         </p>
+
+        {/* Brief 529: 1.3.0 data notice (lib/marathon/dataNotice.js). */}
+        <MarathonDataNotice style={{ maxWidth: 820, marginBottom: 24 }} />
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 24 }}>
           <Link href="/marathon/advisor" style={{ padding: '11px 22px', background: ORANGE, color: '#000', fontSize: 11, fontWeight: 800, letterSpacing: 2, borderRadius: 2, textDecoration: 'none', fontFamily: 'monospace' }}>

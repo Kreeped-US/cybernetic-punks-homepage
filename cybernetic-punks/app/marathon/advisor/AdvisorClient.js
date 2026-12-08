@@ -6,6 +6,7 @@ import { track } from '@/lib/useTrack';
 import { createClient } from '@supabase/supabase-js';
 import BuildLabelNote from '@/components/marathon/BuildLabelNote';
 import StandardBuildFallback from './StandardBuildFallback';
+import MarathonDataNotice from '@/components/marathon/MarathonDataNotice';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -556,6 +557,10 @@ export default function AdvisorClient({ urlShell, profilePrefill, shells, initia
             )}
           </div>
 
+          {/* Brief 529: 1.3.0 data notice above the generator. While the standard-build fallback is shown it
+              carries the notice itself, directly above the build, so it appears once on screen. */}
+          {!fallbackShell && <MarathonDataNotice style={{ marginBottom: 16 }} />}
+
           {/* ══ SURPRISE ME — one-tap quick build ════════════ */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 4 }}>
             <button className="advisor-surprise" onClick={surpriseMe}
@@ -969,6 +974,11 @@ export default function AdvisorClient({ urlShell, profilePrefill, shells, initia
                 REBUILD
               </button>
             </div>
+          </div>
+
+          {/* Brief 529: a generated build is never shown without the 1.3.0 data notice. */}
+          <div className="result-block" style={{ animationDelay: '0.03s' }}>
+            <MarathonDataNotice style={{ marginBottom: 12 }} />
           </div>
 
           {/* CONFIDENCE LABEL (Brief 293): the same function and wording as the stored build pages

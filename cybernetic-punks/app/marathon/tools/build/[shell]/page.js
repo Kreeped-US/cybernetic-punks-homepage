@@ -12,6 +12,7 @@ import BuildRefiner from './BuildRefiner';
 import { loadBuildLabel } from '@/lib/marathon/buildLabel';
 import { safeStaticParams } from '@/lib/build/safeStaticParams';
 import { safeJsonLd } from '@/lib/security/safeJsonLd';
+import MarathonDataNotice from '@/components/marathon/MarathonDataNotice';
 
 export const revalidate = false;      // static; on-demand revalidation is the A5 slice
 // Brief 286: the Supabase reads below are no-store, so every build reads fresh data instead of reusing
@@ -164,6 +165,8 @@ export default async function BuildPage({ params }) {
             <Link href={'/marathon/shells/' + shell} style={{ color: 'rgba(255,255,255,0.65)', textDecoration: 'underline' }}>{name} shell data</Link>{' '}
             and every <Link href="/marathon/weapons" style={{ color: 'rgba(255,255,255,0.65)', textDecoration: 'underline' }}>weapon</Link> behind these picks.
           </p>
+          {/* Brief 529: 1.3.0 data notice (lib/marathon/dataNotice.js); the build below may use pre-update data. */}
+          <MarathonDataNotice style={{ maxWidth: 820, marginBottom: 14 }} />
           <div>
             <Link href={'/advisor?shell=' + name} style={{ display: 'inline-block', padding: '10px 18px', background: accent, color: accent === '#ffd700' || accent === '#ff8800' || accent === '#00d4ff' || accent === '#00ff88' || accent === '#888888' ? '#000' : '#fff', fontSize: 11, fontWeight: 800, letterSpacing: 1, borderRadius: 2, textDecoration: 'none', fontFamily: 'monospace' }}>
               CUSTOMIZE THIS BUILD →

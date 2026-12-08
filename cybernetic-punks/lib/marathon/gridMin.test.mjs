@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const LINES = [
-  ['app/marathon/builds/page.js', 481, 340],
+  ['app/marathon/builds/page.js', 485, 340], // 481 before Brief 529 added the data notice (4 lines) above it
   ['app/marathon/cradle/CradleClient.js', 177, 340],
   ['app/marathon/guides/page.js', 599, 340],
   ['app/marathon/guides/page.js', 647, 340],
