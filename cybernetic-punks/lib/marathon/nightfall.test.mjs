@@ -57,8 +57,8 @@ test('sources: X calendar, Sep 14 dev update and Oct 6 roadmap; LAST_UPDATED sta
   assert.ok(textOf(html).includes('Marathon: Nightfall Refresh and Symbiosis Roadmap (2026-10-06)'));
   assert.ok(textOf(html).includes('Checked against source on 2026-09-17'));
   // Brief 137: dateModified is the last content change; the visible check date stays 2026-09-17.
-  // Brief 522: the last content change is now 2026-12-07 (the launch switch moved to 18:00Z).
-  assert.ok(html.includes('"dateModified":"2026-12-07"'));
+  // Brief 522: 2026-12-07 (launch switch at 18:00Z). Brief 521: 2026-12-08 (the /marathon/pve link label).
+  assert.ok(html.includes('"dateModified":"2026-12-08"'));
   assert.ok(!html.includes('2026-10-07'));
 });
 

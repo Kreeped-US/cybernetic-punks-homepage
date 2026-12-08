@@ -375,7 +375,7 @@ export default function NightfallPage() {
           </p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {[
-              { href: '/marathon/pve', label: 'Marathon PvE (Dec 8)' },
+              { href: '/marathon/pve', label: 'Marathon PvE (live)' },
               { href: '/marathon/ranked', label: 'Ranked (paused)' },
               { href: '/marathon/modes/vault-breaker', label: 'Vault Breaker' },
               { href: '/marathon/intel', label: 'Latest Intel' },

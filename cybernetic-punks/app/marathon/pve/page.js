@@ -1,6 +1,6 @@
 // app/marathon/pve/page.js
 // ============================================================
-// MARATHON PvE -- PRE-LAUNCH HUB (built 2026-09-14)
+// MARATHON PvE -- HUB (built 2026-09-14 as a pre-launch hub; launch-day flip in Brief 521)
 // ============================================================
 // Marathon's FIRST permanent PvE experience launches with the Symbiosis update on
 // December 8, 2026 (Bungie's "Nightfall Refresh and Symbiosis" dev update, Sept 14 2026).
@@ -18,7 +18,11 @@
 // Bungie posts (The Future of Marathon, Sep 24; Dev Deep Dive: Expedition - Phase 1). They are written
 // in our own words and attributed. The Dev Deep Dive rows come from an operator-pasted copy of that post.
 //
-// SSR + force-dynamic so the "days to launch" line is fresh per request (computed
+// Brief 521 (launch day, 2026-12-08): the mode is live, so the pills, status line, hero, ledes, footer,
+// metadata and FAQ say so. Nothing we have not checked in game is described as live: the Expedition cards
+// and unknowns stay as Bungie described them, labelled as not tested by us, until the patch notes are in.
+//
+// SSR + force-dynamic so the launch status line is fresh per request (computed
 // server-side -- NOT a client ticker, so no hydration mismatch). Global Nav renders from
 // the root layout; this page adds its own Footer. Design tokens match
 // app/marathon/modes/vault-breaker/page.js (the prior experimental-PvE hub) so the two
@@ -41,7 +45,7 @@ const CYAN = '#00d4ff';
 const GREEN = '#00ff88';
 
 const PAGE_URL = 'https://cyberneticpunks.com/marathon/pve';
-const LAUNCH_ISO = '2026-12-08T17:00:00Z'; // Symbiosis / Marathon PvE launch -- December 8, 2026
+const LAUNCH_ISO = '2026-12-08T18:00:00Z'; // Symbiosis / Marathon PvE launch -- December 8, 2026, 10AM PT (developer-stated)
 // When this page was last checked against its source (the visible "last checked" line). The page's
 // last content change (sitemap lastmod; this page has no WebPage JSON-LD) is PVE_CONTENT_CHANGED. Both
 // in lib/marathon/pageDates.js (Brief 137).
@@ -73,12 +77,12 @@ const CONFIRMED = [
     title: "Marathon's first permanent PvE",
     // Quote is Bungie's exact wording from the Sep 14, 2026 dev update (corrected 2026-10-15; the earlier
     // quoted phrase was not Bungie's wording).
-    body: "Marathon is getting its first PERMANENT PvE experience -- not a limited-time event, but a lasting mode. Bungie says it will provide \"a new way to explore, progress, and engage with the world beyond traditional PvPvE extraction gameplay.\"",
+    body: "Marathon now has its first PERMANENT PvE experience -- not a limited-time event, but a lasting mode. Bungie said it would provide \"a new way to explore, progress, and engage with the world beyond traditional PvPvE extraction gameplay.\"",
     accent: ORANGE,
   },
   {
-    title: 'Launches December 8, 2026',
-    body: 'PvE arrives with the Symbiosis update on December 8, 2026. That is the confirmed launch date for the mode.',
+    title: 'Launched December 8, 2026',
+    body: 'Expedition, the PvE mode, launched with the Symbiosis update on December 8, 2026.',
     accent: CYAN,
   },
   {
@@ -88,7 +92,7 @@ const CONFIRMED = [
   },
   {
     title: 'Being built toward deliberately',
-    body: "The October 6 Nightfall Refresh (a progression + economy reset) and Vault Breaker's limited-time return are, in Bungie's words, about gathering data on how PvE fits into progression -- the studio is building toward this mode, not bolting it on.",
+    body: "The October 6 Nightfall Refresh (a progression + economy reset) and Vault Breaker's limited-time return are, in Bungie's words, about gathering data on how PvE fits into progression -- the studio built toward this mode rather than bolting it on.",
     accent: ORANGE,
   },
   {
@@ -111,7 +115,7 @@ const CONFIRMED = [
 const EXPEDITION = [
   {
     title: 'A permanent co-op PvE mode',
-    body: 'Bungie describes Expedition as a new, permanent, cooperative PvE game mode, and what launches with Symbiosis is Phase 1 of it. It is fully PvE, built as a roguelite, with its own queue.',
+    body: 'Bungie describes Expedition as a new, permanent, cooperative PvE game mode, and what launched with Symbiosis on December 8 is Phase 1 of it. It is fully PvE, built as a roguelite, with its own queue.',
     accent: ORANGE,
   },
   {
@@ -192,12 +196,12 @@ const SYMBIOSIS_PAGE = '/marathon/intel/marathon-symbiosis-dec-8-what-the-develo
 
 export const metadata = {
   title: { absolute: 'Marathon PvE: Expedition, Everything We Know (Symbiosis, December 8) | Cybernetic Punks' },
-  description: "Marathon's first permanent PvE mode, Expedition, launches with the Symbiosis update on December 8, 2026. Bungie has described its structure: Run Series, Challenge Runs, Flash Boosts and Run Kits. Here is what Bungie has confirmed, what is still unknown, and what we will cover at launch. Pre-launch and sourced.",
+  description: "Marathon's first permanent PvE mode, Expedition, launched with the Symbiosis update on December 8, 2026. Bungie has described its structure: Run Series, Challenge Runs and Flash Boosts. Here is what Bungie has said, what is still unknown, and what we will add as we test it. Sourced.",
   keywords: 'Marathon PvE, Marathon Expedition, Marathon permanent PvE, Marathon Symbiosis PvE, Marathon PvE release date, when does Marathon PvE launch, Marathon PvE mode, Marathon Symbiosis, Marathon December update, Marathon PvE 2026, is Marathon getting PvE',
   alternates: { canonical: PAGE_URL },
   openGraph: {
-    title: "Marathon's First PvE, Expedition, Is Coming December 8 -- Everything We Know",
-    description: "Marathon's first permanent PvE mode, Expedition, launches with Symbiosis on December 8, 2026. What Bungie has described, the honest unknowns, and what we'll cover at launch.",
+    title: "Marathon's First PvE, Expedition, Is Live -- Everything We Know",
+    description: "Marathon's first permanent PvE mode, Expedition, launched with Symbiosis on December 8, 2026. What Bungie has described, the honest unknowns, and what we will add as we test it.",
     url: PAGE_URL,
     siteName: 'Cybernetic Punks',
     type: 'website',
@@ -205,22 +209,21 @@ export const metadata = {
   twitter: {
     card: 'summary_large_image',
     site: '@Cybernetic87250',
-    title: "Marathon PvE: Expedition Is Coming December 8",
-    description: "Marathon's first permanent PvE mode, Expedition, launches with Symbiosis on December 8, 2026. What Bungie has described + honest unknowns.",
+    title: "Marathon PvE: Expedition Is Live (Symbiosis, December 8)",
+    description: "Marathon's first permanent PvE mode, Expedition, launched with Symbiosis on December 8, 2026. What Bungie has described + honest unknowns.",
   },
 };
 
-function daysToLaunch() {
-  var ms = new Date(LAUNCH_ISO).getTime() - Date.now();
-  return Math.ceil(ms / 86400000);
+// Brief 521: no countdown. Before the launch time a plain date; from then on, live. Never a day count,
+// so never a negative one.
+function launchStatus() {
+  return Date.now() >= new Date(LAUNCH_ISO).getTime()
+    ? { big: 'Live now', sub: 'Launched December 8, 2026' }
+    : { big: 'Launches December 8, 2026', sub: 'Not live yet' };
 }
 
 export default function MarathonPveHub() {
-  var days = daysToLaunch();
-  var countdown = days > 1 ? days + ' days away'
-    : days === 1 ? 'Tomorrow'
-    : days === 0 ? 'Launching today'
-    : 'Now live -- this page is being updated with verified data';
+  var status = launchStatus();
 
   var breadcrumbSchema = {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
@@ -251,20 +254,20 @@ export default function MarathonPveHub() {
       {/* HERO */}
       <section style={{ padding: '20px 24px 32px', maxWidth: 1100, margin: '0 auto' }}>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
-          <span style={{ fontFamily: 'monospace', fontSize: 9, fontWeight: 700, color: ORANGE, background: ORANGE + '14', border: '1px solid ' + ORANGE + '40', borderRadius: 2, padding: '4px 11px', letterSpacing: 2 }}>COMING DECEMBER 8, 2026</span>
+          <span style={{ fontFamily: 'monospace', fontSize: 9, fontWeight: 700, color: ORANGE, background: ORANGE + '14', border: '1px solid ' + ORANGE + '40', borderRadius: 2, padding: '4px 11px', letterSpacing: 2 }}>LIVE SINCE DECEMBER 8, 2026</span>
           <span style={{ fontFamily: 'monospace', fontSize: 9, fontWeight: 700, color: CYAN, background: CYAN + '14', border: '1px solid ' + CYAN + '40', borderRadius: 2, padding: '4px 11px', letterSpacing: 2 }}>WITH THE SYMBIOSIS UPDATE</span>
-          <span style={{ fontFamily: 'monospace', fontSize: 9, fontWeight: 700, color: 'rgba(255,255,255,0.55)', background: 'rgba(255,255,255,0.04)', border: '1px solid ' + BORDER, borderRadius: 2, padding: '4px 11px', letterSpacing: 2 }}>PRE-LAUNCH -- WHAT WE KNOW</span>
+          <span style={{ fontFamily: 'monospace', fontSize: 9, fontWeight: 700, color: 'rgba(255,255,255,0.55)', background: 'rgba(255,255,255,0.04)', border: '1px solid ' + BORDER, borderRadius: 2, padding: '4px 11px', letterSpacing: 2 }}>NOT YET TESTED BY US</span>
         </div>
         <h1 style={{ fontFamily: 'Orbitron, monospace', fontSize: 'clamp(30px,5.2vw,50px)', fontWeight: 900, letterSpacing: '-0.6px', lineHeight: 1.04, margin: '0 0 14px', maxWidth: 820 }}>
           Marathon PvE: Everything We Know
         </h1>
         <p style={{ fontSize: 17, color: 'rgba(255,255,255,0.72)', lineHeight: 1.6, maxWidth: 780, margin: '0 0 8px', fontWeight: 500 }}>
-          Marathon&rsquo;s <strong style={{ color: '#fff' }}>first permanent PvE mode, Expedition</strong>, launches with the Symbiosis update on <strong style={{ color: '#fff' }}>December 8, 2026</strong>. Bungie has described how it is structured. It is not live yet and we have not played it, so this is an honest pre-launch hub &mdash; the facts Bungie has confirmed, the questions still open, and what we&rsquo;ll cover the day it drops.
+          Marathon&rsquo;s <strong style={{ color: '#fff' }}>first permanent PvE mode, Expedition</strong>, launched with the Symbiosis update on <strong style={{ color: '#fff' }}>December 8, 2026</strong>, and is live now. Bungie has described how it is structured, but we have not tested it yet, so this page still holds what Bungie has said, the questions still open, and what we will add once we test it in game.
         </p>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, marginTop: 14, padding: '10px 16px', background: DEEP_BG, border: '1px solid ' + BORDER, borderLeft: '3px solid ' + ORANGE, borderRadius: '0 3px 3px 0' }}>
           <span style={{ width: 8, height: 8, borderRadius: '50%', background: ORANGE, boxShadow: '0 0 8px ' + ORANGE }} />
-          <span style={{ fontFamily: 'Orbitron, monospace', fontSize: 15, fontWeight: 800, color: '#fff' }}>{countdown}</span>
-          <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)' }}>&middot; December 8, 2026</span>
+          <span style={{ fontFamily: 'Orbitron, monospace', fontSize: 15, fontWeight: 800, color: '#fff' }}>{status.big}</span>
+          <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)' }}>&middot; {status.sub}</span>
         </div>
         <p style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.4)', lineHeight: 1.6, maxWidth: 780, margin: '16px 0 0' }}>
           Sources: three Bungie posts on bungie.net, starting with <a href={SOURCES[0].url} target="_blank" rel="noreferrer" style={{ color: 'rgba(0,212,255,0.75)', textDecoration: 'none' }}>{SOURCES[0].name}</a> ({SOURCES[0].date}), listed in full at the bottom of this page. Every fact below is Bungie-stated; where Bungie hasn&rsquo;t said, we say so.
@@ -274,7 +277,7 @@ export default function MarathonPveHub() {
       {/* WHAT WE KNOW */}
       <section style={sectionWrap}>
         <h2 style={h2}>What we know</h2>
-        <p style={lede}>Confirmed by Bungie&rsquo;s posts &mdash; reported as stated, nothing added.</p>
+        <p style={lede}>From Bungie&rsquo;s posts &mdash; reported as stated, nothing added.</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 12 }}>
           {CONFIRMED.map(function (c) {
             return (
@@ -287,7 +290,7 @@ export default function MarathonPveHub() {
         </div>
         <div style={{ marginTop: 16, background: DEEP_BG, border: '1px solid ' + BORDER, borderRadius: 3, padding: '16px 18px', maxWidth: 820 }}>
           <div style={{ fontFamily: 'monospace', fontSize: 9, fontWeight: 700, color: CYAN, letterSpacing: 2, marginBottom: 8 }}>SYMBIOSIS ALSO BRINGS (CONTEXT)</div>
-          <p style={{ fontSize: 13.5, color: 'rgba(255,255,255,0.55)', lineHeight: 1.6, margin: '0 0 10px' }}>PvE is the headline, but the December 8 Symbiosis update is broader. Bungie also confirmed:</p>
+          <p style={{ fontSize: 13.5, color: 'rgba(255,255,255,0.55)', lineHeight: 1.6, margin: '0 0 10px' }}>PvE is the headline, but the December 8 Symbiosis update is broader. Bungie also announced the following; we have not checked each in game:</p>
           <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
             {SYMBIOSIS_ALSO.map(function (s) {
               return <li key={s} style={{ fontSize: 13.5, color: 'rgba(255,255,255,0.72)', lineHeight: 1.5 }}>{s}</li>;
@@ -310,7 +313,7 @@ export default function MarathonPveHub() {
           developer's December 1 and 2 text, marked in each card that uses it) */}
       <section style={sectionWrap}>
         <h2 style={h2}>Expedition: what Bungie has described</h2>
-        <p style={lede}>From Bungie&rsquo;s Dev Deep Dive: Expedition - Phase 1 and, where a card says so, the developer&rsquo;s December 1 and 2 text, in our words. This is how Bungie describes the mode; it is not live yet and we have not played it.</p>
+        <p style={lede}>From Bungie&rsquo;s Dev Deep Dive: Expedition - Phase 1 and, where a card says so, the developer&rsquo;s December 1 and 2 text, in our words. This is how Bungie describes the mode. It is live now, but we have not tested it yet, so none of this is checked in game.</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 12 }}>
           {EXPEDITION.map(function (c) {
             return (
@@ -329,7 +332,7 @@ export default function MarathonPveHub() {
       {/* WHAT'S STILL UNKNOWN */}
       <section style={sectionWrap}>
         <h2 style={h2}>What&rsquo;s still unknown</h2>
-        <p style={lede}>Expedition isn&rsquo;t out yet. Bungie has described its structure, but we haven&rsquo;t played it, and we won&rsquo;t guess &mdash; here&rsquo;s exactly what&rsquo;s still open, and we&rsquo;ll fill each in as Bungie confirms it.</p>
+        <p style={lede}>Expedition is live, but we have not tested it yet, and we won&rsquo;t guess &mdash; here&rsquo;s exactly what&rsquo;s still open. We&rsquo;ll fill each in once the patch notes or our own testing answer it.</p>
         <div style={{ background: CARD_BG, border: '1px solid ' + BORDER, borderLeft: '3px solid rgba(255,255,255,0.25)', borderRadius: '0 3px 3px 0', padding: '18px 20px', maxWidth: 820 }}>
           <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
             {UNKNOWNS.map(function (u) {
@@ -343,17 +346,17 @@ export default function MarathonPveHub() {
         </div>
       </section>
 
-      {/* WHAT WE'LL COVER AT LAUNCH */}
+      {/* WHAT WE'LL ADD NEXT (Brief 521: was "What we'll cover at launch") */}
       <section style={sectionWrap}>
-        <h2 style={h2}>What we&rsquo;ll cover at launch</h2>
+        <h2 style={h2}>What we&rsquo;ll add next</h2>
         <div style={{ background: 'linear-gradient(120deg, #17130b 0%, ' + CARD_BG + ' 62%)', border: '1px solid ' + ORANGE + '55', borderRadius: 6, padding: 'clamp(20px,3vw,30px)', maxWidth: 820 }}>
           <p style={{ fontSize: 15.5, color: 'rgba(255,255,255,0.85)', lineHeight: 1.65, margin: '0 0 14px' }}>
-            When Symbiosis drops on <strong style={{ color: '#fff' }}>December 8</strong>, this page becomes <strong style={{ color: ORANGE }}>Marathon&rsquo;s PvE hub</strong> &mdash; how the mode plays, the mechanics, strategies, rewards, and verified data, once we can actually test it. Same discipline as everything here: measured and sourced, never guessed.
+            Symbiosis launched on <strong style={{ color: '#fff' }}>December 8</strong>. Next, this page becomes <strong style={{ color: ORANGE }}>Marathon&rsquo;s PvE hub</strong> &mdash; how the mode plays, the mechanics, strategies, rewards, and verified data, as we test it. Same discipline as everything here: measured and sourced, never guessed.
           </p>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 6 }}>
             <Link href="/marathon/intel" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: ORANGE, color: '#0b0d10', fontFamily: 'Orbitron, monospace', fontSize: 14, fontWeight: 800, padding: '12px 20px', borderRadius: 4, textDecoration: 'none' }}>Follow the news for updates &rarr;</Link>
             <Link href="/marathon/modes/vault-breaker" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'transparent', color: 'rgba(255,255,255,0.8)', border: '1px solid ' + BORDER, fontFamily: 'Orbitron, monospace', fontSize: 14, fontWeight: 700, padding: '11px 18px', borderRadius: 4, textDecoration: 'none' }}>Marathon&rsquo;s first PvE test: Vault Breaker &rarr;</Link>
-            <Link href="/marathon/nightfall" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'transparent', color: 'rgba(255,255,255,0.8)', border: '1px solid ' + BORDER, fontFamily: 'Orbitron, monospace', fontSize: 14, fontWeight: 700, padding: '11px 18px', borderRadius: 4, textDecoration: 'none' }}>What to play until Dec 8: Nightfall Refresh &rarr;</Link>
+            <Link href="/marathon/nightfall" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'transparent', color: 'rgba(255,255,255,0.8)', border: '1px solid ' + BORDER, fontFamily: 'Orbitron, monospace', fontSize: 14, fontWeight: 700, padding: '11px 18px', borderRadius: 4, textDecoration: 'none' }}>The Nightfall Refresh, Oct 6 to Dec 7 &rarr;</Link>
           </div>
         </div>
       </section>
@@ -390,7 +393,7 @@ export default function MarathonPveHub() {
             Developer text of December 1 and 2 (Future of Marathon, Part 2; Dev Insights Part 2; The Future of Extraction Mode): summarized, with its original links, on <Link href={SYMBIOSIS_PAGE} style={{ color: 'rgba(0,212,255,0.75)', textDecoration: 'none' }}>our Symbiosis page</Link>
           </div>
           <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.3)', marginTop: 10, lineHeight: 1.5 }}>
-            Pre-launch page &mdash; last checked against the sources {LAST_UPDATED}. All dates and features are as Bungie stated them. Bungie&rsquo;s statements describe a mode that is not yet live, and we have not played it, so nothing here describes gameplay beyond what Bungie has said. This page updates as Bungie shares more and evolves into the full PvE hub at launch.
+            Page last checked against the sources {LAST_UPDATED}. All dates and features are as Bungie stated them. Expedition is live, but we have not tested it yet, so nothing here describes gameplay beyond what Bungie has said. This page updates as we test the mode and as Bungie shares more.
           </div>
         </div>
       </section>

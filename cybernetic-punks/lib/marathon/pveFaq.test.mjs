@@ -6,6 +6,7 @@
 // regression guard; the Oct 20 freeze that first pinned them ended
 // 2026-10-23, and Brief 376 (2026-11-12) updated them to the Expedition text. Brief 490 (2026-12-03) changed
 // only "Critical Incidents" to "Challenge Runs" in the meta description; OG and twitter did not contain it.
+// Brief 521 (launch day): the pins below carry the launch-day text; "Run Kits" is gone from the description.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -17,7 +18,7 @@ const { PVE_FAQ_ITEMS } = PVE_FAQ;
 const SRC = readFileSync(new URL('../../app/marathon/pve/page.js', import.meta.url), 'utf8');
 
 test('(a) CONFIRMED card quotes Bungie exactly, with attribution; the misquote is gone', () => {
-  assert.ok(SRC.includes('Bungie says it will provide \\"a new way to explore, progress, and engage with the world beyond traditional PvPvE extraction gameplay.\\"'));
+  assert.ok(SRC.includes('Bungie said it would provide \\"a new way to explore, progress, and engage with the world beyond traditional PvPvE extraction gameplay.\\"'));
   assert.ok(!SRC.includes('a new way to explore and progress beyond the traditional PvPvE extraction loop'));
   assert.ok(!SRC.includes('Bungie frames it as'));
 });
@@ -49,14 +50,14 @@ test('(c) no FAQPage JSON-LD; pveFaqSchema removed; the visible FAQ still render
 test('(d) title, meta, OG, twitter, canonical pinned (regression guard)', () => {
   for (const s of [
     "title: { absolute: 'Marathon PvE: Expedition, Everything We Know (Symbiosis, December 8) | Cybernetic Punks' },",
-    "description: \"Marathon's first permanent PvE mode, Expedition, launches with the Symbiosis update on December 8, 2026. Bungie has described its structure: Run Series, Challenge Runs, Flash Boosts and Run Kits. Here is what Bungie has confirmed, what is still unknown, and what we will cover at launch. Pre-launch and sourced.\",",
+    "description: \"Marathon's first permanent PvE mode, Expedition, launched with the Symbiosis update on December 8, 2026. Bungie has described its structure: Run Series, Challenge Runs and Flash Boosts. Here is what Bungie has said, what is still unknown, and what we will add as we test it. Sourced.\",",
     'alternates: { canonical: PAGE_URL },',
-    "title: \"Marathon's First PvE, Expedition, Is Coming December 8 -- Everything We Know\",",
-    "description: \"Marathon's first permanent PvE mode, Expedition, launches with Symbiosis on December 8, 2026. What Bungie has described, the honest unknowns, and what we'll cover at launch.\",",
+    "title: \"Marathon's First PvE, Expedition, Is Live -- Everything We Know\",",
+    "description: \"Marathon's first permanent PvE mode, Expedition, launched with Symbiosis on December 8, 2026. What Bungie has described, the honest unknowns, and what we will add as we test it.\",",
     "card: 'summary_large_image',",
     "site: '@Cybernetic87250',",
-    "title: \"Marathon PvE: Expedition Is Coming December 8\",",
-    "description: \"Marathon's first permanent PvE mode, Expedition, launches with Symbiosis on December 8, 2026. What Bungie has described + honest unknowns.\",",
+    "title: \"Marathon PvE: Expedition Is Live (Symbiosis, December 8)\",",
+    "description: \"Marathon's first permanent PvE mode, Expedition, launched with Symbiosis on December 8, 2026. What Bungie has described + honest unknowns.\",",
   ]) assert.ok(SRC.includes(s), s);
   assert.ok(SRC.includes("const PAGE_URL = 'https://cyberneticpunks.com/marathon/pve';"));
 });

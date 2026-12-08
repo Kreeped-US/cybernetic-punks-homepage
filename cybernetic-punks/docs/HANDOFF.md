@@ -7,6 +7,30 @@ Newest entries on top.
 
 ---
 
+## 2026-12-07 -- Brief 521 - /marathon/pve launch-day flip (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-521-pve-flip, NOT committed, NOT merged, NOT pushed. Condition for committing: the operator confirms on 2026-12-08 that the PvE mode (Expedition) is live. Until then the live page keeps its pre-launch text.
+- What the flip changes (app/marathon/pve/page.js):
+  - Countdown target corrected from 2026-12-08T17:00:00Z to 2026-12-08T18:00:00Z (10AM PT, developer-stated). The day count is gone: before that time the status line reads "Launches December 8, 2026 - Not live yet"; from then on "Live now - Launched December 8, 2026". It can never show a negative count.
+  - Pills: "COMING DECEMBER 8, 2026" to "LIVE SINCE DECEMBER 8, 2026"; "PRE-LAUNCH -- WHAT WE KNOW" to "NOT YET TESTED BY US". The pills are static text, which is why the commit waits for the operator.
+  - Hero, section ledes and footer: "not live yet", "pre-launch" and "the day it drops" wording replaced. The mode is described as live; everything Bungie and the developer described stays labelled as described, not tested by us. "What we'll cover at launch" is now "What we'll add next".
+  - Launch card: "Launches December 8, 2026" to "Launched December 8, 2026". Two small tense fixes (Bungie said it would provide; the studio built toward this mode). Expedition card: "what launched with Symbiosis on December 8 is Phase 1".
+  - Meta description, OG and Twitter title and description: "launches" and "Is Coming" to "launched" and "Is Live". "Run Kits" removed from the meta description; "Challenge Runs" was already in that list, so it is not repeated. "Pre-launch and sourced" to "Sourced".
+  - OG image (app/marathon/pve/opengraph-image.js): "Coming December 8" to "Live Since December 8" and "Live Now".
+- FAQ (lib/marathon/pveFaq.js): Q1 "When did Marathon PvE launch?", Q2 "Does Marathon have a PvE mode?", answers in past and present tense. Q3 unchanged. Still no FAQPage markup (doctrine A1); the guard test passes.
+- Nightfall page: the related link label "Marathon PvE (Dec 8)" to "Marathon PvE (live)".
+- Not changed: the unknowns list, the Expedition cards' mechanics and numbers, the Launch week block, the sources. No number or mechanic was added. The operator will paste the full patch notes after launch.
+- Dates (lib/marathon/pageDates.js): PVE_LAST_UPDATED stays 2026-12-03 (no source check). PVE_CONTENT_CHANGED 2026-12-03 to 2026-12-08, and NIGHTFALL_CONTENT_CHANGED 2026-12-07 (Brief 522) to 2026-12-08 (link label). These are the planned commit date; if the commit slips past 2026-12-08, both move to the real commit date first.
+- Tests: new lib/marathon/pveLaunch.test.mjs (18:00Z target; live pill and status after launch, no pre-launch wording, no negative count; not live between 17:00Z and 18:00Z; metadata, OG, FAQ and the Nightfall link). All 5 fail on the old page. Pins updated in pveFaq.test.mjs, pageDates.test.mjs and nightfall.test.mjs (Brief 522 launch-switch test kept). Full suite 1771 pass, 0 fail; npm run build exit 0.
+- Build: run with a local preload that refuses any non-GET request to Supabase. It blocked one write, POST steam_snapshots: /api/steam-count inserts a row whenever a build prerenders it. A plain npm run build writes a production steam_snapshots row (one came from the Brief 518 build, 2026-12-04T18:37:34Z).
+- Live now (not fixed by this staged change, which only lands after launch):
+  - /marathon/pve counts to 17:00Z with Math.ceil, so on 2026-12-07 at 14:44Z it showed "2 days away". From 2026-12-08 17:00Z it shows "Launching today" until the flip deploys.
+  - /marathon/nightfall: fixed separately by Brief 522 (dff19a5e, live 2026-12-07); it now switches at 18:00Z.
+- Restaged on 2026-12-07 on top of Brief 522 (main dff19a5e). Conflicts resolved: NIGHTFALL_CONTENT_CHANGED and its two test pins keep 521's 2026-12-08; 522's launch-switch test and HANDOFF entry stay.
+- No DB writes, no model calls, no cron triggers, no IndexNow.
+
+---
+
 ## 2026-12-07 -- Brief 522 - /marathon/nightfall switches to "Symbiosis is now live" at 18:00Z, not 17:00Z
 
 - Change: app/marathon/nightfall/page.js WINDOW_END_ISO 2026-12-08T17:00:00Z to 2026-12-08T18:00:00Z, the developer-stated launch time (10AM PT). Nothing else on the page changed.

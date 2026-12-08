@@ -22,11 +22,12 @@ function sitemapLine(path, constName) {
 
 test('values: source-check dates unchanged, content-change dates from git, never earlier', () => {
   assert.equal(NIGHTFALL_LAST_UPDATED, '2026-09-17');
-  // Brief 522: the launch switch moved to 18:00Z on Dec 8, committed 2026-12-07.
-  assert.equal(NIGHTFALL_CONTENT_CHANGED, '2026-12-07');
+  // Brief 522 moved it to 2026-12-07 (launch switch); Brief 521 to 2026-12-08 (the /marathon/pve link label).
+  assert.equal(NIGHTFALL_CONTENT_CHANGED, '2026-12-08');
   // Brief 490: the /marathon/pve source check and content change moved to 2026-12-03 (earlier 2026-11-12, Brief 376).
   assert.equal(PVE_LAST_UPDATED, '2026-12-03');
-  assert.equal(PVE_CONTENT_CHANGED, '2026-12-03');
+  // Brief 521: the launch-day flip is a content change, not a source check.
+  assert.equal(PVE_CONTENT_CHANGED, '2026-12-08');
   assert.ok(NIGHTFALL_CONTENT_CHANGED >= NIGHTFALL_LAST_UPDATED);
   assert.ok(PVE_CONTENT_CHANGED >= PVE_LAST_UPDATED);
   assert.ok(ELIG.includes("import { NIGHTFALL_CONTENT_CHANGED, PVE_CONTENT_CHANGED } from '@/lib/marathon/pageDates';"));
