@@ -49,6 +49,7 @@ import { SHELLS as MATCHUP_SHELLS, shellToSlug as matchupSlug, MATCHUP_VERIFIED_
 import { hasShellGuide } from '@/lib/shellGuides';
 import { CONTENT_CHANGED as VAULT_BREAKER_CONTENT_CHANGED } from '@/lib/vaultBreaker';
 import { NIGHTFALL_CONTENT_CHANGED, PVE_CONTENT_CHANGED } from '@/lib/marathon/pageDates';
+import { CONTENT_CHANGED as DEATHMATCH_CONTENT_CHANGED } from '@/lib/marathon/deathmatch';
 
 const BASE = 'https://cyberneticpunks.com';
 const M = 'marathon', D = 'dmz', W = 'wardogs', PD = 'pubg-dednet', BC = 'bodycam';
@@ -124,6 +125,7 @@ export async function computeEligible() {
     [BASE + '/marathon/intel', undefined, 'hourly', 0.9],
     [BASE + '/marathon/matchups', mvd, 'weekly', 0.85],
     [BASE + '/marathon/modes/vault-breaker', facts, 'daily', 0.9],
+    [BASE + '/marathon/modes/deathmatch', DEATHMATCH_CONTENT_CHANGED, 'daily', 0.9], // Deathmatch Beta mode page (Brief 539); last content change (lib/marathon/deathmatch.js)
     [BASE + '/marathon/nightfall', NIGHTFALL_CONTENT_CHANGED, 'daily', 0.9], // Nightfall Refresh schedule hub (Oct 6 - Dec 7); last content change (lib/marathon/pageDates.js)
     [BASE + '/marathon/pve', PVE_CONTENT_CHANGED, 'daily', 0.9], // pre-launch PvE hub -- indexed early for the Dec 8 search wave; last content change (lib/marathon/pageDates.js)
     [BASE + '/marathon/rising', undefined, 'daily', 0.8],

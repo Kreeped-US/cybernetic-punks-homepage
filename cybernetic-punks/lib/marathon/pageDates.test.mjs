@@ -26,8 +26,9 @@ test('values: source-check dates unchanged, content-change dates from git, never
   assert.equal(NIGHTFALL_CONTENT_CHANGED, '2026-12-08');
   // Brief 490: the /marathon/pve source check and content change moved to 2026-12-03 (earlier 2026-11-12, Brief 376).
   assert.equal(PVE_LAST_UPDATED, '2026-12-03');
-  // Brief 521: the launch-day flip is a content change, not a source check.
-  assert.equal(PVE_CONTENT_CHANGED, '2026-12-08');
+  // Brief 521: the launch-day flip is a content change, not a source check. Brief 539 (2026-12-09): the
+  // link to /marathon/modes/deathmatch is a content change too.
+  assert.equal(PVE_CONTENT_CHANGED, '2026-12-09');
   assert.ok(NIGHTFALL_CONTENT_CHANGED >= NIGHTFALL_LAST_UPDATED);
   assert.ok(PVE_CONTENT_CHANGED >= PVE_LAST_UPDATED);
   assert.ok(ELIG.includes("import { NIGHTFALL_CONTENT_CHANGED, PVE_CONTENT_CHANGED } from '@/lib/marathon/pageDates';"));

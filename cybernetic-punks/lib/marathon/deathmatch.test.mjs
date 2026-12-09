@@ -1,0 +1,218 @@
+// lib/marathon/deathmatch.test.mjs
+// Brief 539: /marathon/modes/deathmatch. Every fact has a how-we-know row, every unsourced cell says
+// "Not stated", the quick answer and metadata carry no plans, 6v6 / March / Free-for-All appear only in the
+// allowed places with "the developers said", no FAQPage or Question/Answer markup, fixed dates, the sitemap
+// entry and the links exist, and no forbidden string (the Crew Up code, map names) appears.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { loadComponent, render } from '../games/jsxHarness.test-helper.mjs';
+import * as D from './deathmatch.js';
+
+const LIB_PATH = fileURLToPath(new URL('./deathmatch.js', import.meta.url));
+const PAGE_SRC = readFileSync(new URL('../../app/marathon/modes/deathmatch/page.js', import.meta.url), 'utf8');
+const LIB_SRC = readFileSync(new URL('./deathmatch.js', import.meta.url), 'utf8');
+const OG_SRC = readFileSync(new URL('../../app/marathon/modes/deathmatch/opengraph-image.js', import.meta.url), 'utf8');
+const code = (s) => s.replace(/^\s*\/\/.*$/gm, '');
+const ELIG = readFileSync(new URL('../sitemap/eligible.js', import.meta.url), 'utf8');
+
+const decode = (h) => h.replace(/&#x27;|&#39;|&rsquo;/g, '’').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&mdash;/g, '—').replace(/&rarr;/g, '→');
+const text = (h) => decode(h.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+const norm = (s) => s.replace(/'/g, '’');
+const ld = (h) => [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+
+async function page(stubs) {
+  const mod = await loadComponent('app/marathon/modes/deathmatch/page.js', stubs ? { stubs } : undefined);
+  return { mod, html: render(mod.default) };
+}
+
+const ALLOWED_TYPES = [
+  'Confirmed in Bungie Update 1.3.0 notes',
+  'Developer-stated before launch (Future of Marathon, Part 2)',
+  "Developer-stated (Marathon Development Team, 'Symbiosis - Deathmatch BETA' article on X)",
+  'Operator-observed in game (Justin)',
+  'Bungie dev update (Nightfall Refresh and Symbiosis, September 14, 2026)',
+];
+
+test('facts snapshot: the how-we-know rows, exact text and source type', () => {
+  assert.deepEqual(D.HOW_WE_KNOW.map((r) => [r.id, r.type, r.fact]), [
+    ['pvp', 'notes', 'Deathmatch Beta is a competitive PvP mode in which crews fight rival Runner crews.'],
+    ['beta', 'notes', 'The mode is labelled a Beta.'],
+    ['rules', 'notes', 'There is no loot loss, and respawns are unlimited.'],
+    ['score', 'notes', 'You score by eliminating hostile Runners, and the first to the max score wins.'],
+    ['power', 'notes', 'Four power weapon variants were added for Team Deathmatch: Tilt Shift, Misery Disciple, Maverick and Magnum MC.'],
+    ['pre_teams', 'prelaunch', 'Before launch, the developers said teams of 3 play to 25 points.'],
+    ['pre_fullkill', 'prelaunch', 'Before launch, the developers said a Runner must be fully killed to score, so reviving a downed teammate denies the other team the point.'],
+    ['pre_kits', 'prelaunch', 'Before launch, the developers said players choose from a selection of kits.'],
+    ['pre_respawn', 'prelaunch', 'Before launch, the developers said respawns were set to 5 seconds.'],
+    ['pre_beta', 'prelaunch', 'Before launch, the developers described the mode as a beta that player feedback would shape.'],
+    ['obs_3v3', 'operator', 'Matches were 3v3.'],
+    ['obs_25', 'operator', 'The score to win was 25.'],
+    ['obs_respawn', 'operator', 'Respawns took 5 seconds.'],
+    ['intro', 'article', 'The developers describe Deathmatch as the introductory mode of the Symbiosis PvP beta, which begins December 8, and as a PvP-centric space to practice with the sandbox or test combat skills.'],
+    ['locked', 'article', 'The developers said loadouts are currently locked at match start.'],
+    ['plan_loadouts', 'article', 'The developers said they plan to let players change loadouts mid-match.'],
+    ['plan_ffa', 'article', 'The developers said Free-for-All is planned for later in Symbiosis.'],
+    ['plan_6v6', 'article', 'The developers said they are actively playtesting 6v6 Deathmatch for a March release and will share more details.'],
+    ['plan_maps', 'article', 'The developers said more maps are planned for March.'],
+    ['plan_spawns', 'article', 'The developers said they are watching player and power weapon spawns on each map during the beta and will adjust them.'],
+    ['openplay', 'notes', 'Bungie lists Open Play Week as December 8 to December 15: everything Symbiosis offers, including the new Bishop shell, is open to all players, and players who buy Marathon afterward keep the items and progression they unlocked.'],
+    ['crewup', 'notes', 'Bungie lists the Crew Up event as December 8 to December 22: play Expedition with friends to complete challenges and earn cosmetic rewards.'],
+    ['expedition', 'notes', 'Expedition is a multi-run, multi-crew PvE roguelite: you complete Crew Objectives and exfil successfully to complete a run.'],
+    ['extraction', 'devupdate', 'Bungie describes Extraction as traditional PvPvE extraction gameplay.'],
+  ]);
+  assert.deepEqual(Object.values(D.SOURCE_TYPES), ALLOWED_TYPES);
+  for (const r of D.HOW_WE_KNOW) assert.ok(r.source && r.date, r.id + ': source and date');
+});
+
+test('every fact on the page has a how-we-know row, rendered in the table', async () => {
+  const ids = new Set(D.HOW_WE_KNOW.map((r) => r.id));
+  assert.equal(ids.size, D.HOW_WE_KNOW.length, 'ids unique');
+  const used = [...D.QA, ...D.PLANS].flatMap((x) => x.rows).concat(D.COMPARISON.flatMap((r) => r.cells.flatMap((c) => c.rows)), D.AGREEMENT_ROWS);
+  for (const id of used) assert.ok(ids.has(id), 'row exists: ' + id);
+  for (const x of [...D.QA, ...D.PLANS]) assert.ok(x.rows.length > 0, 'answer or plan rests on a row: ' + (x.q || x.text));
+  const { html } = await page();
+  const t = text(html);
+  for (const r of D.HOW_WE_KNOW) {
+    assert.ok(html.includes('data-row="' + r.id + '"'), 'table row rendered: ' + r.id);
+    assert.ok(t.includes(norm(r.fact)), 'fact text rendered: ' + r.id);
+    assert.ok(t.includes(norm(D.SOURCE_TYPES[r.type])), 'source type rendered: ' + r.id);
+  }
+});
+
+test('every comparison cell is sourced, or says "Not stated"', async () => {
+  for (const row of D.COMPARISON) {
+    assert.equal(row.cells.length, D.COMPARISON_COLUMNS.length);
+    for (const c of row.cells) {
+      if (c.rows.length === 0) assert.equal(c.text, 'Not stated', row.label);
+      else assert.notEqual(c.text, 'Not stated', row.label);
+    }
+  }
+  const { html } = await page();
+  const table = html.split('data-comparison=""')[1].split('</table>')[0];
+  const cells = [...table.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => text(m[1]).trim());
+  assert.equal(cells.length, D.COMPARISON.length * 3);
+  for (const c of cells) assert.ok(c.length > 0, 'no empty cell');
+  assert.ok(text(html).includes(norm(D.COMPARISON_SOURCE)), 'source line under the table');
+});
+
+test('the quick answer comes before the first table, says PvP, and equals the meta and OG text', async () => {
+  const { mod, html } = await page();
+  const qa = html.indexOf('data-quick-answer');
+  assert.ok(qa > 0 && qa < html.indexOf('<table'), 'quick answer before the first table');
+  assert.ok(D.QUICK_ANSWER.includes('PvP'));
+  assert.equal(D.QUICK_ANSWER.split(/(?<=\.)\s/).length, 2, 'two sentences');
+  assert.equal(mod.metadata.description, D.QUICK_ANSWER);
+  assert.equal(mod.metadata.openGraph.description, D.QUICK_ANSWER);
+  assert.equal(mod.metadata.twitter.description, D.QUICK_ANSWER);
+  const head = [D.QUICK_ANSWER, D.PAGE_TITLE, D.H1, mod.metadata.title.absolute, mod.metadata.openGraph.title, mod.metadata.twitter.title, OG_SRC];
+  for (const s of head) assert.ok(!/6v6|march|free-for-all|\bplan/i.test(s), 'no plans in: ' + s.slice(0, 60));
+  assert.equal(mod.metadata.title.absolute, 'Marathon Deathmatch Beta: Rules, Respawns, Power Weapons and What We Do Not Know Yet');
+  assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, 'one H1');
+  assert.ok(text(html).includes('Marathon Deathmatch (Beta)'));
+});
+
+test('the nine Q&A headings exist exactly once, in order', async () => {
+  const want = [
+    'What is Marathon Deathmatch?',
+    'Do you respawn in Marathon Deathmatch?',
+    'Is there loot loss in Marathon Deathmatch?',
+    'How many players are on a team in Marathon Deathmatch?',
+    'What is the score to win in Marathon Deathmatch?',
+    'Marathon Deathmatch vs Extraction: what is the difference?',
+    'What power weapons are in Marathon Deathmatch?',
+    'Is there 6v6 Deathmatch in Marathon?',
+    'Is there free-for-all in Marathon Deathmatch?',
+  ];
+  assert.deepEqual(D.QA.map((x) => x.q), want);
+  const { html } = await page();
+  const h3 = [...html.matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>/g)].map((m) => text(m[1]).trim());
+  assert.deepEqual(h3, want);
+  for (const x of D.QA) assert.equal(text(html).split(norm(x.a)).length - 1, 1, 'answer rendered once: ' + x.q);
+});
+
+test('JSON-LD: one WebPage block, no FAQPage or Question/Answer, bungie.net notes cited, no X link', async () => {
+  const { html } = await page();
+  const blocks = ld(html);
+  assert.equal(blocks.length, 1);
+  const wp = blocks[0];
+  assert.equal(wp['@type'], 'WebPage');
+  assert.equal(wp.dateModified, D.CONTENT_CHANGED);
+  assert.equal(wp.datePublished, '2026-12-09');
+  assert.equal(wp.headline, D.PAGE_TITLE);
+  assert.equal(wp.description, D.QUICK_ANSWER);
+  assert.equal(wp.isBasedOn.url, 'https://www.bungie.net/News/Article/marathon_update_1_3_0');
+  assert.deepEqual(wp.publisher, { '@type': 'Organization', name: 'Cybernetic Punks', url: 'https://cyberneticpunks.com' });
+  const all = JSON.stringify(blocks);
+  assert.ok(!/FAQPage|"Question"|"Answer"|acceptedAnswer|x\.com|twitter\.com/.test(all));
+  assert.ok(!/FAQPage|acceptedAnswer|itemtype/i.test(html + code(PAGE_SRC)));
+});
+
+test('6v6, March and Free-for-All appear only in the allowed places, each with "the developers said"', async () => {
+  const RE = /6v6|march|free-for-all/gi;
+  const allowed = [
+    ...D.QA.slice(7).map((x) => x.q + ' ' + x.a),
+    ...D.PLANS.map((p) => p.text),
+    ...D.HOW_WE_KNOW.map((r) => r.fact),
+    ...D.CHANGE_LOG.map((c) => c.text),
+  ];
+  for (const s of allowed) if (RE.test(s)) { RE.lastIndex = 0; assert.ok(/the developers said/i.test(s), 'attributed: ' + s.slice(0, 70)); }
+  RE.lastIndex = 0;
+  // Everywhere else in the data: none.
+  const elsewhere = [D.QUICK_ANSWER, D.PAGE_TITLE, D.H1, D.AGREEMENT_LINE, D.COMPARISON_SOURCE, ...D.UNKNOWNS,
+    ...D.QA.slice(0, 7).flatMap((x) => [x.q, x.a]), ...D.COMPARISON.flatMap((r) => [r.label, ...r.cells.map((c) => c.text)]),
+    ...D.HOW_WE_KNOW.flatMap((r) => [r.source, r.date])];
+  for (const s of elsewhere) assert.ok(!/6v6|march|free-for-all/i.test(s), 'not allowed here: ' + s.slice(0, 70));
+  // The rendered page has exactly as many occurrences as the allowed data holds (no stray copy in markup).
+  const { html } = await page();
+  const count = (s) => (s.match(/6v6|march|free-for-all/gi) || []).length;
+  assert.equal(count(text(html)), allowed.reduce((n, s) => n + count(s), 0));
+  assert.ok(!/6v6|march|free-for-all/i.test(code(PAGE_SRC)), 'no literal in the page code');
+});
+
+test('change log, fixed date constants, sitemap entry and links', async () => {
+  assert.equal(D.CHANGE_LOG[0].date, '2026-12-09');
+  assert.ok(D.CHANGE_LOG[0].text.startsWith('Page created from the Bungie Update 1.3.0 patch notes'));
+  for (const k of ['FACTS_UPDATED', 'CONTENT_CHANGED', 'DATE_PUBLISHED']) {
+    assert.equal(D[k], '2026-12-09', k);
+    assert.ok(LIB_SRC.includes('export const ' + k + " = '2026-12-09';"), k + ' is a fixed string');
+  }
+  assert.ok(D.CONTENT_CHANGED >= D.FACTS_UPDATED);
+  assert.ok(!/new Date\(|Date\.now\(/.test(code(PAGE_SRC) + code(LIB_SRC)));
+  const line = ELIG.split(/\r?\n/).find((l) => l.includes("[BASE + '/marathon/modes/deathmatch',"));
+  assert.ok(line && line.includes('DEATHMATCH_CONTENT_CHANGED'), 'sitemap line reads the constant');
+  assert.ok(!/['"]\d{4}-\d{2}-\d{2}['"]/.test(line), 'no quoted date literal on the sitemap line');
+  assert.ok(ELIG.includes("import { CONTENT_CHANGED as DEATHMATCH_CONTENT_CHANGED } from '@/lib/marathon/deathmatch';"));
+  const { html } = await page();
+  assert.ok(html.includes('href="/marathon/guides/pvp"'), 'link to the PvP guide');
+  assert.ok(html.includes('href="/marathon/pve"') && html.includes('href="/marathon/nightfall"'));
+  assert.ok(text(html).includes('Checked against the sources on 2026-12-09.'));
+  const pve = render((await loadComponent('app/marathon/pve/page.js')).default);
+  assert.ok(pve.includes('href="/marathon/modes/deathmatch"'), '/marathon/pve links to the new page');
+});
+
+test('no forbidden string: the Crew Up code, redeem wording, map or kit names, time claims', async () => {
+  const { mod, html } = await page();
+  const hay = html + JSON.stringify(mod.metadata) + OG_SRC + PAGE_SRC + JSON.stringify(D);
+  for (const re of [/DMA-T7Y-XJL/i, /redeem/i, /Perimeter/, /Night Marsh/, /Dire Marsh/, /Outpost/, /Cryo Archive/, /Reservoir/, /Burrows/,
+    /Sponsored Kit/i, /instantly/i, /in seconds/i]) {
+    assert.ok(!re.test(hay), 'forbidden: ' + re);
+  }
+});
+
+test('ARTICLE_URL: null renders the title without a link; a set URL renders the link', async () => {
+  assert.equal(D.ARTICLE_URL, null);
+  assert.equal(D.articleRef(null).href, null);
+  assert.equal(D.articleRef('https://example.test/a').href, 'https://example.test/a');
+  const off = (await page()).html;
+  const src = off.split('data-source="article"')[1].split('</div>')[0];
+  assert.ok(!src.includes('<a '), 'no link while null');
+  assert.ok(decode(src).includes('Symbiosis - Deathmatch BETA'));
+  assert.ok(!/x\.com|twitter\.com/.test(off), 'no X URL anywhere on the page');
+  const stub = "export * from '" + pathToFileURL(LIB_PATH).href + "';\nexport const ARTICLE_URL = 'https://example.test/article';\n";
+  const on = (await page({ '@/lib/marathon/deathmatch': stub })).html;
+  const src2 = on.split('data-source="article"')[1].split('</div>')[0];
+  assert.ok(src2.includes('href="https://example.test/article"'), 'link rendered once the operator sets it');
+  assert.ok(!JSON.stringify(ld(on)).includes('example.test'), 'JSON-LD still has no article link');
+});

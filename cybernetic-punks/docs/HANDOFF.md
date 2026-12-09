@@ -7,6 +7,40 @@ Newest entries on top.
 
 ---
 
+## 2026-12-09 -- Brief 539 - /marathon/modes/deathmatch: sourced Deathmatch Beta page (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-539-deathmatch-page (from main 680f940d), NOT committed. No DB writes, no model calls, no cron triggers, no IndexNow.
+- Added:
+  - app/marathon/modes/deathmatch/page.js: H1 "Marathon Deathmatch (Beta)", title "Marathon Deathmatch Beta: Rules, Respawns, Power Weapons and What We Do Not Know Yet" (absolute, no suffix, the vault-breaker pattern). Sections: quick answer, How we know it table (Fact / Source / Source type / Date), Deathmatch Beta vs Expedition vs Extraction table, nine visible Q&A, Developer-stated plans, What we do not know yet, Related links, Sources with the "Checked against the sources on" line, Change log.
+  - lib/marathon/deathmatch.js: all page data in one place. FACTS_UPDATED, CONTENT_CHANGED and DATE_PUBLISHED are the fixed string 2026-12-09. ARTICLE_URL = null.
+  - app/marathon/modes/deathmatch/opengraph-image.js: the shared Marathon section card with "Marathon Deathmatch (Beta)".
+  - lib/marathon/deathmatch.test.mjs: 10 tests.
+  - lib/sitemap/eligible.js: /marathon/modes/deathmatch, lastmod = CONTENT_CHANGED (imported from lib/marathon/deathmatch.js), daily, 0.9, the same shape as vault-breaker.
+  - app/marathon/pve/page.js: a "Deathmatch Beta" link in the "What we'll add next" link row. This is a content change, so PVE_CONTENT_CHANGED moved 2026-12-08 to 2026-12-09 (lib/marathon/pageDates.js and its test); PVE_LAST_UPDATED stays 2026-12-03.
+- Quick answer, also the meta, OG and twitter description: "Deathmatch Beta is a PvP mode in Marathon where Runner crews fight each other, with no loot loss and unlimited respawns. You score by eliminating hostile Runners, and the first to the max score wins." Source: notes L9-L11. No 6v6, March or plans in it, the title, the H1 or the OG card.
+- Facts and sources (notes = the operator-pasted Bungie Update 1.3.0 notes, Desktop file sha256 7f269be1046b83b874075f81baa9160b17cdafdd38e9855ddcff5cd7c6b34cc2):
+  - Competitive PvP mode, crews fight rival Runner crews: notes L10. Status Beta: notes L9.
+  - No loot loss, unlimited respawns, eliminating hostile Runners scores, first to the max score wins: notes L11.
+  - Four Team Deathmatch power weapon variants (Tilt Shift, Misery Disciple, Maverick, Magnum MC): notes L174-L178.
+  - Open Play Week December 8 to 15, everything Symbiosis offers including Bishop open to all players, purchasers keep items and progression: notes L14-L17. Crew Up December 8 to 22, Expedition with friends for cosmetic rewards: notes L19-L21. The Crew Up code (L22-L23) is NOT on the page; a test forbids it.
+  - Expedition, a multi-run, multi-crew PvE roguelite completed by Crew Objectives and a successful exfil: notes L5 (comparison table).
+  - Developer-stated before launch (Future of Marathon, Part 2, December 1, 2026, as summarized on our Symbiosis page, docs/migrations/2026-12-01-marathon-symbiosis-page.sql lines 22-23): teams of 3 play to 25 points; a Runner must be fully killed to score, so a revive denies the point; a choice of kits; respawns 5 seconds; described as a beta shaped by player feedback. The page links our Symbiosis page for this post, not the X share link recorded there.
+  - Operator statement, recorded as the operator's observations (not verified by us): in game from 2026-12-08 to 2026-12-09, Deathmatch Beta matches were 3v3, the score to win was 25, respawns were 5 seconds. The page states in one line that these match the developers' pre-launch figures.
+  - Developer-stated, source "Symbiosis - Deathmatch BETA", an X Article by the Marathon Development Team (@MarathonDevTeam): the operator supplied screenshots of its header and its "Looking Ahead" section. Operator statement: the text is from an article posted by the Marathon Dev team on X. The operator's link https://x.com/MarathonDevTeam/status/2129999415633142229 is recorded here as supplied and was NOT opened by us; the operator has been asked to confirm it opens this article. The exact page URL is unknown, so the page names the article without a link (ARTICLE_URL null; a test covers the null and the set state; the JSON-LD has no X link either way). Project doc: claude/marathon-deathmatch-beta-looking-ahead-capture-2026-12-09.md (not in this repo). From it, in our own words:
+    - The developers describe Deathmatch as the introductory mode of the Symbiosis PvP beta, which begins December 8, and as a PvP-centric space to practice with the sandbox or test combat skills.
+    - Loadouts are currently locked at match start.
+    - Plans, shown as plans and never as features, each worded "The developers said": changing loadouts mid-match; Free-for-All later in Symbiosis; 6v6 Deathmatch being actively playtested for a March release; more maps planned for March; player and power weapon spawns watched per map during the beta and adjusted.
+  - The earlier AI-style summary screenshot was rejected as a source and is not used.
+- Source types on the page, exactly: "Confirmed in Bungie Update 1.3.0 notes"; "Developer-stated before launch (Future of Marathon, Part 2)"; "Developer-stated (Marathon Development Team, 'Symbiosis - Deathmatch BETA' article on X)"; "Operator-observed in game (Justin)". DEVIATION FOR OPERATOR REVIEW: a fifth type, "Bungie dev update (Nightfall Refresh and Symbiosis, September 14, 2026)", carries the one Extraction row ("traditional PvPvE extraction gameplay", the Bungie quote already cited on /marathon/pve). The 1.3.0 notes only name Extraction, so without it the Extraction column would say "Not stated" for what it is and for PvP or PvE. Extraction loot loss, respawns and how a match ends say "Not stated".
+- Not on the page (tests): the Crew Up code and any redeem wording, map names, kit names, "instantly", "in seconds", FAQPage or Question/Answer markup, any X link. 6v6, March and Free-for-All appear only in Q&A 8 and 9, the plans section, the how-we-know rows and the change log, each with "the developers said".
+- JSON-LD: one WebPage block (headline, description = quick answer, datePublished 2026-12-09, dateModified = CONTENT_CHANGED, publisher Cybernetic Punks, isBasedOn https://www.bungie.net/News/Article/marathon_update_1_3_0). No BreadcrumbList; the breadcrumb is visible only.
+- Why question-form headings and the link to /marathon/guides/pvp: the Bing AI reports of 2026-12-09 (project docs bing-ai-search-queries-2026-12-09 and bing-ai-page-stats-2026-12-09; /marathon/guides/pvp has about 52 Bing AI citations). The PvP guide itself was not edited and does not mention Deathmatch.
+- Brief 538 result: the 130b weapon values (11 of 11) and the tier letters (Bully SMG B down, Conquest LMG D down) were verified live on 2026-12-09T19:35Z (DB read 19:34:51Z, page GETs 19:35:13Z to 19:35:47Z). 14 of 14 stored builds are stale for the 2026-12-10 08:00Z refresh, as intended.
+- Tests: full suite 1788 pass, 0 fail (was 1778; 10 new). Build: npm run build with the write-blocking preload (result in the Brief 539 report).
+- After commit and deploy, nothing goes to IndexNow unless the operator says "GO submit".
+
+---
+
 ## 2026-12-09 -- Briefs 535-536 - Brief 534 weapon file did not stick; corrected weapon file 130b (STAGED, SQL NOT RUN)
 
 - Status: three SQL files and this entry staged on branch brief-536-weapon-stats-130b (from main e6720368), NOT committed. The 130b SQL has not been run. The operator runs it.

@@ -22,7 +22,9 @@
 export const NIGHTFALL_LAST_UPDATED = '2026-09-17';
 export const NIGHTFALL_CONTENT_CHANGED = '2026-12-08';
 
-// PVE. Content change 2026-12-08 (Brief 521, launch-day flip: pills, status line, tense, metadata, FAQ
+// PVE. Content change 2026-12-09 (Brief 539): a link to the new /marathon/modes/deathmatch page in the
+// "What we'll add next" link row. No source check, so LAST_UPDATED stays 2026-12-03.
+// Content change 2026-12-08 (Brief 521, launch-day flip: pills, status line, tense, metadata, FAQ
 // tense; no source check, so LAST_UPDATED stays 2026-12-03).
 // Source check and content change 2026-12-03 (Brief 490: the Expedition cards checked against the
 // developer's December 1 and 2 text as summarized on our Symbiosis page; Challenge Run rename, faction
@@ -30,4 +32,4 @@ export const NIGHTFALL_CONTENT_CHANGED = '2026-12-08';
 // pages were not reopened on 2026-12-03. Earlier: source check and content change 2026-11-12 (Brief 376);
 // source check 2026-09-14, content change 2026-10-15 (3e1e3200).
 export const PVE_LAST_UPDATED = '2026-12-03';
-export const PVE_CONTENT_CHANGED = '2026-12-08';
+export const PVE_CONTENT_CHANGED = '2026-12-09';

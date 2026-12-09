@@ -1,0 +1,169 @@
+// lib/marathon/deathmatch.js
+// Brief 539 (2026-12-09): the data for /marathon/modes/deathmatch, in ONE place, so the page, the sitemap
+// and the tests read the same definitions (the lib/vaultBreaker.js pattern).
+//
+// SOURCING RULE: no fact appears on the page without a row in HOW_WE_KNOW. Every row carries one of the
+// SOURCE_TYPES below. Q&A answers, comparison cells and plan bullets list the row ids they rest on, and a
+// test checks that every id exists. A comparison cell with no source says NOT_STATED.
+//
+// Sources behind the rows (none of them opened by the executor on the web; nothing here was fetched):
+//   - Bungie Update 1.3.0 patch notes: the operator-pasted copy (Desktop file, sha256
+//     7f269be1046b83b874075f81baa9160b17cdafdd38e9855ddcff5cd7c6b34cc2). Lines used: L5 (Expedition),
+//     L9-L11 (Deathmatch Beta), L14-L17 (Open Play Week), L19-L21 (Crew Up), L174-L178 (power weapons).
+//     The Crew Up code (L22-L23) is deliberately NOT on the page.
+//   - Future of Marathon, Part 2 (developer post, December 1, 2026): as summarized on our Symbiosis page
+//     (docs/migrations/2026-12-01-marathon-symbiosis-page.sql lines 22-23), which carries its original link.
+//   - "Symbiosis - Deathmatch BETA", an X Article by the Marathon Development Team: operator-supplied
+//     screenshots (header and the "Looking Ahead" section), written here in our own words. The operator's
+//     X link is recorded in docs/HANDOFF.md as supplied and unopened. No URL is printed (ARTICLE_URL null).
+//   - The operator's in-game observations (Justin), 2026-12-08 to 2026-12-09.
+//   - For the Extraction column only: Bungie's Nightfall Refresh and Symbiosis dev update (September 14,
+//     2026), already cited on /marathon/pve.
+
+// When the facts were last CHECKED AGAINST THEIR SOURCES (the visible "Checked against" line).
+export const FACTS_UPDATED = '2026-12-09';
+// When the page's own content last CHANGED (WebPage dateModified and the sitemap lastmod).
+// Never earlier than FACTS_UPDATED. Fixed date strings, never new Date().
+export const CONTENT_CHANGED = '2026-12-09';
+export const DATE_PUBLISHED = '2026-12-09';
+
+// The URL of the "Symbiosis - Deathmatch BETA" article. null until the operator confirms the link; while
+// null the page names the article without a link. The JSON-LD never carries an X link.
+export const ARTICLE_URL = null;
+export const ARTICLE_TITLE = 'Symbiosis - Deathmatch BETA';
+
+export const PAGE_URL = 'https://cyberneticpunks.com/marathon/modes/deathmatch';
+export const PAGE_TITLE = 'Marathon Deathmatch Beta: Rules, Respawns, Power Weapons and What We Do Not Know Yet';
+export const H1 = 'Marathon Deathmatch (Beta)';
+
+export const NOTES_URL = 'https://www.bungie.net/News/Article/marathon_update_1_3_0';
+export const SYMBIOSIS_PAGE = '/marathon/intel/marathon-symbiosis-dec-8-what-the-developer-has-said';
+export const DEV_UPDATE_SEP14_URL = 'https://www.bungie.net/7/en/News/Article/nightfallrefreshandsymbiosis';
+
+export const NOT_STATED = 'Not stated';
+
+export const SOURCE_TYPES = {
+  notes: 'Confirmed in Bungie Update 1.3.0 notes',
+  prelaunch: 'Developer-stated before launch (Future of Marathon, Part 2)',
+  article: "Developer-stated (Marathon Development Team, 'Symbiosis - Deathmatch BETA' article on X)",
+  operator: 'Operator-observed in game (Justin)',
+  devupdate: 'Bungie dev update (Nightfall Refresh and Symbiosis, September 14, 2026)',
+};
+
+// The quick answer: two plain sentences, notes L9-L11 only. Also the meta, OG and twitter description.
+export const QUICK_ANSWER = 'Deathmatch Beta is a PvP mode in Marathon where Runner crews fight each other, with no loot loss and unlimited respawns. You score by eliminating hostile Runners, and the first to the max score wins.';
+
+const NOTES = 'Bungie Update 1.3.0 patch notes';
+const PART2 = 'Future of Marathon, Part 2 (developer post)';
+const ARTICLE = ARTICLE_TITLE + ' (Marathon Development Team, X Article)';
+const OPERATOR = 'In-game play by the operator (Justin)';
+
+// HOW WE KNOW. One row per fact. The page renders this table; nothing on the page may go beyond it.
+export const HOW_WE_KNOW = [
+  { id: 'pvp', fact: 'Deathmatch Beta is a competitive PvP mode in which crews fight rival Runner crews.', source: NOTES + ', Deathmatch Beta', type: 'notes', date: '2026-12-08' },
+  { id: 'beta', fact: 'The mode is labelled a Beta.', source: NOTES + ', Deathmatch Beta', type: 'notes', date: '2026-12-08' },
+  { id: 'rules', fact: 'There is no loot loss, and respawns are unlimited.', source: NOTES + ', Deathmatch Beta', type: 'notes', date: '2026-12-08' },
+  { id: 'score', fact: 'You score by eliminating hostile Runners, and the first to the max score wins.', source: NOTES + ', Deathmatch Beta', type: 'notes', date: '2026-12-08' },
+  { id: 'power', fact: 'Four power weapon variants were added for Team Deathmatch: Tilt Shift, Misery Disciple, Maverick and Magnum MC.', source: NOTES + ', Weapons', type: 'notes', date: '2026-12-08' },
+  { id: 'pre_teams', fact: 'Before launch, the developers said teams of 3 play to 25 points.', source: PART2, type: 'prelaunch', date: '2026-12-01' },
+  { id: 'pre_fullkill', fact: 'Before launch, the developers said a Runner must be fully killed to score, so reviving a downed teammate denies the other team the point.', source: PART2, type: 'prelaunch', date: '2026-12-01' },
+  { id: 'pre_kits', fact: 'Before launch, the developers said players choose from a selection of kits.', source: PART2, type: 'prelaunch', date: '2026-12-01' },
+  { id: 'pre_respawn', fact: 'Before launch, the developers said respawns were set to 5 seconds.', source: PART2, type: 'prelaunch', date: '2026-12-01' },
+  { id: 'pre_beta', fact: 'Before launch, the developers described the mode as a beta that player feedback would shape.', source: PART2, type: 'prelaunch', date: '2026-12-01' },
+  { id: 'obs_3v3', fact: 'Matches were 3v3.', source: OPERATOR, type: 'operator', date: '2026-12-08 to 2026-12-09' },
+  { id: 'obs_25', fact: 'The score to win was 25.', source: OPERATOR, type: 'operator', date: '2026-12-08 to 2026-12-09' },
+  { id: 'obs_respawn', fact: 'Respawns took 5 seconds.', source: OPERATOR, type: 'operator', date: '2026-12-08 to 2026-12-09' },
+  { id: 'intro', fact: 'The developers describe Deathmatch as the introductory mode of the Symbiosis PvP beta, which begins December 8, and as a PvP-centric space to practice with the sandbox or test combat skills.', source: ARTICLE, type: 'article', date: 'Publish date not stated (screenshots supplied 2026-12-09)' },
+  { id: 'locked', fact: 'The developers said loadouts are currently locked at match start.', source: ARTICLE, type: 'article', date: 'Publish date not stated (screenshots supplied 2026-12-09)' },
+  { id: 'plan_loadouts', fact: 'The developers said they plan to let players change loadouts mid-match.', source: ARTICLE + ', Looking Ahead', type: 'article', date: 'Publish date not stated (screenshots supplied 2026-12-09)' },
+  { id: 'plan_ffa', fact: 'The developers said Free-for-All is planned for later in Symbiosis.', source: ARTICLE + ', Looking Ahead', type: 'article', date: 'Publish date not stated (screenshots supplied 2026-12-09)' },
+  { id: 'plan_6v6', fact: 'The developers said they are actively playtesting 6v6 Deathmatch for a March release and will share more details.', source: ARTICLE + ', Looking Ahead', type: 'article', date: 'Publish date not stated (screenshots supplied 2026-12-09)' },
+  { id: 'plan_maps', fact: 'The developers said more maps are planned for March.', source: ARTICLE + ', Looking Ahead', type: 'article', date: 'Publish date not stated (screenshots supplied 2026-12-09)' },
+  { id: 'plan_spawns', fact: 'The developers said they are watching player and power weapon spawns on each map during the beta and will adjust them.', source: ARTICLE + ', Looking Ahead', type: 'article', date: 'Publish date not stated (screenshots supplied 2026-12-09)' },
+  { id: 'openplay', fact: 'Bungie lists Open Play Week as December 8 to December 15: everything Symbiosis offers, including the new Bishop shell, is open to all players, and players who buy Marathon afterward keep the items and progression they unlocked.', source: NOTES + ', Events', type: 'notes', date: '2026-12-08' },
+  { id: 'crewup', fact: 'Bungie lists the Crew Up event as December 8 to December 22: play Expedition with friends to complete challenges and earn cosmetic rewards.', source: NOTES + ', Events', type: 'notes', date: '2026-12-08' },
+  { id: 'expedition', fact: 'Expedition is a multi-run, multi-crew PvE roguelite: you complete Crew Objectives and exfil successfully to complete a run.', source: NOTES + ', New Modes', type: 'notes', date: '2026-12-08' },
+  { id: 'extraction', fact: 'Bungie describes Extraction as traditional PvPvE extraction gameplay.', source: 'Bungie Dev Update: Nightfall Refresh and Symbiosis (as cited on our Marathon PvE page)', type: 'devupdate', date: '2026-09-14' },
+];
+
+// One line under the table: the developer pre-launch figures and the operator's observations agree.
+export const AGREEMENT_LINE = 'The developers’ pre-launch figures (teams of 3, 25 points, 5-second respawns) match what the operator saw in game.';
+export const AGREEMENT_ROWS = ['pre_teams', 'pre_respawn', 'obs_3v3', 'obs_25', 'obs_respawn'];
+
+// Deathmatch Beta vs Expedition vs Extraction. Every cell is sourced ({ text, rows }) or NOT_STATED.
+export const COMPARISON_COLUMNS = ['Deathmatch Beta', 'Expedition', 'Extraction'];
+export const COMPARISON = [
+  { label: 'What it is', cells: [
+    { text: 'A competitive PvP mode (Beta)', rows: ['pvp', 'beta'] },
+    { text: 'A multi-run, multi-crew PvE roguelite', rows: ['expedition'] },
+    { text: 'Traditional PvPvE extraction, in Bungie’s words', rows: ['extraction'] },
+  ] },
+  { label: 'PvP or PvE', cells: [
+    { text: 'PvP', rows: ['pvp'] },
+    { text: 'PvE', rows: ['expedition'] },
+    { text: 'PvPvE', rows: ['extraction'] },
+  ] },
+  { label: 'Is loot lost?', cells: [
+    { text: 'No loot loss', rows: ['rules'] },
+    { text: NOT_STATED, rows: [] },
+    { text: NOT_STATED, rows: [] },
+  ] },
+  { label: 'Unlimited respawns?', cells: [
+    { text: 'Yes', rows: ['rules'] },
+    { text: NOT_STATED, rows: [] },
+    { text: NOT_STATED, rows: [] },
+  ] },
+  { label: 'How a match or run ends', cells: [
+    { text: 'The first to the max score wins', rows: ['score'] },
+    { text: 'A run is complete when you complete Crew Objectives and exfil successfully', rows: ['expedition'] },
+    { text: NOT_STATED, rows: [] },
+  ] },
+];
+export const COMPARISON_SOURCE = 'Sources: Bungie Update 1.3.0 patch notes (Deathmatch Beta and Expedition). Extraction: Bungie’s Nightfall Refresh and Symbiosis dev update (September 14, 2026), as cited on our Marathon PvE page.';
+
+// Visible Q&A (no FAQPage markup, doctrine A1). Headings exactly as the brief gives them, in order.
+export const QA = [
+  { q: 'What is Marathon Deathmatch?', a: 'Deathmatch Beta is a competitive PvP mode in which Runner crews fight rival Runner crews, with no loot loss and unlimited respawns. The developers said it is the introductory mode of the Symbiosis PvP beta.', rows: ['pvp', 'beta', 'rules', 'intro'] },
+  { q: 'Do you respawn in Marathon Deathmatch?', a: 'Yes. The 1.3.0 notes say respawns are unlimited. Before launch the developers said respawns were set to 5 seconds, and that is what the operator saw in game.', rows: ['rules', 'pre_respawn', 'obs_respawn'] },
+  { q: 'Is there loot loss in Marathon Deathmatch?', a: 'No. The 1.3.0 notes say there is no loot loss.', rows: ['rules'] },
+  { q: 'How many players are on a team in Marathon Deathmatch?', a: 'Three. Before launch the developers said teams of 3, and the operator played 3v3 matches. No larger team size is available yet.', rows: ['pre_teams', 'obs_3v3'] },
+  { q: 'What is the score to win in Marathon Deathmatch?', a: '25. Before launch the developers said teams play to 25 points, and the operator saw the same score to win in game.', rows: ['pre_teams', 'obs_25'] },
+  { q: 'Marathon Deathmatch vs Extraction: what is the difference?', a: 'Deathmatch Beta is PvP with no loot loss and unlimited respawns, and the first to the max score wins. Bungie describes Extraction as traditional PvPvE extraction gameplay; our sources for this page do not state its loot or respawn rules.', rows: ['pvp', 'rules', 'score', 'extraction'] },
+  { q: 'What power weapons are in Marathon Deathmatch?', a: 'The 1.3.0 notes list four power weapon variants for Team Deathmatch: Tilt Shift, Misery Disciple, Maverick and Magnum MC.', rows: ['power'] },
+  { q: 'Is there 6v6 Deathmatch in Marathon?', a: 'Not at the Beta launch, which is 3v3. The developers said they are actively playtesting 6v6 Deathmatch for a March release and will share more details; that is a plan, not a confirmed feature.', rows: ['obs_3v3', 'pre_teams', 'plan_6v6'] },
+  { q: 'Is there free-for-all in Marathon Deathmatch?', a: 'Not yet. The developers said Free-for-All is planned for later in Symbiosis.', rows: ['plan_ffa'] },
+];
+
+// Developer-stated plans (not confirmed). Each bullet begins "The developers said".
+export const PLANS = [
+  { text: 'The developers said they plan to let players change loadouts mid-match. For now, they said, loadouts are locked at match start.', rows: ['plan_loadouts', 'locked'] },
+  { text: 'The developers said Free-for-All is planned for later in Symbiosis.', rows: ['plan_ffa'] },
+  { text: 'The developers said they are actively playtesting 6v6 Deathmatch for a March release and will share more details.', rows: ['plan_6v6'] },
+  { text: 'The developers said more maps are planned for March.', rows: ['plan_maps'] },
+  { text: 'The developers said they are watching player and power weapon spawns on each map during the beta and will adjust them.', rows: ['plan_spawns'] },
+];
+
+// What we do not know yet. No guesses.
+export const UNKNOWNS = [
+  'Which maps Deathmatch uses.',
+  'What each kit contains.',
+  'The score cap as launched, beyond the 25 the operator saw in game.',
+  'How matchmaking works.',
+  'What rewards the mode gives, if any.',
+  'How long the beta lasts.',
+  'Any date beyond what the developers have stated.',
+];
+
+// Dated change log, newest first.
+export const CHANGE_LOG = [
+  { date: '2026-12-09', text: 'Page created from the Bungie Update 1.3.0 patch notes, the developers’ pre-launch post (Future of Marathon, Part 2), the Marathon Development Team’s ‘Symbiosis - Deathmatch BETA’ article on X (operator-supplied screenshots) and the operator’s in-game observations.' },
+];
+
+// The article reference: a link only when ARTICLE_URL is set; otherwise the title alone.
+export function articleRef(url) {
+  return { name: ARTICLE_TITLE + ' (Marathon Development Team, X Article)', href: url || null };
+}
+
+export function rowById(id) {
+  return HOW_WE_KNOW.find(function (r) { return r.id === id; }) || null;
+}
