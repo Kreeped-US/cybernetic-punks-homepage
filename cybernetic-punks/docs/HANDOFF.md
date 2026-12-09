@@ -7,6 +7,50 @@ Newest entries on top.
 
 ---
 
+## 2026-12-09 -- Brief 534 - Marathon 1.3.0 weapon values and two tier letters: guarded SQL (STAGED, SQL NOT RUN)
+
+- Status: six SQL files and this entry staged on branch brief-534-weapon-stats-130 (from main 5b128a6a), NOT committed. No SQL has been run. The operator runs it. Operator statement: the operator authorised this piece on 2026-12-09.
+- Source: the operator-pasted Bungie Update 1.3.0 notes (Desktop copy, sha256 7f269be1046b83b874075f81baa9160b17cdafdd38e9855ddcff5cd7c6b34cc2). Only values where our stored figure equals the notes "from" figure are changed. Read-only re-check at 2026-12-09T17:18Z: every "from" still matched the live row.
+- File 1, docs/migrations/2026-12-09-marathon-weapon-stats-130.sql: one guarded UPDATE of weapon_stats, 16 values on 11 rows:
+  - Copperhead RF: precision_multiplier 1.4 to 1.25 (L211), damage 12 to 13 (L212).
+  - BRRT SMG: precision_multiplier 1.4 to 1.3 (L220), damage 11 to 11.5 (L221).
+  - Bully SMG: precision_multiplier 1.5 to 1.6 (L225), damage 15 to 13.5 (L226).
+  - V22 Volt Thrower: damage 14.4 to 15.4 (L231).
+  - Demolition HMG: precision_multiplier 1.5 to 1.45 (L258) only.
+  - Overrun AR: precision_multiplier 1.4 to 1.25 (L262) only.
+  - M77 Assault Rifle: precision_multiplier 1.5 to 1.35 (L274), damage 16 to 15 (L275).
+  - Impact HAR: precision_multiplier 1.6 to 1.4 (L278).
+  - Conquest LMG: damage 16 to 14 (L281).
+  - Biotoxic Disinjector: damage 16 to 12, beam tick (L284).
+  - CE Tactical Sidearm: precision_multiplier 1.8 to 1.9 (L289), damage 20 to 21 (L290).
+  - Guard per row: id, name, game_slug marathon, the exact current damage and precision_multiplier (compared as numeric), md5 of the current verified_source and the exact current updated_at. Sets the new values, a new verified_source and updated_at = now(). verified and patch_verified are not changed (same as the 1.1.9.2 write, where patch_verified was left as it was by decision).
+  - New verified_source wording starts "Bungie Update 1.3.0 patch notes (bungie.net, operator-pasted copy, 2026-12-08): " then names only the fields the notes confirm, then lists fields the notes changed that are not updated here, then "Other fields as last checked before 1.3.0: " and the previous source. It never uses the word "unverified", so the rows stay CONFIRMED. The source starts with the patch name because the weapon page badge takes the FIRST version-like number in the text; a leading "precision_multiplier 1.25" would have shown "Bungie 1.25 patch notes". The badge on these 11 weapon pages becomes "Verified - Bungie 1.3.0 patch notes" (6 were "Owner-verified in-game (S2)", 5 were an older patch).
+- Not changed, and why:
+  - Hardline PR (precision_multiplier 1.6 to 1.3, L255): left OUT for the operator to decide. Its verified_source contains "unverified" (hipfire_spread, aim_assist and recoil are pre-1.1.9.2 values), so the whole row is UNCHECKED today and the advisor withholds its numbers. Options: (a) leave it as is; (b) apply the crit change and keep the caveat, so the row stays UNCHECKED and the page badge stays "Partially verified"; (c) apply the crit change, null the three pre-1.1.9.2 fields and drop the caveat, so the row becomes CONFIRMED (needs a fresh tier-model dry run, because the model then imputes or drops those inputs); (d) check in game first. Its letter stays C with or without the crit change.
+  - KKV-9SD: ours is already 9, the notes "to" value; ours never matched the "from" 10.5.
+  - Stryder M1T: ours is damage 36, the notes say 31 to 32; our crit is already 1.6. Needs an in-game check.
+  - WSTR Combat Shotgun: we store per-pellet damage (15); the notes give 100 to 110 for the whole shot.
+  - Magnum MC: ours is 138 RPM and 35 damage; the notes "from" values are 140 and 39.
+  - Demolition HMG damage: ours 31, the notes say 30.5 to 27.
+  - Overrun AR damage and magazine: ours 10 and 20, the notes say from 10.5 and 25.
+- Effect on stored builds: updated_at = now() on 11 weapon_stats rows raises the context MAX, so the next /api/cron/build-refresh (2026-12-10 08:00Z if the file runs before then) marks ALL 14 stored builds stale and regenerates them: 14 paid calls to claude-sonnet-4-6 (max_tokens 4096 each) plus 14 revalidations. Cost not measured. This is intended.
+- Tier letters: the tier model (dry run, Brief 532, rechecked without Hardline) moves exactly two letters after file 1: Bully SMG A to B (52.5 to 50.7) and Conquest LMG C to D (29.1 to 23.9). No weapon changes between ranked and unrankable.
+  - Inconsistency after file 1 alone: /marathon/meta computes weapon letters live from weapon_stats, so it shows B and D at once. Every page that reads meta_tiers.tier keeps A and C: /marathon/weapons, /marathon/weapons/[slug], /marathon, /marathon/builds, /marathon/sitrep, /marathon/ranked, /api/homepage-data, /api/sitrep-data, /join/intake. No regrade is due: the 1.3.0 patch is covered by the rejected draft 9e3a5a87 and leaves the 48h window on 2026-12-10T18:00Z.
+  - Fix, file 2, docs/migrations/2026-12-09-marathon-tier-letters-130.sql: one guarded UPDATE of meta_tiers, Bully SMG A to B and Conquest LMG C to D, trend "down" for both (what a regrade would write: computeTrend compares the new letter with the current meta_tiers letter, not a snapshot). Guard: id, type, name, current tier and md5 of the current note. Notes and updated_at are not touched. No meta_tier_snapshots row is needed: only the cron appends snapshots, and no page reads that table. Tier D is allowed: 151 snapshot rows already hold D. The operator runs file 2 ONLY after file 1 and its verify, and only after the new weapon values are confirmed live.
+- Files (staged blob sha256):
+  - 2026-12-09-marathon-weapon-stats-130.sql cf0331da0f7672d248018c43a305255c92082cda062c1038ffea8168d13125d9 (1 statement, RETURNING the 11 rows).
+  - 2026-12-09-marathon-weapon-stats-130-verify.sql 50390bc2fd1aeefbc83596961aa7e9df048cfa16c753547861b5393d3ba49816 (3 SELECTs: triggers, per-row with expect-11 counts, 32 rows and newest updated_at).
+  - 2026-12-09-marathon-weapon-stats-130-rollback.sql a5b2679dcdf9ec546dec43ed8e32c0d23bb2136e2bc2011ab3c0b04922964360 (restores values, source and the exact old updated_at, guarded by the new values and new source md5).
+  - 2026-12-09-marathon-tier-letters-130.sql 3ec9ce201b536c89a52b1e06271491ebe06fdabff6c67f94c0f1a1d407e07990.
+  - 2026-12-09-marathon-tier-letters-130-verify.sql 815cc9dab04706260a2ed2829a86f8b026b691920ff5e8c6e0aec54313b12897 (4 SELECTs: constraints, triggers, per-row, 40 rows and 40 updated_at unchanged). Its first query can be run before file 2 to see the tier constraint.
+  - 2026-12-09-marathon-tier-letters-130-rollback.sql da15e2ee5498d21ad8bbd22d5af25977bc607320beb9051547bfcdc96f5f1354.
+- Replay (PGlite, copies of the live rows read 2026-12-09T17:18Z, session time zone not UTC): file 1 updates 11, the other 21 weapon rows and all other columns untouched, values and source exact, second run 0, verify before 0 and after 11; rollback restores all 32 rows byte for byte including updated_at, second rollback 0; a changed damage, precision, source, updated_at, name or game_slug blocks that row (10 updated). Run twice, with damage and precision_multiplier as numeric and as real. File 2 updates 2, the other 38 rows untouched, notes and updated_at untouched, second run 0, rollback byte for byte; a changed tier, note, name or type blocks that row.
+- Operator order: (1) run file 1 with plain Run (expect 11 rows returned); (2) run its verify (expect 11 / 11 / 11, 32 rows); (3) confirm on /marathon/weapons/bully-smg that damage 13.5 is live; (4) run file 2 (expect 2 rows); (5) run its verify (expect 2 fixed, 40 updated_at unchanged).
+- Brief 528 tier-notes fix: confirmed applied by Brief 531 at 2026-12-09T17:05Z (8 of 8 fixed md5, tiers, trends and other columns unchanged, 40 updated_at unchanged, live pages show the new text). Operator statement: the operator reported running it on 2026-12-08. Brief 530 read NOT APPLIED at 2026-12-08T22:49Z, so the true run time is unknown.
+- No DB writes, no model calls, no cron triggers, no IndexNow.
+
+---
+
 ## 2026-12-08 -- Brief 529 - Marathon 1.3.0 data notice on the advisor and build pages (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-529-data-notice (from main 236f1eb5), NOT committed.
