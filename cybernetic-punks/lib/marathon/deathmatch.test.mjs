@@ -246,9 +246,12 @@ test('raw HTML: the freshness line is one text node, with no React markers insid
 test('public text says "we" or "Justin", not "the operator" (source-type label unchanged)', async () => {
   assert.equal(D.SOURCE_TYPES.operator, 'Operator-observed in game (Justin)');
   const { html } = await page();
-  const t = text(html).split(norm(D.SOURCE_TYPES.operator)).join('').split(norm(D.CHANGE_LOG[1].text)).join('');
+  // Brief 545: a third change-log entry was added on top, so the oldest entry is now the LAST one.
+  const oldest = D.CHANGE_LOG[D.CHANGE_LOG.length - 1];
+  const t = text(html).split(norm(D.SOURCE_TYPES.operator)).join('').split(norm(oldest.text)).join('');
   assert.ok(!/\boperator\b/i.test(t), 'no "operator" outside the source-type label and the kept first change-log entry');
-  assert.equal(D.CHANGE_LOG.length, 2);
-  assert.ok(D.CHANGE_LOG[0].text.startsWith('Linked the Marathon Development Team'), 'newest first');
-  assert.ok(D.CHANGE_LOG[1].text.startsWith('Page created from the Bungie Update 1.3.0 patch notes'), 'first entry kept');
+  assert.equal(D.CHANGE_LOG.length, 3);
+  assert.ok(D.CHANGE_LOG[0].text.startsWith('Added Bungie promotional images'), 'newest first');
+  assert.ok(D.CHANGE_LOG[1].text.startsWith('Linked the Marathon Development Team'), 'then the Brief 541 entry');
+  assert.ok(oldest.text.startsWith('Page created from the Bungie Update 1.3.0 patch notes'), 'first entry kept');
 });

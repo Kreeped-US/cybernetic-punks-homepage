@@ -2,9 +2,13 @@
 // Brief 543: the visual upgrade of /marathon/modes/deathmatch adds no facts. Tiles, the scoring diagram and
 // the weapon cards rest on existing HOW_WE_KNOW rows, their badges are derived from those rows' source types,
 // the plans render once as a timeline, and an image slot renders only when it is fully filled in.
+// Brief 545: the slot tests now cover the slot kinds, the four filled promo slots (files, sizes, captions,
+// credits, placements, no image effects) and the gameplay band with stubs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pathToFileURL, fileURLToPath } from 'node:url';
+import { existsSync, readFileSync } from 'node:fs';
+import { SHELLS as MATCHUP_SHELLS } from '../matchups.js';
 import { loadComponent, render } from '../games/jsxHarness.test-helper.mjs';
 import * as D from './deathmatch.js';
 import * as I from './deathmatchImages.js';
@@ -143,55 +147,147 @@ test('plans timeline: each plan once, DEVELOPER PLAN five times, never CONFIRMED
   assert.ok(text(html).includes('These are plans the developers described. They are not confirmed features, and we have not seen them in game.'));
 });
 
-test('image slots: all empty by default, so no <img>, no figure and no "From the match" heading', async () => {
-  assert.equal(I.SLOTS.length, 8);
-  assert.deepEqual(I.SLOTS.map((s) => s.id), ['hero', 'weapon-tilt-shift', 'weapon-misery-disciple', 'weapon-maverick', 'weapon-magnum-mc', 'shot-1', 'shot-2', 'shot-3']);
+// --- Image slots (Brief 543; updated in Brief 545 for the slot kinds and the four filled promo slots) ---
+const PROMO_IDS = ['hero', 'banner', 'art-1', 'art-2'];
+const GAMEPLAY_IDS = ['weapon-tilt-shift', 'weapon-misery-disciple', 'weapon-maverick', 'weapon-magnum-mc', 'shot-1', 'shot-2', 'shot-3'];
+const PROMO_FILES = { hero: ['dm-hero.webp', 690, 388], banner: ['dm-banner.webp', 1200, 675], 'art-1': ['dm-art-1.webp', 700, 394], 'art-2': ['dm-art-2.webp', 1000, 563] };
+const SHELL_WORDS = [...MATCHUP_SHELLS.map((s) => s.toLowerCase()), 'assassin'];
+const imgTags = (h) => [...h.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
+const mainOf = (h) => h.slice(h.indexOf('<main'), h.indexOf('</main>') + 7);
+
+// Pixel size from a WebP header (VP8, VP8L or VP8X), pure node, no dependency.
+function webpSize(buf) {
+  assert.equal(buf.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(buf.toString('ascii', 8, 12), 'WEBP');
+  const chunk = buf.toString('ascii', 12, 16);
+  if (chunk === 'VP8 ') return { w: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff };
+  if (chunk === 'VP8L') { const b = buf.readUInt32LE(21); return { w: (b & 0x3fff) + 1, h: ((b >> 14) & 0x3fff) + 1 }; }
+  if (chunk === 'VP8X') return { w: 1 + buf.readUIntLE(24, 3), h: 1 + buf.readUIntLE(27, 3) };
+  throw new Error('unknown WebP chunk ' + chunk);
+}
+
+test('image slots: kinds, sizes and fill state (four promo slots filled, seven gameplay slots empty)', () => {
+  assert.deepEqual(I.SLOTS.map((s) => s.id), ['hero', 'banner', 'art-1', 'art-2', ...GAMEPLAY_IDS]);
   for (const s of I.SLOTS) {
-    assert.equal(s.src, null, s.id);
-    assert.equal(I.isValidSlot(s), false, s.id);
-    assert.deepEqual([s.width, s.height], s.id.startsWith('weapon-') ? [800, 800] : [1600, 900], s.id + ' size');
+    const promo = PROMO_IDS.includes(s.id);
+    assert.equal(s.kind, promo ? 'promo' : 'gameplay', s.id + ' kind');
+    if (promo) {
+      assert.equal(I.isValidSlot(s), true, s.id + ' filled');
+      assert.deepEqual([s.width, s.height], PROMO_FILES[s.id].slice(1), s.id + ' size');
+      assert.equal(s.src, '/images/marathon/deathmatch/' + PROMO_FILES[s.id][0]);
+    } else {
+      assert.equal(s.src, null, s.id);
+      assert.equal(I.isValidSlot(s), false, s.id + ' empty');
+      assert.deepEqual([s.width, s.height], s.id.startsWith('weapon-') ? [800, 800] : [1600, 900], s.id + ' size');
+    }
   }
+  assert.equal(I.displayWidth(I.SLOTS.find((s) => s.id === 'banner')), 1000, 'banner shown at most 1000 wide from the 1200 file');
+  for (const id of ['hero', 'art-1', 'art-2']) { const s = I.SLOTS.find((x) => x.id === id); assert.equal(I.displayWidth(s), s.width, id + ' never wider than its file'); }
+});
+
+test('promo files: each exists, is 200 KB or less, and its WebP pixel size equals the slot size', () => {
+  for (const id of PROMO_IDS) {
+    const s = I.SLOTS.find((x) => x.id === id);
+    const file = new URL('../../public' + s.src, import.meta.url);
+    assert.ok(existsSync(file), id + ': file exists');
+    const buf = readFileSync(file);
+    assert.ok(buf.length <= 200 * 1024, id + ': ' + buf.length + ' bytes');
+    assert.deepEqual(webpSize(buf), { w: s.width, h: s.height }, id + ': pixel size');
+  }
+});
+
+test('filled slots: alt and caption name no mode or shell; promo caption and credit are fixed', () => {
+  for (const s of I.SLOTS.filter((x) => I.isValidSlot(x))) {
+    const words = (s.alt + ' ' + s.caption).toLowerCase();
+    assert.ok(!words.includes('deathmatch'), s.id + ': no "deathmatch"');
+    for (const w of SHELL_WORDS) assert.ok(!new RegExp('\\b' + w + '\\b').test(words), s.id + ': no shell name ' + w);
+    if (s.kind === 'promo') {
+      assert.ok(s.caption.startsWith('Promotional art'), s.id + ': caption');
+      assert.equal(s.credit, 'Bungie (promotional image)', s.id + ': credit');
+    }
+  }
+});
+
+test('page with the four promo slots: 4 images in <main>, placements, no gameplay band, no images in the weapon cards', async () => {
   const html = await page();
-  assert.ok(!/<img/.test(html));
-  assert.ok(!/data-slot=/.test(html));
-  assert.ok(!/From the match/.test(html));
-  assert.ok(!/data-shots/.test(html));
-});
-
-const fill = (id, extra) => Object.assign({}, I.SLOTS.find((s) => s.id === id), { src: '/images/marathon/deathmatch/' + id + '.webp', alt: 'Alt for ' + id, caption: 'Caption for ' + id, credit: 'Taken by Justin, 2026-12-09' }, extra || {});
-
-test('image slots: filled hero, one weapon and one shot render as figures with alt, caption and credit', async () => {
-  const slots = I.SLOTS.map((s) => (['hero', 'weapon-maverick', 'shot-2'].includes(s.id) ? fill(s.id) : s));
-  const html = await page(slots);
-  assert.equal((html.match(/<img /g) || []).length, 3);
-  for (const id of ['hero', 'weapon-maverick', 'shot-2']) {
-    const fig = block(html, 'data-slot="' + id + '"');
-    const s = slots.find((x) => x.id === id);
-    assert.ok(fig.startsWith('<figure'));
-    assert.ok(fig.includes('src="/images/marathon/deathmatch/' + id + '.webp"') && fig.includes('alt="Alt for ' + id + '"'));
-    assert.ok(fig.includes('width="' + s.width + '"') && fig.includes('height="' + s.height + '"'));
-    assert.ok(fig.includes('loading="' + (id === 'hero' ? 'eager' : 'lazy') + '"'));
-    assert.ok(/<figcaption/.test(fig) && text(fig).includes('Caption for ' + id) && text(fig).includes('Credit: Taken by Justin, 2026-12-09'));
+  const main = mainOf(html);
+  assert.equal(imgTags(main).length, 4);
+  for (const id of PROMO_IDS) {
+    const fig = block(main, 'data-slot="' + id + '"');
+    assert.ok(fig.startsWith('<figure') && /<figcaption/.test(fig), id + ': figure with figcaption');
+    assert.equal(imgTags(fig).length, 1);
+    assert.ok(text(fig).includes('Promotional art, not gameplay footage.') && text(fig).includes('Credit: Bungie (promotional image)'));
   }
-  assert.ok(block(html, 'data-weapon="Maverick"').includes('data-slot="weapon-maverick"'), 'weapon image inside its card');
-  assert.equal((html.match(/>From the match</g) || []).length, 1);
-  const qaEnd = html.indexOf('Questions and answers'), shots = html.indexOf('data-shots'), plans = html.indexOf('Developer-stated plans');
-  assert.ok(qaEnd < shots && shots < plans, 'the band sits between the Q&A and the plans');
-  assert.ok(html.indexOf('data-slot="hero"') < html.indexOf('<table'), 'hero image in the hero');
+  assert.equal((html.match(/>Marathon art</g) || []).length, 1);
+  assert.ok(text(html).includes('Promotional art from Bungie. These images are not gameplay from Deathmatch.'));
+  const qa = html.indexOf('Questions and answers'), art = html.indexOf('data-art'), plans = html.indexOf('Developer-stated plans');
+  assert.ok(qa < art && art < plans, 'the art band sits between the Q&A and the plans');
+  const block1 = block(html, 'data-art=""');
+  assert.ok(block1.includes('data-slot="art-1"') && block1.includes('data-slot="art-2"'));
+  const comp = html.indexOf('data-comparison'), ban = html.indexOf('data-slot="banner"'), weapons = html.indexOf('Team Deathmatch power weapons');
+  assert.ok(comp < ban && ban < weapons, 'the banner sits between the comparison and the weapon cards');
+  assert.ok(html.indexOf('data-slot="hero"') < html.indexOf('<table'), 'hero image before the first table');
+  assert.ok(block(html, 'data-hero-grid=""').includes('data-slot="hero"'));
+  assert.ok(!/From the match/.test(html));
+  for (const w of D.POWER_WEAPONS) assert.equal(imgTags(block(html, 'data-weapon="' + w.name + '"')).length, 0, w.name + ': no image');
+  const hero = imgTags(block(html, 'data-slot="hero"'))[0];
+  assert.ok(hero.includes('loading="eager"') && hero.includes('decoding="async"'));
+  for (const id of ['banner', 'art-1', 'art-2']) assert.ok(imgTags(block(html, 'data-slot="' + id + '"'))[0].includes('loading="lazy"'), id + ' lazy');
 });
 
-test('image slots: a slot missing alt or credit (or with no size) renders nothing', async () => {
-  const slots = I.SLOTS.map((s) => {
-    if (s.id === 'hero') return fill('hero', { alt: '' });
-    if (s.id === 'weapon-tilt-shift') return fill('weapon-tilt-shift', { credit: '' });
-    if (s.id === 'shot-1') return fill('shot-1', { credit: '   ' });
-    if (s.id === 'shot-3') return fill('shot-3', { width: null });
-    return s;
-  });
-  const html = await page(slots);
-  assert.ok(!/<img/.test(html));
-  assert.ok(!/data-slot=/.test(html));
-  assert.ok(!/From the match/.test(html), 'no band heading when no shot is valid');
+test('images: width and height set, maxWidth equal to the display width, no effects, no text over an image', async () => {
+  const html = await page();
+  for (const id of PROMO_IDS) {
+    const s = I.SLOTS.find((x) => x.id === id);
+    const fig = block(html, 'data-slot="' + id + '"');
+    const img = imgTags(fig)[0];
+    assert.ok(img.includes('width="' + s.width + '"') && img.includes('height="' + s.height + '"'), id + ': width and height');
+    const style = (img.match(/style="([^"]*)"/) || [])[1] || '';
+    const figStyle = (fig.match(/^<figure[^>]*style="([^"]*)"/) || [])[1] || '';
+    assert.ok(style.includes('max-width:' + I.displayWidth(s) + 'px'), id + ': img max-width ' + I.displayWidth(s));
+    assert.ok(figStyle.includes('max-width:' + I.displayWidth(s) + 'px'), id + ': figure max-width');
+    for (const st of [style, figStyle]) {
+      assert.ok(!/opacity|filter|mix-blend-mode|mask|backdrop|grayscale|blur|linear-gradient|radial-gradient|inset/i.test(st), id + ': no effect in ' + st);
+      assert.ok(!/position:\s*(absolute|relative|fixed)/.test(st), id + ': not a positioned wrapper');
+    }
+    // The only text in the figure is in its figcaption, after the image.
+    const beforeCaption = fig.slice(0, fig.indexOf('<figcaption'));
+    assert.equal(text(beforeCaption).trim(), '', id + ': no text beside or over the image');
+    assert.ok(fig.indexOf('<img') < fig.indexOf('<figcaption'), id + ': caption below the image');
+  }
+  const heroImg = imgTags(block(html, 'data-slot="hero"'))[0];
+  assert.ok(/box-shadow:0 0 18px rgba\(255,34,34,/.test(heroImg), 'hero glow is red, outer only');
+  for (const id of ['banner', 'art-1', 'art-2']) assert.ok(/box-shadow:0 0 18px rgba\(255,255,255,0.12\)/.test(imgTags(block(html, 'data-slot="' + id + '"'))[0]), id + ': neutral glow');
+});
+
+const withSlots = (patch) => I.SLOTS.map((s) => (patch[s.id] ? Object.assign({}, s, patch[s.id]) : s));
+
+test('stubs: a promo slot without the "Promotional art" caption renders nothing; no art heading when both art slots fail', async () => {
+  const html = await page(withSlots({ hero: { caption: 'A hero image.' }, 'art-1': { caption: 'Gameplay.' }, 'art-2': { credit: '' } }));
+  assert.ok(!/data-slot="hero"/.test(html), 'hero gone');
+  assert.ok(!/data-slot="art-1"/.test(html) && !/data-slot="art-2"/.test(html));
+  assert.ok(!/Marathon art/.test(html), 'no art heading');
+  assert.ok(/data-slot="banner"/.test(html), 'the valid banner still renders');
+  assert.equal(imgTags(mainOf(html)).length, 1);
+});
+
+test('stubs: the gameplay band takes gameplay slots only, and a promo slot never lands in it', async () => {
+  const shot = { src: '/images/marathon/deathmatch/shot-2.webp', alt: 'Alt for shot-2', caption: 'Caption for shot-2', credit: 'Taken by Justin, 2026-12-09' };
+  const html = await page(withSlots({ 'shot-2': shot, 'weapon-maverick': Object.assign({}, shot, { src: '/images/marathon/deathmatch/w.webp' }) }));
+  assert.equal((html.match(/>From the match</g) || []).length, 1);
+  const band = block(html, 'data-shots=""');
+  assert.ok(band.includes('data-slot="shot-2"'));
+  assert.ok(!/data-kind="promo"/.test(band), 'no promo slot in the gameplay band');
+  assert.ok(!/data-kind="gameplay"/.test(block(html, 'data-art=""')), 'no gameplay slot in the art band');
+  assert.ok(block(html, 'data-weapon="Maverick"').includes('data-slot="weapon-maverick"'), 'weapon image inside its card');
+  const qa = html.indexOf('Questions and answers'), shots = html.indexOf('data-shots'), plans = html.indexOf('Developer-stated plans');
+  assert.ok(qa < shots && shots < plans);
+  // A promo-kind slot placed in a shot id still does not render in the gameplay band.
+  const html2 = await page(withSlots({ 'shot-1': Object.assign({}, shot, { kind: 'promo', caption: 'Promotional art, not gameplay footage.' }) }));
+  assert.ok(!/From the match/.test(html2) && !/data-slot="shot-1"/.test(html2));
+  // A half-filled gameplay slot renders nothing.
+  const html3 = await page(withSlots({ 'shot-3': Object.assign({}, shot, { alt: '' }) }));
+  assert.ok(!/data-slot="shot-3"/.test(html3) && !/From the match/.test(html3));
 });
 
 test('still one H1 and one WebPage JSON-LD; no FAQPage; no external images', async () => {

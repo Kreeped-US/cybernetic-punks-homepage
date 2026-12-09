@@ -13,6 +13,10 @@
 // code from each row's source type), a point-scoring diagram (original inline SVG), power weapon cards, a
 // plans timeline and image slots (lib/marathon/deathmatchImages.js). An image slot renders only when it is
 // fully filled in; an empty slot renders nothing. No client-side JavaScript, no animation.
+//
+// Brief 545 (2026-12-09): Bungie promotional images in the promo slots (hero, banner, Marathon art band), each
+// captioned "Promotional art, not gameplay footage." and credited to Bungie. Gameplay slots (weapon cards, the
+// From the match band) stay empty. Images are never shown wider than their pixel width and carry no effects.
 
 import Link from 'next/link';
 import { safeJsonLd } from '@/lib/security/safeJsonLd';
@@ -23,7 +27,7 @@ import {
   BADGES, badgeForType, badgesForRows, LEGEND, TILES, SCORING, POWER_WEAPONS, POWER_WEAPON_LINE,
   POWER_WEAPON_NOTE, PLAN_TAG,
 } from '@/lib/marathon/deathmatch';
-import { SLOTS, SHOT_IDS, validSlot } from '@/lib/marathon/deathmatchImages';
+import { SLOTS, SHOT_IDS, ART_IDS, validSlot, displayWidth } from '@/lib/marathon/deathmatchImages';
 
 // --- design tokens (match app/marathon/pve/page.js) ---
 const BG = '#121418';
@@ -78,12 +82,20 @@ function Legend() {
   );
 }
 
-// An image slot. Renders NOTHING unless the slot is fully filled in (see lib/marathon/deathmatchImages.js).
-function SlotFigure({ id, eager }) {
-  var s = validSlot(SLOTS, id);
+// Image frame (Brief 545 Amendment 1): a 1px border and a faint OUTER glow (box-shadow only, no inner shadow),
+// rounded 3px, deep background while loading. No opacity, filter, blend mode, mask, overlay or text on the image.
+const FRAME_RED = 'rgba(255,34,34,0.28)';
+const FRAME_NEUTRAL = 'rgba(255,255,255,0.12)';
+
+// An image slot. Renders NOTHING unless the slot is valid and of the requested kind
+// (see lib/marathon/deathmatchImages.js). Never shown wider than displayWidth(slot).
+function SlotFigure({ id, eager, kind, accent }) {
+  var s = validSlot(SLOTS, id, kind);
   if (!s) return null;
+  var maxW = displayWidth(s);
+  var glow = accent === 'red' ? FRAME_RED : FRAME_NEUTRAL;
   return (
-    <figure data-slot={s.id} style={{ margin: 0 }}>
+    <figure data-slot={s.id} data-kind={s.kind} style={{ margin: 0, maxWidth: maxW, width: '100%' }}>
       <img
         src={s.src}
         alt={s.alt}
@@ -91,7 +103,7 @@ function SlotFigure({ id, eager }) {
         height={s.height}
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
-        style={{ display: 'block', width: '100%', height: 'auto', border: '1px solid ' + BORDER, borderRadius: 3, background: DEEP_BG }}
+        style={{ display: 'block', width: '100%', maxWidth: maxW, height: 'auto', border: '1px solid ' + glow, borderRadius: 3, background: DEEP_BG, boxShadow: '0 0 18px ' + glow }}
       />
       <figcaption style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', lineHeight: 1.5, marginTop: 6 }}>
         {s.caption ? <span style={{ display: 'block' }}>{s.caption}</span> : null}
@@ -147,8 +159,11 @@ function ScoringDiagram() {
 
 export default function MarathonDeathmatchPage() {
   var article = articleRef(ARTICLE_URL);
-  var hero = validSlot(SLOTS, 'hero');
-  var shots = SHOT_IDS.filter(function (id) { return validSlot(SLOTS, id); });
+  var hero = validSlot(SLOTS, 'hero', 'promo');
+  var banner = validSlot(SLOTS, 'banner', 'promo');
+  // Gameplay band takes gameplay slots only; the art band takes promo slots only.
+  var shots = SHOT_IDS.filter(function (id) { return validSlot(SLOTS, id, 'gameplay'); });
+  var arts = ART_IDS.filter(function (id) { return validSlot(SLOTS, id, 'promo'); });
 
   // ONE source list. Feeds the sources block; the JSON-LD cites only the bungie.net notes (no X link).
   var sources = [
@@ -215,9 +230,9 @@ export default function MarathonDeathmatchPage() {
       {/* HERO + QUICK ANSWER + SUMMARY TILES (the hero image renders only when its slot is filled) */}
       <section style={{ padding: '20px 24px 32px', maxWidth: 1100, margin: '0 auto' }}>
         {hero ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 20, alignItems: 'center' }}>
+          <div data-hero-grid="" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))', gap: 24, alignItems: 'start' }}>
             {heroText}
-            <SlotFigure id="hero" eager />
+            <SlotFigure id="hero" kind="promo" accent="red" eager />
           </div>
         ) : heroText}
 
@@ -309,6 +324,13 @@ export default function MarathonDeathmatchPage() {
         </p>
       </section>
 
+      {/* PROMOTIONAL BANNER (no heading; renders only when the banner slot is a valid promo slot) */}
+      {banner ? (
+        <section data-banner="" style={sectionWrap}>
+          <SlotFigure id="banner" kind="promo" />
+        </section>
+      ) : null}
+
       {/* TEAM DEATHMATCH POWER WEAPONS (names only; no stats, numbers or tiers) */}
       <section style={sectionWrap}>
         <h2 style={h2}>Team Deathmatch power weapons</h2>
@@ -316,7 +338,7 @@ export default function MarathonDeathmatchPage() {
           {POWER_WEAPONS.map(function (w) {
             return (
               <div key={w.name} data-weapon={w.name} style={{ background: CARD_BG, border: '1px solid ' + BORDER, borderTop: '2px solid ' + ORANGE, borderRadius: '0 0 3px 3px', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
-                <SlotFigure id={w.slot} />
+                <SlotFigure id={w.slot} kind="gameplay" />
                 <div style={{ fontFamily: 'Orbitron, monospace', fontSize: 15, fontWeight: 800, color: '#fff' }}>{w.name}</div>
                 <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.6)' }}>{POWER_WEAPON_LINE}</div>
                 <div><Badges rows={w.rows} /></div>
@@ -348,7 +370,18 @@ export default function MarathonDeathmatchPage() {
         <section data-shots="" style={sectionWrap}>
           <h2 style={h2}>From the match</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 14, marginTop: 12 }}>
-            {shots.map(function (id) { return <SlotFigure key={id} id={id} />; })}
+            {shots.map(function (id) { return <SlotFigure key={id} id={id} kind="gameplay" />; })}
+          </div>
+        </section>
+      ) : null}
+
+      {/* MARATHON ART (promo slots only; renders only when at least one art slot is valid) */}
+      {arts.length > 0 ? (
+        <section data-art="" style={sectionWrap}>
+          <h2 style={h2}>Marathon art</h2>
+          <p style={lede}>Promotional art from Bungie. These images are not gameplay from Deathmatch.</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 16, alignItems: 'start' }}>
+            {arts.map(function (id) { return <SlotFigure key={id} id={id} kind="promo" />; })}
           </div>
         </section>
       ) : null}

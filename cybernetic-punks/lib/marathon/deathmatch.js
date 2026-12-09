@@ -156,9 +156,11 @@ export const UNKNOWNS = [
   'Any date beyond what the developers have stated.',
 ];
 
-// Dated change log, newest first. Two entries on 2026-12-09: the page (Brief 539), then the polish (Brief 541).
+// Dated change log, newest first. Three entries on 2026-12-09: the page (Brief 539), the polish (Brief 541),
+// then the promotional images (Brief 545).
 // The first entry is kept as written.
 export const CHANGE_LOG = [
+  { date: '2026-12-09', text: 'Added Bungie promotional images, labelled as promotional art.' },
   { date: '2026-12-09', text: 'Linked the Marathon Development Team’s ‘Symbiosis - Deathmatch BETA’ article as a source; reworded observation attributions.' },
   { date: '2026-12-09', text: 'Page created from the Bungie Update 1.3.0 patch notes, the developers’ pre-launch post (Future of Marathon, Part 2), the Marathon Development Team’s ‘Symbiosis - Deathmatch BETA’ article on X (operator-supplied screenshots) and the operator’s in-game observations.' },
 ];
