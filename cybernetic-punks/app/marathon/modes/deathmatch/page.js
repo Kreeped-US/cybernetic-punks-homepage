@@ -8,6 +8,11 @@
 // No FAQPage or Question/Answer markup (doctrine A1): the Q&A is visible text only. The only JSON-LD is
 // one WebPage block, citing the Bungie 1.3.0 notes. Dates are fixed strings, never new Date().
 // Design tokens match app/marathon/pve/page.js and app/marathon/modes/vault-breaker/page.js.
+//
+// Brief 543 (2026-12-09): visual upgrade only, no new facts. Summary tiles, source badges (derived in
+// code from each row's source type), a point-scoring diagram (original inline SVG), power weapon cards, a
+// plans timeline and image slots (lib/marathon/deathmatchImages.js). An image slot renders only when it is
+// fully filled in; an empty slot renders nothing. No client-side JavaScript, no animation.
 
 import Link from 'next/link';
 import { safeJsonLd } from '@/lib/security/safeJsonLd';
@@ -15,7 +20,10 @@ import {
   CONTENT_CHANGED, DATE_PUBLISHED, ARTICLE_URL, PAGE_URL, PAGE_TITLE, H1, NOTES_URL,
   SYMBIOSIS_PAGE, DEV_UPDATE_SEP14_URL, SOURCE_TYPES, QUICK_ANSWER, HOW_WE_KNOW, AGREEMENT_LINE,
   COMPARISON_COLUMNS, COMPARISON, COMPARISON_SOURCE, QA, PLANS, UNKNOWNS, CHANGE_LOG, CHECKED_LINE, articleRef,
+  BADGES, badgeForType, badgesForRows, LEGEND, TILES, SCORING, POWER_WEAPONS, POWER_WEAPON_LINE,
+  POWER_WEAPON_NOTE, PLAN_TAG,
 } from '@/lib/marathon/deathmatch';
+import { SLOTS, SHOT_IDS, validSlot } from '@/lib/marathon/deathmatchImages';
 
 // --- design tokens (match app/marathon/pve/page.js) ---
 const BG = '#121418';
@@ -25,6 +33,8 @@ const BORDER = '#22252e';
 const ORANGE = '#ff8800'; // the GAME MODES accent (shared with Vault Breaker and the PvE hub)
 const CYAN = '#00d4ff';
 const RED = '#ff2222';
+// Comparison column accents: Deathmatch red, Expedition cyan, Extraction orange.
+const COLUMN_ACCENTS = [RED, CYAN, ORANGE];
 
 export const metadata = {
   title: { absolute: PAGE_TITLE },
@@ -45,8 +55,100 @@ export const metadata = {
   },
 };
 
+// A source badge: the label text is always shown; the color only repeats it.
+function Badge({ badge }) {
+  return (
+    <span data-badge={badge.key} style={{ display: 'inline-block', fontFamily: 'monospace', fontSize: 9, fontWeight: 700, letterSpacing: 1.2, color: badge.color, background: badge.color + '14', border: '1px solid ' + badge.color + '55', borderRadius: 2, padding: '2px 6px', marginRight: 6, lineHeight: 1.4, whiteSpace: 'nowrap', verticalAlign: 'middle' }}>{badge.label}</span>
+  );
+}
+
+function Badges({ rows }) {
+  return <>{badgesForRows(rows).map(function (b) { return <Badge key={b.key} badge={b} />; })}</>;
+}
+
+// The badge legend (hero and above the how-we-know table).
+function Legend() {
+  return (
+    <p data-legend="" style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.55)', lineHeight: 1.9, maxWidth: 900, margin: '12px 0 0' }}>
+      {LEGEND.map(function (l) {
+        return <span key={l.badge} style={{ marginRight: 14, display: 'inline-block' }}><Badge badge={BADGES[l.badge]} />{l.text}</span>;
+      })}
+      <a href="#how-we-know" style={{ color: 'rgba(0,212,255,0.75)', textDecoration: 'none', whiteSpace: 'nowrap' }}>See how we know each fact &rarr;</a>
+    </p>
+  );
+}
+
+// An image slot. Renders NOTHING unless the slot is fully filled in (see lib/marathon/deathmatchImages.js).
+function SlotFigure({ id, eager }) {
+  var s = validSlot(SLOTS, id);
+  if (!s) return null;
+  return (
+    <figure data-slot={s.id} style={{ margin: 0 }}>
+      <img
+        src={s.src}
+        alt={s.alt}
+        width={s.width}
+        height={s.height}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        style={{ display: 'block', width: '100%', height: 'auto', border: '1px solid ' + BORDER, borderRadius: 3, background: DEEP_BG }}
+      />
+      <figcaption style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', lineHeight: 1.5, marginTop: 6 }}>
+        {s.caption ? <span style={{ display: 'block' }}>{s.caption}</span> : null}
+        <span style={{ display: 'block', fontFamily: 'monospace', fontSize: 10.5, color: 'rgba(255,255,255,0.4)' }}>{'Credit: ' + s.credit}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+// The point-scoring diagram: an original inline SVG (no external art) plus the steps as real HTML text.
+function ScoringDiagram() {
+  var stepNumbers = ['1', '2', '3'];
+  return (
+    <figure data-scoring="" style={{ margin: 0, background: CARD_BG, border: '1px solid ' + BORDER, borderRadius: 3, padding: '16px 18px', maxWidth: 1000 }}>
+      <svg role="img" aria-labelledby="dm-scoring-title" viewBox="0 0 360 92" width="360" height="92" style={{ display: 'block', width: '100%', maxWidth: 360, height: 'auto', margin: '0 0 12px' }}>
+        <title id="dm-scoring-title">{SCORING.title}</title>
+        <line x1="58" y1="30" x2="152" y2="30" stroke="rgba(255,255,255,0.35)" strokeWidth="2" />
+        <polygon points="152,24 162,30 152,36" fill="rgba(255,255,255,0.35)" />
+        <line x1="198" y1="30" x2="292" y2="30" stroke="rgba(255,255,255,0.35)" strokeWidth="2" />
+        <polygon points="292,24 302,30 292,36" fill="rgba(255,255,255,0.35)" />
+        <circle cx="40" cy="30" r="18" fill="none" stroke={RED} strokeWidth="2" />
+        <circle cx="180" cy="30" r="18" fill="none" stroke={CYAN} strokeWidth="2" />
+        <circle cx="320" cy="30" r="18" fill={'#00ff88' + '22'} stroke="#00ff88" strokeWidth="2" />
+        <text x="40" y="35" textAnchor="middle" fill="#fff" fontSize="14" fontFamily="monospace" fontWeight="700">{stepNumbers[0]}</text>
+        <text x="180" y="35" textAnchor="middle" fill="#fff" fontSize="14" fontFamily="monospace" fontWeight="700">{stepNumbers[1]}</text>
+        <text x="320" y="35" textAnchor="middle" fill="#fff" fontSize="14" fontFamily="monospace" fontWeight="700">{stepNumbers[2]}</text>
+        <line x1="180" y1="48" x2="180" y2="72" stroke="rgba(255,255,255,0.3)" strokeWidth="2" strokeDasharray="4 3" />
+        <rect x="168" y="72" width="24" height="16" rx="2" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" />
+        <line x1="174" y1="76" x2="186" y2="84" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5" />
+        <line x1="186" y1="76" x2="174" y2="84" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5" />
+      </svg>
+      <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+        {SCORING.steps.map(function (s, i) {
+          return (
+            <li key={s.label} data-step={i + 1} style={{ flex: '1 1 220px', background: DEEP_BG, border: '1px solid ' + BORDER, borderRadius: 3, padding: '10px 12px' }}>
+              <div style={{ fontFamily: 'Orbitron, monospace', fontSize: 13, fontWeight: 800, color: '#fff', marginBottom: 6 }}>{stepNumbers[i] + '. ' + s.label}</div>
+              <Badges rows={s.rows} />
+            </li>
+          );
+        })}
+      </ol>
+      <div data-branch="" style={{ marginTop: 10, fontSize: 13, color: 'rgba(255,255,255,0.7)', borderLeft: '2px dashed rgba(255,255,255,0.3)', paddingLeft: 10 }}>
+        <span style={{ marginRight: 8 }}>{SCORING.branch.label}</span><Badges rows={SCORING.branch.rows} />
+      </div>
+      <figcaption style={{ marginTop: 12, fontSize: 13, color: 'rgba(255,255,255,0.6)', lineHeight: 1.6 }}>
+        {SCORING.caption.map(function (c) {
+          return <span key={c.text} data-caption-rows={c.rows.join(' ')} style={{ display: 'block', marginBottom: 4 }}><Badges rows={c.rows} />{c.text}</span>;
+        })}
+      </figcaption>
+    </figure>
+  );
+}
+
 export default function MarathonDeathmatchPage() {
   var article = articleRef(ARTICLE_URL);
+  var hero = validSlot(SLOTS, 'hero');
+  var shots = SHOT_IDS.filter(function (id) { return validSlot(SLOTS, id); });
 
   // ONE source list. Feeds the sources block; the JSON-LD cites only the bungie.net notes (no X link).
   var sources = [
@@ -84,8 +186,23 @@ export default function MarathonDeathmatchPage() {
   var linkStyle = { color: 'rgba(0,212,255,0.75)', textDecoration: 'none' };
   var btn = { display: 'inline-flex', alignItems: 'center', gap: 8, background: 'transparent', color: 'rgba(255,255,255,0.8)', border: '1px solid ' + BORDER, fontFamily: 'Orbitron, monospace', fontSize: 13, fontWeight: 700, padding: '10px 16px', borderRadius: 4, textDecoration: 'none' };
 
+  var heroText = (
+    <div style={{ minWidth: 0 }}>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
+        <span style={{ fontFamily: 'monospace', fontSize: 9, fontWeight: 700, color: RED, background: RED + '14', border: '1px solid ' + RED + '40', borderRadius: 2, padding: '4px 11px', letterSpacing: 2 }}>PVP MODE</span>
+        <span style={{ fontFamily: 'monospace', fontSize: 9, fontWeight: 700, color: ORANGE, background: ORANGE + '14', border: '1px solid ' + ORANGE + '40', borderRadius: 2, padding: '4px 11px', letterSpacing: 2 }}>BETA</span>
+      </div>
+      <h1 style={{ fontFamily: 'Orbitron, monospace', fontSize: 'clamp(30px,5.2vw,50px)', fontWeight: 900, letterSpacing: '-0.6px', lineHeight: 1.04, margin: '0 0 14px', maxWidth: 820 }}>
+        {H1}
+      </h1>
+      <p data-quick-answer="" style={{ fontSize: 17, color: 'rgba(255,255,255,0.78)', lineHeight: 1.6, maxWidth: 780, margin: '0 0 8px', fontWeight: 500 }}>
+        {QUICK_ANSWER}
+      </p>
+    </div>
+  );
+
   return (
-    <main style={{ background: BG, minHeight: '100vh', color: '#fff', paddingTop: 48, paddingBottom: 60, fontFamily: 'system-ui, sans-serif' }}>
+    <main style={{ background: BG, minHeight: '100vh', color: '#fff', paddingTop: 48, paddingBottom: 60, fontFamily: 'system-ui, sans-serif', overflowX: 'hidden' }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(webPageSchema) }} />
 
       {/* Breadcrumb (visible only) */}
@@ -95,29 +212,46 @@ export default function MarathonDeathmatchPage() {
         <span style={{ color: 'rgba(255,255,255,0.8)' }}>DEATHMATCH (BETA)</span>
       </nav>
 
-      {/* HERO + QUICK ANSWER */}
+      {/* HERO + QUICK ANSWER + SUMMARY TILES (the hero image renders only when its slot is filled) */}
       <section style={{ padding: '20px 24px 32px', maxWidth: 1100, margin: '0 auto' }}>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
-          <span style={{ fontFamily: 'monospace', fontSize: 9, fontWeight: 700, color: RED, background: RED + '14', border: '1px solid ' + RED + '40', borderRadius: 2, padding: '4px 11px', letterSpacing: 2 }}>PVP MODE</span>
-          <span style={{ fontFamily: 'monospace', fontSize: 9, fontWeight: 700, color: ORANGE, background: ORANGE + '14', border: '1px solid ' + ORANGE + '40', borderRadius: 2, padding: '4px 11px', letterSpacing: 2 }}>BETA</span>
+        {hero ? (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 20, alignItems: 'center' }}>
+            {heroText}
+            <SlotFigure id="hero" eager />
+          </div>
+        ) : heroText}
+
+        <div data-tiles="" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10, marginTop: 20, maxWidth: 1000 }}>
+          {TILES.map(function (t) {
+            return (
+              <div key={t.value} data-tile={t.value} style={{ background: CARD_BG, border: '1px solid ' + BORDER, borderTop: '2px solid ' + RED, borderRadius: '0 0 3px 3px', padding: '14px 14px 12px', minWidth: 0 }}>
+                <div style={{ fontFamily: 'Orbitron, monospace', fontSize: 'clamp(18px,3vw,24px)', fontWeight: 900, color: '#fff', lineHeight: 1.15, marginBottom: 4, overflowWrap: 'anywhere' }}>{t.value}</div>
+                <div style={{ fontFamily: 'monospace', fontSize: 10, fontWeight: 700, letterSpacing: 1.5, color: 'rgba(255,255,255,0.45)', textTransform: 'uppercase', marginBottom: 8 }}>{t.label}</div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}><Badges rows={t.rows} /></div>
+              </div>
+            );
+          })}
         </div>
-        <h1 style={{ fontFamily: 'Orbitron, monospace', fontSize: 'clamp(30px,5.2vw,50px)', fontWeight: 900, letterSpacing: '-0.6px', lineHeight: 1.04, margin: '0 0 14px', maxWidth: 820 }}>
-          {H1}
-        </h1>
-        <p data-quick-answer="" style={{ fontSize: 17, color: 'rgba(255,255,255,0.78)', lineHeight: 1.6, maxWidth: 780, margin: '0 0 8px', fontWeight: 500 }}>
-          {QUICK_ANSWER}
-        </p>
+        <Legend />
+
         <p style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.4)', lineHeight: 1.6, maxWidth: 780, margin: '16px 0 0' }}>
           Source: <a href={NOTES_URL} target="_blank" rel="noreferrer" style={linkStyle}>Bungie Update 1.3.0 patch notes</a>. Every fact below is listed with its source in the table that follows.
         </p>
       </section>
 
+      {/* POINT-SCORING DIAGRAM (after the tiles: the rules summary, then how a point is scored) */}
+      <section style={sectionWrap}>
+        <h2 style={h2}>How a point is scored</h2>
+        <ScoringDiagram />
+      </section>
+
       {/* HOW WE KNOW IT */}
       <section style={sectionWrap}>
-        <h2 style={h2}>How we know it</h2>
+        <h2 id="how-we-know" style={h2}>How we know it</h2>
         <p style={lede}>Each fact on this page, where it comes from, and what kind of source it is. Developer plans are listed as plans.</p>
-        <div style={tableWrap}>
-          <table data-how-we-know="" style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <Legend />
+        <div style={Object.assign({}, tableWrap, { marginTop: 12 })}>
+          <table data-how-we-know="" style={{ width: '100%', borderCollapse: 'collapse', minWidth: 680 }}>
             <thead>
               <tr>
                 <th style={th}>Fact</th>
@@ -132,7 +266,7 @@ export default function MarathonDeathmatchPage() {
                   <tr key={r.id} data-row={r.id}>
                     <td style={td}>{r.fact}</td>
                     <td style={td}>{r.source}</td>
-                    <td style={td}>{SOURCE_TYPES[r.type]}</td>
+                    <td style={td}><Badge badge={badgeForType(r.type)} />{SOURCE_TYPES[r.type]}</td>
                     <td style={td}>{r.date}</td>
                   </tr>
                 );
@@ -143,23 +277,26 @@ export default function MarathonDeathmatchPage() {
         <p style={{ fontSize: 13.5, color: 'rgba(255,255,255,0.6)', lineHeight: 1.6, maxWidth: 780, margin: '14px 0 0' }}>{AGREEMENT_LINE}</p>
       </section>
 
-      {/* COMPARISON */}
+      {/* COMPARISON (kept as a table; styling only) */}
       <section style={sectionWrap}>
         <h2 style={h2}>Deathmatch Beta vs Expedition vs Extraction</h2>
         <div style={tableWrap}>
-          <table data-comparison="" style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table data-comparison="" style={{ width: '100%', borderCollapse: 'collapse', minWidth: 560 }}>
             <thead>
               <tr>
                 <th style={th}></th>
-                {COMPARISON_COLUMNS.map(function (c) { return <th key={c} style={th}>{c}</th>; })}
+                {COMPARISON_COLUMNS.map(function (c, i) {
+                  return <th key={c} style={Object.assign({}, th, { color: COLUMN_ACCENTS[i], fontSize: 11, borderBottom: '2px solid ' + COLUMN_ACCENTS[i], padding: '12px 14px' })}>{c}</th>;
+                })}
               </tr>
             </thead>
             <tbody>
-              {COMPARISON.map(function (row) {
+              {COMPARISON.map(function (row, ri) {
+                var zebra = ri % 2 === 1 ? { background: 'rgba(255,255,255,0.025)' } : {};
                 return (
-                  <tr key={row.label}>
-                    <th scope="row" style={Object.assign({}, td, { fontWeight: 700, color: '#fff' })}>{row.label}</th>
-                    {row.cells.map(function (cell, i) { return <td key={i} style={td}>{cell.text}</td>; })}
+                  <tr key={row.label} style={zebra}>
+                    <th scope="row" style={Object.assign({}, td, { fontWeight: 800, color: '#fff', fontFamily: 'Orbitron, monospace', fontSize: 12.5, padding: '12px 14px', borderRight: '1px solid ' + BORDER })}>{row.label}</th>
+                    {row.cells.map(function (cell, i) { return <td key={i} style={Object.assign({}, td, { padding: '12px 14px' })}>{cell.text}</td>; })}
                   </tr>
                 );
               })}
@@ -170,6 +307,25 @@ export default function MarathonDeathmatchPage() {
         <p style={{ fontSize: 13.5, color: 'rgba(255,255,255,0.6)', lineHeight: 1.6, maxWidth: 780, margin: '10px 0 0' }}>
           For PvP fundamentals in Extraction, see our <Link href="/marathon/guides/pvp" style={linkStyle}>Marathon PvP guides</Link>. For Expedition, see our <Link href="/marathon/pve" style={linkStyle}>Marathon PvE page</Link>.
         </p>
+      </section>
+
+      {/* TEAM DEATHMATCH POWER WEAPONS (names only; no stats, numbers or tiers) */}
+      <section style={sectionWrap}>
+        <h2 style={h2}>Team Deathmatch power weapons</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10, marginTop: 12, maxWidth: 1000 }}>
+          {POWER_WEAPONS.map(function (w) {
+            return (
+              <div key={w.name} data-weapon={w.name} style={{ background: CARD_BG, border: '1px solid ' + BORDER, borderTop: '2px solid ' + ORANGE, borderRadius: '0 0 3px 3px', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+                <SlotFigure id={w.slot} />
+                <div style={{ fontFamily: 'Orbitron, monospace', fontSize: 15, fontWeight: 800, color: '#fff' }}>{w.name}</div>
+                <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.6)' }}>{POWER_WEAPON_LINE}</div>
+                <div><Badges rows={w.rows} /></div>
+                {w.href ? <Link href={w.href} style={Object.assign({}, linkStyle, { fontSize: 13 })}>See the base weapon &rarr;</Link> : null}
+              </div>
+            );
+          })}
+        </div>
+        <p style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.45)', lineHeight: 1.6, maxWidth: 780, margin: '12px 0 0' }}>{POWER_WEAPON_NOTE}</p>
       </section>
 
       {/* VISIBLE Q&A (visible text only; no structured data for it, doctrine A1) */}
@@ -187,17 +343,33 @@ export default function MarathonDeathmatchPage() {
         </div>
       </section>
 
-      {/* DEVELOPER-STATED PLANS */}
+      {/* FROM THE MATCH (renders only when at least one shot slot is filled) */}
+      {shots.length > 0 ? (
+        <section data-shots="" style={sectionWrap}>
+          <h2 style={h2}>From the match</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 14, marginTop: 12 }}>
+            {shots.map(function (id) { return <SlotFigure key={id} id={id} />; })}
+          </div>
+        </section>
+      ) : null}
+
+      {/* DEVELOPER-STATED PLANS (timeline) */}
       <section style={sectionWrap}>
         <h2 style={h2}>Developer-stated plans</h2>
         <p style={lede}>These are plans the developers described. They are not confirmed features, and we have not seen them in game.</p>
         <div data-plans="" style={{ background: DEEP_BG, border: '1px solid ' + BORDER, borderLeft: '3px solid ' + ORANGE, borderRadius: '0 3px 3px 0', padding: '16px 18px', maxWidth: 820 }}>
-          <div style={{ fontFamily: 'monospace', fontSize: 9, fontWeight: 700, color: ORANGE, letterSpacing: 2, marginBottom: 8 }}>SOURCE TYPE: {SOURCE_TYPES.article.toUpperCase()}</div>
-          <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ fontFamily: 'monospace', fontSize: 9, fontWeight: 700, color: ORANGE, letterSpacing: 2, marginBottom: 12 }}>SOURCE TYPE: {SOURCE_TYPES.article.toUpperCase()}</div>
+          <ol data-timeline="" style={{ listStyle: 'none', margin: 0, padding: '0 0 0 22px', borderLeft: '2px dashed rgba(255,136,0,0.45)', display: 'flex', flexDirection: 'column', gap: 14 }}>
             {PLANS.map(function (p) {
-              return <li key={p.text} style={{ fontSize: 14, color: 'rgba(255,255,255,0.75)', lineHeight: 1.55 }}>{p.text}</li>;
+              return (
+                <li key={p.text} style={{ position: 'relative', fontSize: 14, color: 'rgba(255,255,255,0.75)', lineHeight: 1.55 }}>
+                  <span aria-hidden="true" style={{ position: 'absolute', left: -29, top: 5, width: 12, height: 12, borderRadius: '50%', background: DEEP_BG, border: '2px solid ' + ORANGE }} />
+                  <span style={{ display: 'block', fontFamily: 'monospace', fontSize: 9, fontWeight: 700, letterSpacing: 1.5, color: ORANGE, marginBottom: 2 }}>{PLAN_TAG}</span>
+                  {p.text}
+                </li>
+              );
             })}
-          </ul>
+          </ol>
         </div>
       </section>
 

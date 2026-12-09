@@ -174,3 +174,70 @@ export const CHECKED_LINE = 'Checked against the sources on ' + FACTS_UPDATED + 
 export function rowById(id) {
   return HOW_WE_KNOW.find(function (r) { return r.id === id; }) || null;
 }
+
+// ---------------------------------------------------------------------------------------------------------
+// Brief 543 (2026-12-09): VISUAL data only. No new facts: every tile, diagram step and card below names the
+// HOW_WE_KNOW rows it rests on, and its badges are DERIVED from those rows' source types (never hand-typed).
+
+// Source type -> badge. The text is always shown; the color is never the only signal.
+export const BADGES = {
+  confirmed: { key: 'confirmed', label: 'CONFIRMED', color: '#00ff88' },
+  developer: { key: 'developer', label: 'DEVELOPER-STATED', color: '#00d4ff' },
+  observed: { key: 'observed', label: 'OBSERVED', color: '#ff8800' },
+};
+export const TYPE_BADGE = { notes: 'confirmed', prelaunch: 'developer', article: 'developer', devupdate: 'developer', operator: 'observed' };
+
+export function badgeForType(type) {
+  return BADGES[TYPE_BADGE[type]] || null;
+}
+
+// The badges for a set of rows: one per distinct badge, in the order confirmed, developer, observed.
+export function badgesForRows(ids) {
+  var keys = {};
+  ids.forEach(function (id) { var r = rowById(id); if (r && TYPE_BADGE[r.type]) keys[TYPE_BADGE[r.type]] = true; });
+  return ['confirmed', 'developer', 'observed'].filter(function (k) { return keys[k]; }).map(function (k) { return BADGES[k]; });
+}
+
+// The legend under the summary tiles and above the how-we-know table.
+export const LEGEND = [
+  { badge: 'confirmed', text: 'in Bungie’s Update 1.3.0 patch notes.' },
+  { badge: 'developer', text: 'stated by the developers or Bungie in a post, not in the patch notes.' },
+  { badge: 'observed', text: 'what we saw in game ourselves.' },
+];
+
+// Summary tiles (hero). Values and labels restate facts already in HOW_WE_KNOW.
+export const TILES = [
+  { value: '3v3', label: 'Team size', rows: ['pre_teams', 'obs_3v3'] },
+  { value: '25', label: 'Points to win', rows: ['pre_teams', 'obs_25'] },
+  { value: '5 seconds', label: 'Respawn', rows: ['pre_respawn', 'obs_respawn'] },
+  { value: 'No loot loss', label: 'Loot', rows: ['rules'] },
+  { value: 'Unlimited respawns', label: 'Respawns', rows: ['rules'] },
+];
+
+// The point-scoring diagram: three steps and one branch note, each on its rows.
+export const SCORING = {
+  title: 'How a point is scored in Marathon Deathmatch',
+  steps: [
+    { label: 'Eliminate a hostile Runner', rows: ['score'] },
+    { label: 'Fully killed, not just downed', rows: ['pre_fullkill'] },
+    { label: 'Point scored', rows: ['score'] },
+  ],
+  branch: { label: 'Revived by a teammate: no point', rows: ['pre_fullkill'] },
+  caption: [
+    { text: 'You score by eliminating hostile Runners, and the first to the max score wins.', rows: ['score'] },
+    { text: 'Before launch, the developers said a Runner must be fully killed to score, so reviving a downed teammate denies the other team the point.', rows: ['pre_fullkill'] },
+  ],
+};
+
+// Team Deathmatch power weapon cards (row power). href: the BASE weapon page, only where one exists
+// (Brief 543 Step 0, read-only, 2026-12-09T20:36Z: weapon_stats has Magnum MC only). Misery Disciple is a
+// unique weapon (unique_weapons, base Misriah 2442), not a base weapon page, so it is not linked here.
+export const POWER_WEAPONS = [
+  { name: 'Tilt Shift', slot: 'weapon-tilt-shift', href: null, rows: ['power'] },
+  { name: 'Misery Disciple', slot: 'weapon-misery-disciple', href: null, rows: ['power'] },
+  { name: 'Maverick', slot: 'weapon-maverick', href: null, rows: ['power'] },
+  { name: 'Magnum MC', slot: 'weapon-magnum-mc', href: '/marathon/weapons/magnum-mc', rows: ['power'] },
+];
+export const POWER_WEAPON_LINE = 'Team Deathmatch power weapon variant';
+export const POWER_WEAPON_NOTE = 'Weapon links go to the base weapon’s page. We do not have the Team Deathmatch variant values.';
+export const PLAN_TAG = 'DEVELOPER PLAN';
