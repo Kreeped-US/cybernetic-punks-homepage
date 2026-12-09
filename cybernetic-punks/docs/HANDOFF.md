@@ -7,6 +7,44 @@ Newest entries on top.
 
 ---
 
+## 2026-12-09 -- Briefs 535-536 - Brief 534 weapon file did not stick; corrected weapon file 130b (STAGED, SQL NOT RUN)
+
+- Status: three SQL files and this entry staged on branch brief-536-weapon-stats-130b (from main e6720368), NOT committed. The 130b SQL has not been run. The operator runs it.
+- This supersedes the Brief 534 entry where it says "SQL NOT RUN": the Brief 534 weapon file (and, by inference, its rollback) was run on 2026-12-09. That entry is otherwise unchanged and not edited.
+- Brief 535 findings (read-only, 2026-12-09T17:45Z, confirmed again by Brief 536 at 2026-12-09T19:14:52Z, host vgtupaioekklyjupnpmp.supabase.co):
+  - 0 of the 11 Brief 534 weapon rows hold the new values or the new verified_source. 11 of 11 hold the OLD values and the OLD verified_source, byte for byte equal to the 17:18Z copy in every column except updated_at.
+  - updated_at on all 11 rows moved to 2026-12-09T17:41:04.187477Z (one shared timestamp). The other 21 Marathon weapon rows are unchanged, including KKV-9SD, Stryder M1T, WSTR Combat Shotgun, Magnum MC and Hardline PR.
+  - Tier letters unchanged: Bully SMG A stable, Conquest LMG C stable; all 40 meta_tiers rows equal the Brief 534 copy (updated_at 2026-12-08T19:01:45.587Z). The tier-letters file was not run and still matches (ids and note md5s present in the file).
+  - Live pages show the old values (Bully damage 15, Conquest damage 16) and the old badges.
+  - Build refresh: the weapon_stats MAX(updated_at) is now 2026-12-09T17:41:04.187477Z, later than every build_pages.source_updated_at (2026-10-08T16:40:00.260427Z), so ALL 14 stored builds are stale for the 2026-12-10 08:00Z refresh (14 paid claude-sonnet-4-6 calls). If 130b is run and confirmed before then, that refresh uses the 1.3.0 values, as Brief 534 intended. If not, it regenerates on unchanged pre-1.3.0 data.
+- Trigger (operator statement, operator query on 2026-12-09): public.weapon_stats has one trigger, weapon_stats_set_updated_at: BEFORE UPDATE ON public.weapon_stats FOR EACH ROW WHEN ((new.* IS DISTINCT FROM old.*)) EXECUTE FUNCTION set_updated_at(). The repo has no CREATE for set_updated_at(); docs/dmz/WEAPON_BUILD_SCHEMA_DESIGN.md line 14 records its confirmed body as NEW.updated_at = now(). Consequences:
+  - Any real change to a weapon_stats row sets updated_at to now(), whatever the SQL sets. Any such change marks all 14 stored builds stale for the next 08:00Z refresh.
+  - A rollback cannot restore an old updated_at. The Brief 534 rollback file claimed to; it cannot.
+- Inferred cause (INFERENCE, not confirmed): the Brief 534 weapon file was run, then the Brief 534 rollback was run, as separate runs or together. The rollback restored the old values and sources and the trigger set updated_at to the rollback time. Replay supports this: on the 17:18Z copy with the trigger, the 534 fix then the 534 rollback leaves exactly the Brief 535 state. The rollback matches only rows that already hold the new values, so it cannot have run alone. Why it was run is not known.
+- The Brief 534 weapon file can no longer apply: its guard requires the pre-17:41 updated_at. Replay proves it updates 0 against the current rows (its rollback also updates 0).
+- New files (one guarded UPDATE each, plain Run, one statement per file, no dollar quotes, no comments, ASCII, LF):
+  - docs/migrations/2026-12-09-marathon-weapon-stats-130b.sql: identical to the Brief 534 weapon file (same 16 values on 11 rows, same new verified_source text, same guards on id, name, game_slug, damage and precision_multiplier as numeric, md5 of the current verified_source) EXCEPT the updated_at guard: it accepts only the exact current value 2026-12-09T17:41:04.187477+00 (11 lines differ from the Brief 534 file, nothing else). SET keeps updated_at = now(). RETURNING the 11 rows.
+  - docs/migrations/2026-12-09-marathon-weapon-stats-130b-rollback.sql: guarded by id, name, game_slug, the new values and the new verified_source md5. Restores the old damage, precision_multiplier and the old verified_source only. updated_at is not in its SET or its guard; the trigger moves it to now(), so a rollback also marks all 14 builds stale.
+  - docs/migrations/2026-12-09-marathon-weapon-stats-130b-verify.sql: 3 SELECTs. Query 1 lists the weapon_stats triggers. Query 2 is per row: values_new, source_new, values_old, source_old, other_columns_unchanged (every column except damage, precision_multiplier, verified_source and updated_at), updated_at shown for information only, and counts. After the fix expect rows_found 11, fixed_count 11, old_count 0, other_columns_unchanged 11. After a rollback expect fixed_count 0, old_count 11, other_columns_unchanged 11. Query 3: 32 Marathon rows and the newest updated_at.
+- Staged blob sha256: 130b.sql 0920a21daed922f5b09f21f54d1527bcc275d0ee74b8d9f031729fe4b2cc44c5, 130b-verify.sql 6ca0a6aa92247d1b5a88b0bd3ae917dbb9b0a75253febdd48e76282b7952c9d6, 130b-rollback.sql 38bd4a3d017c74df57ae791ef9706ed1edddedacee3d2c8bc3b79b41d989b2f9.
+- Replay (PGlite 0.5.8, session time zone not UTC, copies of the live rows read 2026-12-09T19:14:52Z, the weapon_stats_set_updated_at trigger and a set_updated_at() function with body NEW.updated_at = now() in EVERY run; run with damage and precision_multiplier as numeric and as real; 60 checks pass):
+  - Before: verify finds 11, fixed 0, old 11, other columns 11. The Brief 534 weapon file and its rollback each update 0; all 32 rows unchanged byte for byte.
+  - 130b first run updates 11; the other 21 rows untouched; only damage, precision_multiplier, verified_source and updated_at change on the 11; values and source text exact; updated_at moves past 17:41:04. Second run updates 0. Verify after: fixed 11, old 0, other 11, 32 rows.
+  - Rollback updates 11; all 32 rows equal the live copy byte for byte except updated_at on the 11 (moved again by the trigger); verify after rollback: fixed 0, old 11, other 11; second rollback 0; the 130b fix after a rollback updates 0.
+  - Guards: a changed damage, precision_multiplier, verified_source, name, game_slug, or an updated_at one microsecond off blocks that row (10 updated, that row untouched). A row edited after the fix is left alone by the rollback (10 restored).
+  - The unchanged tier-letters file still updates 2 against the 19:16Z meta_tiers copy.
+- Operator run order (ONE file per run, one statement at a time, never paste a fix and a rollback together in one editor run):
+  1. Run 2026-12-09-marathon-weapon-stats-130b.sql alone, plain Run. Expect 11 rows returned. If 0 rows: STOP, run nothing else, report.
+  2. Run the three SELECTs of 130b-verify.sql one at a time. Expect query 2: rows_found 11, fixed_count 11, old_count 0, other_columns_unchanged 11; query 3: 32 rows.
+  3. Live check: /marathon/weapons/bully-smg shows damage 13.5 and the badge "Verified - Bungie 1.3.0 patch notes".
+  4. Only after step 3: run 2026-12-09-marathon-tier-letters-130.sql alone (expect 2 rows), then the SELECTs of 2026-12-09-marathon-tier-letters-130-verify.sql one at a time (expect 2 fixed, 40 updated_at unchanged; meta_tiers has no trigger).
+  5. Do NOT run 2026-12-09-marathon-weapon-stats-130.sql or 2026-12-09-marathon-weapon-stats-130-rollback.sql again. Run 130b-rollback.sql only on a decision to undo, alone, and then its verify.
+- Operator note for later writes: before any future write to shell_stats, mod_stats, core_stats or implant_stats, run the pg_trigger query for that table first (weapon_stats has the set_updated_at trigger; meta_tiers does not). Any write that bumps updated_at in those five tables marks all 14 stored builds stale.
+- Tier letters: unchanged since Brief 534. Bully SMG A to B and Conquest LMG C to D remain the expected result after 130b.
+- No DB writes, no model calls, no cron triggers, no IndexNow. The Brief 534 files and the tier-letters files are not touched.
+
+---
+
 ## 2026-12-09 -- Brief 534 - Marathon 1.3.0 weapon values and two tier letters: guarded SQL (STAGED, SQL NOT RUN)
 
 - Status: six SQL files and this entry staged on branch brief-534-weapon-stats-130 (from main 5b128a6a), NOT committed. No SQL has been run. The operator runs it. Operator statement: the operator authorised this piece on 2026-12-09.
