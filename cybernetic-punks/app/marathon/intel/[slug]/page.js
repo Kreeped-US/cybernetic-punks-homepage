@@ -22,6 +22,7 @@ import ArticleProvenanceBadge from '@/components/network/ArticleProvenanceBadge'
 import { truncateMetaTitle } from '@/lib/seo/metaTitle';
 import { safeJsonLd } from '@/lib/security/safeJsonLd';
 import { safeHref } from '@/lib/security/safeHref';
+import UpdateNotice from '@/components/marathon/UpdateNotice';
 
 // Display rename (editor rework Step 3; person identities retired Brief 2a). Visible
 // editor identity routes through the canonical map: editorByline() now returns the DESK
@@ -1209,6 +1210,9 @@ function ArticlePage({ item, shells, weapons, mods, implants, factions, uniques,
         <div className="intel-article-grid" style={{ display: 'grid', gridTemplateColumns: hasDataRef ? '1fr 300px' : '1fr', gap: 44, alignItems: 'start' }}>
 
           <article style={{ paddingTop: 32, minWidth: 0 }}>
+            {/* Brief 548: dated Update 1.3.0 notice for articles written before the patch (renders nothing unless
+                lib/marathon/updateNotices.js has an active notice for this feed_items id). */}
+            <UpdateNotice noticeKey={item.id} style={{ marginBottom: 28 }} />
             {videoId && (
               <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0, overflow: 'hidden', borderRadius: 3, marginBottom: 32, border: '1px solid #22252e' }}>
                 <iframe src={'https://www.youtube.com/embed/' + videoId} title={item.headline} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', border: 'none' }} />

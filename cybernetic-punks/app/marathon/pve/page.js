@@ -32,6 +32,8 @@ import Link from 'next/link';
 import { safeJsonLd } from '@/lib/security/safeJsonLd';
 import { PVE_FAQ_ITEMS } from '@/lib/marathon/pveFaq';
 import { PVE_LAST_UPDATED } from '@/lib/marathon/pageDates';
+import UpdateNotice from '@/components/marathon/UpdateNotice';
+import { findUpdateNotice } from '@/lib/marathon/updateNotices';
 
 export const dynamic = 'force-dynamic';
 
@@ -273,6 +275,11 @@ export default function MarathonPveHub() {
           Sources: three Bungie posts on bungie.net, starting with <a href={SOURCES[0].url} target="_blank" rel="noreferrer" style={{ color: 'rgba(0,212,255,0.75)', textDecoration: 'none' }}>{SOURCES[0].name}</a> ({SOURCES[0].date}), listed in full at the bottom of this page. Every fact below is Bungie-stated; where Bungie hasn&rsquo;t said, we say so.
         </p>
       </section>
+
+      {/* Brief 548: dated Update 1.3.0 notice above the main content (dates and JSON-LD unchanged). */}
+      {findUpdateNotice('/marathon/pve') ? (
+        <section style={sectionWrap}><UpdateNotice noticeKey="/marathon/pve" style={{ maxWidth: 820 }} /></section>
+      ) : null}
 
       {/* WHAT WE KNOW */}
       <section style={sectionWrap}>

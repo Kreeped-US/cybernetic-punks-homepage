@@ -42,6 +42,8 @@ import {
   slotToSlug,
 } from '@/lib/mods';
 import { safeJsonLd } from '@/lib/security/safeJsonLd';
+import UpdateNotice from '@/components/marathon/UpdateNotice';
+import { findUpdateNotice } from '@/lib/marathon/updateNotices';
 
 export const dynamic = 'force-dynamic';
 
@@ -184,6 +186,11 @@ export default async function ModSlotPage({ params }) {
       </nav>
 
       <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px' }}>
+
+        {/* Brief 548: dated Update 1.3.0 notice (only /marathon/mods/chip has one). */}
+        {findUpdateNotice('/marathon/mods/' + String(slug).toLowerCase()) ? (
+          <div style={{ paddingTop: 24 }}><UpdateNotice noticeKey={'/marathon/mods/' + String(slug).toLowerCase()} /></div>
+        ) : null}
 
         {/* Header */}
         <div style={{ padding: '40px 0 28px', borderBottom: '1px solid #1e2028', marginBottom: 28 }}>

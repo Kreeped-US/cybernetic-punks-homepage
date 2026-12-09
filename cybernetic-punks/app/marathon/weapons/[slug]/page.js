@@ -37,6 +37,8 @@ import { notFound } from 'next/navigation';
 import { entitySlugFor } from '@/lib/coverage';
 import { provenanceBadge } from '@/lib/marathon/provenanceBadge';
 import WeaponDetailClient from './WeaponDetailClient';
+import UpdateNotice from '@/components/marathon/UpdateNotice';
+import { findUpdateNotice } from '@/lib/marathon/updateNotices';
 import { safeJsonLd } from '@/lib/security/safeJsonLd';
 
 export const dynamic = 'force-dynamic';
@@ -284,6 +286,7 @@ export default async function WeaponDetailPage({ params }) {
         articles={articles}
         otherWeapons={otherWeapons}
         faqItems={faqItems}
+        updateNotice={findUpdateNotice('/marathon/weapons/' + slug) ? <UpdateNotice noticeKey={'/marathon/weapons/' + slug} /> : null}
       />
     </>
   );

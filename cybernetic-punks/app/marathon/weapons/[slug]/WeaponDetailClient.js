@@ -54,7 +54,7 @@ function timeAgo(dateStr) {
 }
 
 export default function WeaponDetailClient({
-  weapon, provenance, weaponName, slug, metaTier, uniques, dexterPicks, articles, otherWeapons, faqItems,
+  weapon, provenance, weaponName, slug, metaTier, uniques, dexterPicks, articles, otherWeapons, faqItems, updateNotice,
 }) {
   var color = TYPE_COLORS[weapon.weapon_type] || '#00d4ff';
   var imgSrc = weapon.image_filename ? '/images/weapons/' + weapon.image_filename : null;
@@ -188,6 +188,9 @@ export default function WeaponDetailClient({
       </section>
 
       <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px' }}>
+
+        {/* Brief 548: dated Update 1.3.0 notice, rendered on the server and passed in (null for most weapons). */}
+        {updateNotice ? <div style={{ paddingTop: 28 }}>{updateNotice}</div> : null}
 
         {/* ══ COMBAT STATS ══════════════════════════════════ */}
         {statRows.length > 0 && (

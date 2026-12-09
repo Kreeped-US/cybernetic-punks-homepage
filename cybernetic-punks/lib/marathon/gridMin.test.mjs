@@ -15,7 +15,7 @@ const LINES = [
   ['app/marathon/guides/page.js', 647, 340],
   ['app/marathon/guides/[category]/page.js', 769, 340],
   ['app/marathon/guides/[category]/page.js', 788, 340],
-  ['app/marathon/weapons/[slug]/WeaponDetailClient.js', 354, 340],
+  ['app/marathon/weapons/[slug]/WeaponDetailClient.js', 357, 340],
   ['app/marathon/shells/[slug]/ShellDetailClient.js', 747, 340],
   ['app/marathon/shells/[slug]/ShellDetailClient.js', 354, 360],
   ['app/marathon/ranked/RankedClient.js', 458, 340],

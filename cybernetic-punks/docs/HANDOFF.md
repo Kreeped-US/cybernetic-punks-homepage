@@ -7,6 +7,32 @@ Newest entries on top.
 
 ---
 
+## 2026-12-09 -- Brief 548 - Dated "Update 1.3.0" notices on 13 stale pages (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-548-update-notices (from main 27dc9082), NOT committed. No DB writes, no model calls, no cron triggers, no IndexNow.
+- Inputs verified: the notes file (Desktop marathon-update-1-3-0-notes.txt, 446 lines, sha256 7f269be1046b83b874075f81baa9160b17cdafdd38e9855ddcff5cd7c6b34cc2) and the Brief 547 audit report (scratchpad b547a/brief547-audit-report.md, sha256 7cf2ff61684db9d542c192de417bd177941e9be6460290d1a99d3fba99332ba1).
+- Added:
+  - lib/marathon/updateNotices.js: one config, 13 notices { key, patch 1.3.0, since 2026-12-09, active true, items }. Each item is one sentence in our words ("The 1.3.0 notes say ..." or "Bungie's 1.3.0 notes list ..."), with noteLines (1-based on the 446-line notes) and noteQuote (the exact notes words, not rendered). Items come only from the audit's CONTRADICTED and OUTDATED findings of severity HIGH, plus the MEDIUM ones for the Misriah 2442 article and /marathon/pve. At most three items per page.
+  - components/marathon/UpdateNotice.js: one server-rendered boxed notice (createElement, no client JavaScript, design tokens as MarathonDataNotice): label "UPDATE NOTE, DECEMBER 9, 2026", the lead line, the items, "Source: Bungie Update 1.3.0 patch notes" linking https://www.bungie.net/News/Article/marathon_update_1_3_0, and "The original text below has not been changed." It renders nothing when the key has no active notice.
+  - lib/marathon/updateNotices.test.mjs (7 tests).
+- The 13 pages and keys:
+  - Intel articles by feed_items id (rendered first in the article, above the body): Signal Jammer purchase guide 83aadc6a-2f21-4e28-b7d3-9d742ac34872; Assassin meta 3cb11ddd-5f8a-4d1c-8c9b-0e8b3e3f5842; Misriah 2442 Season 2 build efc00fd2-2f5e-4e4b-b5e8-60626ec4a219; Season 2 weapon mod priority 5a621cf2-0e5c-4ae1-b412-a8dff3ba27b1; Season 2 weapon mods essential ea3d4c7f-3c63-48b4-a6e6-7fd2579cd785; Sentinel high-rank build a3a40f68-5eea-45d9-ba3a-93e5f95f5b42; Sentinel Castle Doctrine shotgun build 7e9d45c7-3645-4720-9fe2-f585abc0a530; Cryo Archive endgame guide 253c3e04-c33d-4a5a-9d0c-b534e47c5201; Cryo Archive raid guide e9d294e7-38ba-49d1-993f-0ef4594f05f9.
+  - Pages by path: /marathon/mods/chip (above the header), /marathon/weapons/demolition-hmg (above Combat Stats; the server page passes the notice into WeaponDetailClient), /marathon/uniques/fist-of-phobos (above Acquisition and the base weapon stats), /marathon/pve (after the hero, above What we know).
+- Unchanged: every article body (feed_items), every data table, all page text, JSON-LD, dateModified, sitemap lastmod and page date labels; the build-page data notice. The notices are dated 2026-12-09 and each can be removed with active: false.
+- Test change: lib/marathon/gridMin.test.mjs pin for WeaponDetailClient.js moved from line 354 to 357 (three lines were inserted above it). Full suite 1812 pass, 0 fail (was 1805).
+- Still pending and operator-run: the data refresh behind these notices (chip rarities in mod_stats; weapon_stats rows Demolition HMG damage, Stryder M1T damage, Magnum MC damage and rate of fire; shell_stats rows for Sentinel and Thief). The notices on Demolition HMG, Stryder M1T and Magnum MC items say "our table has not been updated to this change".
+- Brief 547 audit result: 25 high-citation pages audited against the 1.3.0 notes; 11 had at least one HIGH finding (mods/chip, Assassin meta, both Season 2 mod articles, Signal Jammer guide, Sentinel high-rank and Castle Doctrine shotgun builds, the Cryo Archive endgame and raid guides, demolition-hmg, fist-of-phobos). Correction: the Brief 547 report said 12; that was the auditors raw count before the executor reclassified the WSTR card "DAMAGE 15" (per-pellet value vs the whole-shot notes line 303) as UNVERIFIABLE, which leaves the Sentinel Castle Doctrine CQB article with no HIGH finding. /marathon/nightfall (782 citations) had none.
+- Not done (recorded for later briefs):
+  - Bishop is missing from the "Other Shells" lists on the shell pages.
+  - The notes head the Reboot+ section "Medic" (line 116) while our pages say "Triage"; whether this is a rename is not stated.
+  - The "Verified - Bungie 1.3.0 patch notes" label on weapon pages overreaches: the badge reads the first version number in verified_source and also covers stats the notes do not mention.
+  - /marathon/pve says "two major new zones, Reservoir and the Burrows"; the notes' Zones section names Perimeter Reborn and LIMBO.
+  - /marathon/modes/vault-breaker and /marathon/guides/pvp were not audited (25-page cap).
+  - Next pages that would get a notice: Sentinel Castle Doctrine CQB build (070d05b7) and Sentinel Prey Tracker after 1.1.5 (a47d4241), Cryo Archive solo guide (ac8fc3bf), /marathon/shells/sentinel and /marathon/shells/thief (after the shell_stats refresh), /marathon/stats and /marathon/nightfall (dated check lines only). Not needed: conquest-lmg, drrvish, m77-omnipositor, salt-wages, misery-disciple; the four build pages already carry the data notice.
+- IndexNow record (operator said exactly "GO submit"): 2026-12-09T21:26:02Z, one URL https://cyberneticpunks.com/marathon/modes/deathmatch, list file sha256 b33b3c2f661ecb4e62e87a65c4d1ad8cf504c8ad110e830137763f160d5b3905, one POST to api.indexnow.org, HTTP 200 accepted. /marathon/pve was not submitted. Key and keyLocation not recorded.
+
+---
+
 ## 2026-12-09 -- Brief 545 - Bungie promotional images on the Deathmatch page (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-545-deathmatch-promo (from main f088d90d), NOT committed. No DB writes, no model calls, no cron triggers, no IndexNow.

@@ -17,6 +17,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { entitySlugFor } from '@/lib/coverage';
 import { safeJsonLd } from '@/lib/security/safeJsonLd';
+import UpdateNotice from '@/components/marathon/UpdateNotice';
+import { findUpdateNotice } from '@/lib/marathon/updateNotices';
 
 export const dynamic = 'force-dynamic';
 
@@ -216,6 +218,11 @@ export default async function UniqueDetailPage({ params }) {
         </section>
 
         <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px' }}>
+
+          {/* Brief 548: dated Update 1.3.0 notice (nothing unless this unique has an active notice). */}
+          {findUpdateNotice('/marathon/uniques/' + slug) ? (
+            <div style={{ paddingTop: 28 }}><UpdateNotice noticeKey={'/marathon/uniques/' + slug} /></div>
+          ) : null}
 
           {/* ACQUISITION */}
           {acq && (
