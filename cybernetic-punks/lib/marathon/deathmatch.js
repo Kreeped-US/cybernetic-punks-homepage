@@ -15,8 +15,10 @@
 //     (docs/migrations/2026-12-01-marathon-symbiosis-page.sql lines 22-23), which carries its original link.
 //   - "Symbiosis - Deathmatch BETA", an X Article by the Marathon Development Team: operator-supplied
 //     screenshots (header and the "Looking Ahead" section), written here in our own words. The operator's
-//     X link is recorded in docs/HANDOFF.md as supplied and unopened. No URL is printed (ARTICLE_URL null).
-//   - The operator's in-game observations (Justin), 2026-12-08 to 2026-12-09.
+//     X link was confirmed by the operator on 2026-12-09 (12:23 PT) to open this article; we have not opened
+//     it. Brief 541 set ARTICLE_URL to it, so the sources block links it. The JSON-LD still has no X link.
+//   - Our own in-game observations (Justin, the operator), 2026-12-08 to 2026-12-09. Public text says "we"
+//     (Brief 541); the source-type label stays "Operator-observed in game (Justin)".
 //   - For the Extraction column only: Bungie's Nightfall Refresh and Symbiosis dev update (September 14,
 //     2026), already cited on /marathon/pve.
 
@@ -27,9 +29,9 @@ export const FACTS_UPDATED = '2026-12-09';
 export const CONTENT_CHANGED = '2026-12-09';
 export const DATE_PUBLISHED = '2026-12-09';
 
-// The URL of the "Symbiosis - Deathmatch BETA" article. null until the operator confirms the link; while
-// null the page names the article without a link. The JSON-LD never carries an X link.
-export const ARTICLE_URL = null;
+// The URL of the "Symbiosis - Deathmatch BETA" article. Operator-confirmed on 2026-12-09 (Brief 541); not opened
+// by us. When null the page names the article without a link. The JSON-LD never carries an X link.
+export const ARTICLE_URL = 'https://x.com/MarathonDevTeam/status/2129999415633142229';
 export const ARTICLE_TITLE = 'Symbiosis - Deathmatch BETA';
 
 export const PAGE_URL = 'https://cyberneticpunks.com/marathon/modes/deathmatch';
@@ -56,7 +58,7 @@ export const QUICK_ANSWER = 'Deathmatch Beta is a PvP mode in Marathon where Run
 const NOTES = 'Bungie Update 1.3.0 patch notes';
 const PART2 = 'Future of Marathon, Part 2 (developer post)';
 const ARTICLE = ARTICLE_TITLE + ' (Marathon Development Team, X Article)';
-const OPERATOR = 'In-game play by the operator (Justin)';
+const OPERATOR = 'Our own in-game play (Justin)';
 
 // HOW WE KNOW. One row per fact. The page renders this table; nothing on the page may go beyond it.
 export const HOW_WE_KNOW = [
@@ -87,7 +89,7 @@ export const HOW_WE_KNOW = [
 ];
 
 // One line under the table: the developer pre-launch figures and the operator's observations agree.
-export const AGREEMENT_LINE = 'The developers’ pre-launch figures (teams of 3, 25 points, 5-second respawns) match what the operator saw in game.';
+export const AGREEMENT_LINE = 'The developers’ pre-launch figures (teams of 3, 25 points, 5-second respawns) match what we saw in game.';
 export const AGREEMENT_ROWS = ['pre_teams', 'pre_respawn', 'obs_3v3', 'obs_25', 'obs_respawn'];
 
 // Deathmatch Beta vs Expedition vs Extraction. Every cell is sourced ({ text, rows }) or NOT_STATED.
@@ -124,10 +126,10 @@ export const COMPARISON_SOURCE = 'Sources: Bungie Update 1.3.0 patch notes (Deat
 // Visible Q&A (no FAQPage markup, doctrine A1). Headings exactly as the brief gives them, in order.
 export const QA = [
   { q: 'What is Marathon Deathmatch?', a: 'Deathmatch Beta is a competitive PvP mode in which Runner crews fight rival Runner crews, with no loot loss and unlimited respawns. The developers said it is the introductory mode of the Symbiosis PvP beta.', rows: ['pvp', 'beta', 'rules', 'intro'] },
-  { q: 'Do you respawn in Marathon Deathmatch?', a: 'Yes. The 1.3.0 notes say respawns are unlimited. Before launch the developers said respawns were set to 5 seconds, and that is what the operator saw in game.', rows: ['rules', 'pre_respawn', 'obs_respawn'] },
+  { q: 'Do you respawn in Marathon Deathmatch?', a: 'Yes. The 1.3.0 notes say respawns are unlimited. Before launch the developers said respawns were set to 5 seconds, and that is what we saw in game.', rows: ['rules', 'pre_respawn', 'obs_respawn'] },
   { q: 'Is there loot loss in Marathon Deathmatch?', a: 'No. The 1.3.0 notes say there is no loot loss.', rows: ['rules'] },
-  { q: 'How many players are on a team in Marathon Deathmatch?', a: 'Three. Before launch the developers said teams of 3, and the operator played 3v3 matches. No larger team size is available yet.', rows: ['pre_teams', 'obs_3v3'] },
-  { q: 'What is the score to win in Marathon Deathmatch?', a: '25. Before launch the developers said teams play to 25 points, and the operator saw the same score to win in game.', rows: ['pre_teams', 'obs_25'] },
+  { q: 'How many players are on a team in Marathon Deathmatch?', a: 'Three. Before launch the developers said teams of 3, and we played 3v3 matches. No larger team size is available yet.', rows: ['pre_teams', 'obs_3v3'] },
+  { q: 'What is the score to win in Marathon Deathmatch?', a: '25. Before launch the developers said teams play to 25 points, and we saw the same score to win in game.', rows: ['pre_teams', 'obs_25'] },
   { q: 'Marathon Deathmatch vs Extraction: what is the difference?', a: 'Deathmatch Beta is PvP with no loot loss and unlimited respawns, and the first to the max score wins. Bungie describes Extraction as traditional PvPvE extraction gameplay; our sources for this page do not state its loot or respawn rules.', rows: ['pvp', 'rules', 'score', 'extraction'] },
   { q: 'What power weapons are in Marathon Deathmatch?', a: 'The 1.3.0 notes list four power weapon variants for Team Deathmatch: Tilt Shift, Misery Disciple, Maverick and Magnum MC.', rows: ['power'] },
   { q: 'Is there 6v6 Deathmatch in Marathon?', a: 'Not at the Beta launch, which is 3v3. The developers said they are actively playtesting 6v6 Deathmatch for a March release and will share more details; that is a plan, not a confirmed feature.', rows: ['obs_3v3', 'pre_teams', 'plan_6v6'] },
@@ -147,15 +149,17 @@ export const PLANS = [
 export const UNKNOWNS = [
   'Which maps Deathmatch uses.',
   'What each kit contains.',
-  'The score cap as launched, beyond the 25 the operator saw in game.',
+  'The score cap as launched, beyond the 25 we saw in game.',
   'How matchmaking works.',
   'What rewards the mode gives, if any.',
   'How long the beta lasts.',
   'Any date beyond what the developers have stated.',
 ];
 
-// Dated change log, newest first.
+// Dated change log, newest first. Two entries on 2026-12-09: the page (Brief 539), then the polish (Brief 541).
+// The first entry is kept as written.
 export const CHANGE_LOG = [
+  { date: '2026-12-09', text: 'Linked the Marathon Development Team’s ‘Symbiosis - Deathmatch BETA’ article as a source; reworded observation attributions.' },
   { date: '2026-12-09', text: 'Page created from the Bungie Update 1.3.0 patch notes, the developers’ pre-launch post (Future of Marathon, Part 2), the Marathon Development Team’s ‘Symbiosis - Deathmatch BETA’ article on X (operator-supplied screenshots) and the operator’s in-game observations.' },
 ];
 
@@ -163,6 +167,9 @@ export const CHANGE_LOG = [
 export function articleRef(url) {
   return { name: ARTICLE_TITLE + ' (Marathon Development Team, X Article)', href: url || null };
 }
+
+// The visible freshness line, built as ONE string so the HTML has no React text markers inside it (Brief 541).
+export const CHECKED_LINE = 'Checked against the sources on ' + FACTS_UPDATED + '. The 3v3, 25-point and 5-second figures are our own in-game observations (Justin) and are labelled that way above.';
 
 export function rowById(id) {
   return HOW_WE_KNOW.find(function (r) { return r.id === id; }) || null;

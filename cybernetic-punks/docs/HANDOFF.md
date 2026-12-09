@@ -7,6 +7,22 @@ Newest entries on top.
 
 ---
 
+## 2026-12-09 -- Brief 541 - Deathmatch page polish: article link, plainer wording, one-string date, pve link label (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-541-deathmatch-polish (from main c4b3c03f), NOT committed. No DB writes, no model calls, no cron triggers, no IndexNow.
+- Operator statement (not verified by us): on 2026-12-09 at 12:23 PT the operator confirmed that https://x.com/MarathonDevTeam/status/2129999415633142229 opens the "Symbiosis - Deathmatch BETA" article. We have NOT opened it.
+- Changes:
+  - lib/marathon/deathmatch.js: ARTICLE_URL is now that link, so the article line in the Sources block renders as a link (target _blank, rel noreferrer, like the other external links). The JSON-LD still has no article or X link. The article source detail now reads "X Article, publish date not stated; text checked from screenshots on 2026-12-09".
+  - Public wording: "the operator" replaced with "we" (AGREEMENT_LINE, Q&A 2, 4 and 5, the score-cap unknown, the footer line) and the observation source column reads "Our own in-game play (Justin)". The source-type label "Operator-observed in game (Justin)" is unchanged. No fact changed meaning; the how-we-know fact texts are unchanged. The first change-log entry is kept as written.
+  - The footer freshness line is built as one string (CHECKED_LINE) and rendered as one text node, so the raw HTML has "Checked against the sources on 2026-12-09." with no React comment markers. A test renders with renderToString (which adds the markers) and checks the raw HTML.
+  - Change log: new entry, newest first, 2026-12-09: "Linked the Marathon Development Team's 'Symbiosis - Deathmatch BETA' article as a source; reworded observation attributions." CONTENT_CHANGED stays 2026-12-09; FACTS_UPDATED and DATE_PUBLISHED unchanged.
+  - app/marathon/pve/page.js: the link sits in the "What we'll add next" row, which read as upcoming; its label is now "Deathmatch Beta, launched December 8". This is a content change; PVE_CONTENT_CHANGED is already 2026-12-09, so no date change.
+- Tests: the article test now checks the set state (one x.com occurrence on the page, inside the article source line; the JSON-LD has no x.com) and the null state via a stub; new raw-HTML footer test; new wording test (no "operator" in public text outside the source-type label and the kept first change-log entry; proven to fail when "the operator" is put back). Full suite 1790 pass, 0 fail (was 1788).
+- Brief 540 live check of Brief 539: the page was live at 2026-12-09T20:18:50Z (200 on the first GET). All checks passed: one H1, title, canonical, meta, og and twitter descriptions equal to the quick answer, one WebPage JSON-LD (2026-12-09 / 2026-12-09, isBasedOn the bungie.net 1.3.0 notes), no FAQPage, the nine Q&A headings in order, 24 how-we-know rows, og:image 200 image/png 42241 bytes, /marathon/pve links the page, sitemap-marathon-entities.xml lists it with lastmod 2026-12-09. Two literal misses, both explained: the one x.com match was the site-wide footer link to our own X account (not the article; vault-breaker has the same link), and the "Checked against" sentence was split by React text markers around the date (fixed here).
+- Not added yet, waiting on operator observations: Deathmatch maps, power weapon spawn locations, kit names and contents.
+
+---
+
 ## 2026-12-09 -- Brief 539 - /marathon/modes/deathmatch: sourced Deathmatch Beta page (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-539-deathmatch-page (from main 680f940d), NOT committed. No DB writes, no model calls, no cron triggers, no IndexNow.

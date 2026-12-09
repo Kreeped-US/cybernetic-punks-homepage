@@ -12,9 +12,9 @@
 import Link from 'next/link';
 import { safeJsonLd } from '@/lib/security/safeJsonLd';
 import {
-  FACTS_UPDATED, CONTENT_CHANGED, DATE_PUBLISHED, ARTICLE_URL, PAGE_URL, PAGE_TITLE, H1, NOTES_URL,
+  CONTENT_CHANGED, DATE_PUBLISHED, ARTICLE_URL, PAGE_URL, PAGE_TITLE, H1, NOTES_URL,
   SYMBIOSIS_PAGE, DEV_UPDATE_SEP14_URL, SOURCE_TYPES, QUICK_ANSWER, HOW_WE_KNOW, AGREEMENT_LINE,
-  COMPARISON_COLUMNS, COMPARISON, COMPARISON_SOURCE, QA, PLANS, UNKNOWNS, CHANGE_LOG, articleRef,
+  COMPARISON_COLUMNS, COMPARISON, COMPARISON_SOURCE, QA, PLANS, UNKNOWNS, CHANGE_LOG, CHECKED_LINE, articleRef,
 } from '@/lib/marathon/deathmatch';
 
 // --- design tokens (match app/marathon/pve/page.js) ---
@@ -52,8 +52,8 @@ export default function MarathonDeathmatchPage() {
   var sources = [
     { key: 'notes', name: 'Bungie Update 1.3.0 patch notes', href: NOTES_URL, external: true, detail: 'bungie.net, December 8, 2026' },
     { key: 'prelaunch', name: 'Future of Marathon, Part 2 (developer post)', href: SYMBIOSIS_PAGE, external: false, detail: 'December 1, 2026; summarized, with its original link, on our Symbiosis page' },
-    { key: 'article', name: article.name, href: article.href, external: true, detail: 'publish date not stated; operator-supplied screenshots, 2026-12-09' },
-    { key: 'operator', name: 'In-game play by the operator (Justin)', href: null, external: false, detail: 'December 8 to December 9, 2026' },
+    { key: 'article', name: article.name, href: article.href, external: true, detail: 'X Article, publish date not stated; text checked from screenshots on 2026-12-09' },
+    { key: 'operator', name: 'Our own in-game play (Justin)', href: null, external: false, detail: 'December 8 to December 9, 2026' },
     { key: 'devupdate', name: 'Bungie Dev Update: Nightfall Refresh and Symbiosis', href: DEV_UPDATE_SEP14_URL, external: true, detail: 'bungie.net, September 14, 2026; used for the Extraction column only' },
   ];
 
@@ -244,7 +244,7 @@ export default function MarathonDeathmatchPage() {
             );
           })}
           <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.3)', marginTop: 10, lineHeight: 1.5 }}>
-            Checked against the sources on {FACTS_UPDATED}. The 3v3, 25-point and 5-second figures are the operator&rsquo;s in-game observations and are labelled that way above.
+            {CHECKED_LINE}
           </div>
         </div>
       </section>

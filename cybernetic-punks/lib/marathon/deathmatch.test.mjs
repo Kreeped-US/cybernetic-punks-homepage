@@ -7,8 +7,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL, fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import { loadComponent, render } from '../games/jsxHarness.test-helper.mjs';
 import * as D from './deathmatch.js';
+
+const require = createRequire(import.meta.url);
+const React = require('react');
+const { renderToString } = require('react-dom/server');
 
 const LIB_PATH = fileURLToPath(new URL('./deathmatch.js', import.meta.url));
 const PAGE_SRC = readFileSync(new URL('../../app/marathon/modes/deathmatch/page.js', import.meta.url), 'utf8');
@@ -173,7 +178,7 @@ test('6v6, March and Free-for-All appear only in the allowed places, each with "
 
 test('change log, fixed date constants, sitemap entry and links', async () => {
   assert.equal(D.CHANGE_LOG[0].date, '2026-12-09');
-  assert.ok(D.CHANGE_LOG[0].text.startsWith('Page created from the Bungie Update 1.3.0 patch notes'));
+  assert.ok(D.CHANGE_LOG[D.CHANGE_LOG.length - 1].text.startsWith('Page created from the Bungie Update 1.3.0 patch notes'), 'the first entry is kept, oldest last');
   for (const k of ['FACTS_UPDATED', 'CONTENT_CHANGED', 'DATE_PUBLISHED']) {
     assert.equal(D[k], '2026-12-09', k);
     assert.ok(LIB_SRC.includes('export const ' + k + " = '2026-12-09';"), k + ' is a fixed string');
@@ -190,6 +195,8 @@ test('change log, fixed date constants, sitemap entry and links', async () => {
   assert.ok(text(html).includes('Checked against the sources on 2026-12-09.'));
   const pve = render((await loadComponent('app/marathon/pve/page.js')).default);
   assert.ok(pve.includes('href="/marathon/modes/deathmatch"'), '/marathon/pve links to the new page');
+  // Brief 541: the link sits under "What we'll add next", so its label says the mode already launched.
+  assert.ok(text(pve).includes('Deathmatch Beta, launched December 8'), 'pve link label reads as launched');
 });
 
 test('no forbidden string: the Crew Up code, redeem wording, map or kit names, time claims', async () => {
@@ -201,18 +208,47 @@ test('no forbidden string: the Crew Up code, redeem wording, map or kit names, t
   }
 });
 
-test('ARTICLE_URL: null renders the title without a link; a set URL renders the link', async () => {
-  assert.equal(D.ARTICLE_URL, null);
+const ARTICLE = 'https://x.com/MarathonDevTeam/status/2129999415633142229';
+
+test('ARTICLE_URL: set to the operator-confirmed article; the null state still renders the title without a link', async () => {
+  // Brief 541: the operator confirmed on 2026-12-09 that this link opens the article (not opened by us).
+  assert.equal(D.ARTICLE_URL, ARTICLE);
   assert.equal(D.articleRef(null).href, null);
-  assert.equal(D.articleRef('https://example.test/a').href, 'https://example.test/a');
-  const off = (await page()).html;
-  const src = off.split('data-source="article"')[1].split('</div>')[0];
-  assert.ok(!src.includes('<a '), 'no link while null');
+  assert.equal(D.articleRef(ARTICLE).href, ARTICLE);
+  const on = (await page()).html;
+  const src = on.split('data-source="article"')[1].split('</div>')[0];
+  assert.ok(src.includes('<a href="' + ARTICLE + '" target="_blank" rel="noreferrer"'), 'article linked, rel=noreferrer');
   assert.ok(decode(src).includes('Symbiosis - Deathmatch BETA'));
-  assert.ok(!/x\.com|twitter\.com/.test(off), 'no X URL anywhere on the page');
-  const stub = "export * from '" + pathToFileURL(LIB_PATH).href + "';\nexport const ARTICLE_URL = 'https://example.test/article';\n";
-  const on = (await page({ '@/lib/marathon/deathmatch': stub })).html;
-  const src2 = on.split('data-source="article"')[1].split('</div>')[0];
-  assert.ok(src2.includes('href="https://example.test/article"'), 'link rendered once the operator sets it');
-  assert.ok(!JSON.stringify(ld(on)).includes('example.test'), 'JSON-LD still has no article link');
+  // Exactly this one X URL, inside the sources block, and nowhere else on the page.
+  assert.equal(on.split('x.com').length - 1, 1, 'one x.com occurrence');
+  assert.equal(on.split(ARTICLE).length - 1, 1, 'the article URL once');
+  assert.ok(src.includes(ARTICLE), 'the one x.com occurrence is the article source link');
+  assert.ok(!/twitter\.com/.test(on));
+  assert.ok(!/x\.com|twitter\.com/.test(JSON.stringify(ld(on))), 'JSON-LD has no X link');
+  // Null state: title only, no link, no X URL anywhere.
+  const stub = "export * from '" + pathToFileURL(LIB_PATH).href + "';\nexport const ARTICLE_URL = null;\n";
+  const off = (await page({ '@/lib/marathon/deathmatch': stub })).html;
+  const src2 = off.split('data-source="article"')[1].split('</div>')[0];
+  assert.ok(!src2.includes('<a '), 'no link while null');
+  assert.ok(decode(src2).includes('Symbiosis - Deathmatch BETA'));
+  assert.ok(!/x\.com|twitter\.com/.test(off), 'no X URL anywhere while null');
+});
+
+test('raw HTML: the freshness line is one text node, with no React markers inside it', async () => {
+  // renderToString (what Next streams) adds <!-- --> between adjacent text pieces; renderToStaticMarkup does not.
+  const mod = await loadComponent('app/marathon/modes/deathmatch/page.js');
+  const raw = renderToString(React.createElement(mod.default));
+  assert.ok(raw.includes('Checked against the sources on 2026-12-09.'), 'exact sentence in the raw HTML');
+  assert.ok(!/Checked against the sources on <!-- -->/.test(raw));
+  assert.equal(D.CHECKED_LINE, 'Checked against the sources on 2026-12-09. The 3v3, 25-point and 5-second figures are our own in-game observations (Justin) and are labelled that way above.');
+});
+
+test('public text says "we" or "Justin", not "the operator" (source-type label unchanged)', async () => {
+  assert.equal(D.SOURCE_TYPES.operator, 'Operator-observed in game (Justin)');
+  const { html } = await page();
+  const t = text(html).split(norm(D.SOURCE_TYPES.operator)).join('').split(norm(D.CHANGE_LOG[1].text)).join('');
+  assert.ok(!/\boperator\b/i.test(t), 'no "operator" outside the source-type label and the kept first change-log entry');
+  assert.equal(D.CHANGE_LOG.length, 2);
+  assert.ok(D.CHANGE_LOG[0].text.startsWith('Linked the Marathon Development Team'), 'newest first');
+  assert.ok(D.CHANGE_LOG[1].text.startsWith('Page created from the Bungie Update 1.3.0 patch notes'), 'first entry kept');
 });
