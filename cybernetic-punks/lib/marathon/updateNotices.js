@@ -17,25 +17,27 @@
 //               and each fragment is a substring of one of noteLines. Every number in text (other than the
 //               patch name 1.3.0) appears in noteQuote; a test enforces both.
 // Remove a notice by setting active: false (it then renders nothing).
+//
+// Brief 554 (2026-12-11): the operator ran the 130c weapon_stats SQL (Brief 553 checked the rows), so the Stryder M1T,
+// Magnum MC and Demolition HMG items now say our weapon page lists the 1.3.0 value instead of "our table has not been
+// updated". Every other item is unchanged.
 
 export const UPDATE_NOTES_URL = 'https://www.bungie.net/News/Article/marathon_update_1_3_0';
-
-const TABLE_NOT_UPDATED = '; our table has not been updated to this change.';
 
 const ITEM = {
   signalJammer: { text: 'The 1.3.0 notes say the Signal Jammer duration was reduced from 2 minutes to 18 seconds.', noteLines: [387, 388], noteQuote: 'Signal Jammer | Reduced duration from 2 minutes to 18 seconds.' },
   v22Speed: { text: 'The 1.3.0 notes say the V22 Volt Thrower projectile speed was reduced from 80m/s to 78m/s.', noteLines: [230, 234], noteQuote: 'V22 Volt Thrower | Reduced projectile speed from 80m/s to 78m/s.' },
   misriahPve: { text: 'Bungie\'s 1.3.0 notes list a 75% damage increase for the Misriah 2442 against PvE enemies only, in both Expedition and Extraction.', noteLines: [299, 300], noteQuote: 'Misriah 2442 | Increased damage by 75% against PVE enemies only in both Expedition and Extraction.' },
-  stryder: { text: 'The 1.3.0 notes say the Stryder M1T base damage was increased from 31 to 32' + TABLE_NOT_UPDATED, noteLines: [246, 248], noteQuote: 'Stryder M1T | Increased base damage from 31 to 32.' },
+  stryder: { text: 'The 1.3.0 notes say the Stryder M1T base damage was increased from 31 to 32; our Stryder M1T weapon page now lists damage 32.', noteLines: [246, 248], noteQuote: 'Stryder M1T | Increased base damage from 31 to 32.' },
   chipRarity: { text: 'The 1.3.0 notes say all chip families were condensed into a single rarity; the chip rarity tiers named on this page describe the earlier system.', noteLines: [320], noteQuote: 'All chip families have been condensed into a single rarity.' },
   chipLadder: { text: 'The 1.3.0 notes say all chip families were condensed into a single rarity; the rarity ladders on this page describe the earlier system.', noteLines: [320], noteQuote: 'All chip families have been condensed into a single rarity.' },
   newChips: { text: 'Bungie\'s 1.3.0 notes list 10 new chip mods added to the loot pool; this page does not list them yet.', noteLines: [321], noteQuote: 'Added 10 new Chip Mods to the loot pool:' },
-  magnum: { text: 'Bungie\'s 1.3.0 notes list the Magnum MC rate of fire decreased from 140rpm to 110rpm and its damage increased from 39 to 43' + TABLE_NOT_UPDATED, noteLines: [304, 305, 306], noteQuote: 'Magnum MC | Decreased rate of fire from 140rpm to 110rpm. | Increased damage from 39 to 43.' },
+  magnum: { text: 'Bungie\'s 1.3.0 notes list the Magnum MC rate of fire decreased from 140rpm to 110rpm and its damage increased from 39 to 43; our Magnum MC weapon page now lists damage 43 and rate of fire 110rpm.', noteLines: [304, 305, 306], noteQuote: 'Magnum MC | Decreased rate of fire from 140rpm to 110rpm. | Increased damage from 39 to 43.' },
   preyTracker: { text: 'The 1.3.0 notes say the Sentinel Prey Tracker base duration was increased from 15 seconds to 20 seconds.', noteLines: [124, 125, 126], noteQuote: 'Sentinel | Prey Tracker | Increased base duration from 15 seconds to 20 seconds.' },
   brrt: { text: 'The 1.3.0 notes say the BRRT SMG base damage was increased from 11 to 11.5.', noteLines: [219, 221], noteQuote: 'BRRT SMG | Increased base damage from 11 to 11.5.' },
   sponsoredKits: { text: 'The 1.3.0 notes say new faction loadouts function as replacements for the old Sponsored Kits.', noteLines: [54], noteQuote: 'New faction loadouts are available. These function as replacements for the old Sponsored Kits.' },
   cradleReset: { text: 'The 1.3.0 notes say evolving your Cradle resets it to level 1.', noteLines: [43, 44], noteQuote: 'Evolving your Cradle will: | Reset it to level 1.' },
-  demolition: { text: 'The 1.3.0 notes say the Demolition HMG base damage was decreased from 30.5 to 27' + TABLE_NOT_UPDATED, noteLines: [257, 259], noteQuote: 'Demolition HMG | Decreased base damage from 30.5 to 27.' },
+  demolition: { text: 'The 1.3.0 notes say the Demolition HMG base damage was decreased from 30.5 to 27; our Demolition HMG weapon page now lists damage 27.', noteLines: [257, 259], noteQuote: 'Demolition HMG | Decreased base damage from 30.5 to 27.' },
   pveDamage: { text: 'Bungie\'s 1.3.0 notes add a rarity damage increase system in Expedition mode only, where higher rarity weapons do more damage against PvE combatants.', noteLines: [184], noteQuote: 'Added a rarity damage increase system in Expedition mode only. This means that the higher rarity your weapon is, the more damage it does against PVE combatants.' },
   pveMisriah: { text: 'Bungie\'s 1.3.0 notes also list weapon damage increases against PvE enemies, for example 75% for the Misriah 2442 against PvE enemies only.', noteLines: [299, 300], noteQuote: 'Misriah 2442 | Increased damage by 75% against PVE enemies only in both Expedition and Extraction.' },
   pveCashOut: { text: 'The 1.3.0 notes say that once you complete a run series, you can cash out your rewards or ante up into a new series with a higher difficulty.', noteLines: [8], noteQuote: 'Once you complete a run series, you can cash out your rewards or ante up into a new series with a higher difficulty.' },

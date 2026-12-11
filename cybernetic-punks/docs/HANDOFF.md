@@ -7,6 +7,22 @@ Newest entries on top.
 
 ---
 
+## 2026-12-11 -- Brief 554 - Update 1.3.0 notice wording for the three weapons now updated in weapon_stats (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-554-notice-wording (from main dfed63b7), NOT committed. Code only. No DB writes, no model calls, no cron triggers, no IndexNow. meta_tiers, page body text, JSON-LD, dates and sitemap not touched.
+- Operator statement (Justin, 2026-12-11): he ran docs/migrations/2026-12-11-marathon-weapon-stats-130c.sql in the Supabase SQL editor. Brief 553 (read-only, vgtupaioekklyjupnpmp.supabase.co, 2026-12-11T19:58:12Z) verified it: Stryder M1T damage 32 / fire_rate 180 / precision 1.6, Demolition HMG damage 27 / 225 / 1.45, Magnum MC damage 43 / fire_rate 110 / precision 1.9, all verified true, patch_verified and notes unchanged, verified_source equal to the fix literals (md5 matches the rollback guards), updated_at 2026-12-11T17:14:42Z to 17:15:09Z. Of all 103 weapon_stats rows only these 3 differ from the 15:19:08Z copy. The homepage receipt now shows the Magnum MC row with "Traced to the official source". All 14 stored builds are stale against the new weapon_stats MAX (17:15:09Z); nothing was triggered.
+- Changed: lib/marathon/updateNotices.js. The TABLE_NOT_UPDATED clause ("; our table has not been updated to this change.") is removed and the three items now read:
+  - Stryder M1T (Intel 5a621cf2, /marathon/uniques/fist-of-phobos): "The 1.3.0 notes say the Stryder M1T base damage was increased from 31 to 32; our Stryder M1T weapon page now lists damage 32."
+  - Magnum MC (Intel a3a40f68 item 1 of 3, Intel 7e9d45c7): "Bungie's 1.3.0 notes list the Magnum MC rate of fire decreased from 140rpm to 110rpm and its damage increased from 39 to 43; our Magnum MC weapon page now lists damage 43 and rate of fire 110rpm."
+  - Demolition HMG (/marathon/weapons/demolition-hmg): "The 1.3.0 notes say the Demolition HMG base damage was decreased from 30.5 to 27; our Demolition HMG weapon page now lists damage 27."
+  - No new numbers (every number is in the stored noteQuote), no forbidden words. The footer "The original text below has not been changed." stays on every notice; the article and page bodies still carry the old figures and are not claimed to be corrected.
+- Unchanged: the other 14 items (Signal Jammer, V22, Misriah, chip rarity and ladder, 10 new chips, Prey Tracker, BRRT twice, Sponsored Kits, Cradle reset, the three PvE items), sha256 of each item equal to HEAD dfed63b7. The chip items that say "describe the earlier system" or "does not list them yet" are still true and stay.
+- Tests: lib/marathon/updateNotices.test.mjs adds two tests (the three weapons no longer say our table is not updated and carry the exact new text; the other 14 items match the HEAD hashes byte for byte). Full suite 1814 pass, 0 fail (no-write preload, 0 blocked).
+- Local render (next build and next start with the no-write preload, HTML fetched with curl from 127.0.0.1, no browser, so no ViewTracker): all 5 affected pages (demolition-hmg, fist-of-phobos, Intel z5rc, fl0n, qo5r) show one notice each with the new text and no "our table has not been updated". Build preload blocked 1 POST (steam_snapshots, as in Brief 548); the server blocked 3 POST /rest/v1/rpc/get_related_articles (read RPCs, related-articles box empty locally only).
+- Still open: the meta_tiers notes for Magnum MC (fc3b16ba), Stryder M1T (6a6cb967) and Demolition HMG (0717af0b) still say our table shows the old numbers (seen on the live weapon pages in Brief 553); the 14 stale builds; the homepage receipt "in-game" label rule.
+
+---
+
 ## 2026-12-11 -- Brief 552 (with Amendment 1) - weapon_stats refresh from the 1.3.0 notes, 3 weapons (STAGED, NOT COMMITTED, SQL NOT RUN)
 
 - Status: staged on branch brief-552-weapon-stats-130c (from main 8ba97657), NOT committed. The SQL has NOT been run. No DB writes by the executor, no model calls, no cron triggers, no IndexNow.

@@ -150,3 +150,60 @@ test('JSON-LD and dates untouched by the wiring', () => {
     for (const l of lines) assert.ok(!/dateModified|lastmod|LAST_UPDATED|CONTENT_CHANGED|ld\+json/.test(l), rel + ': ' + l.trim());
   }
 });
+
+// Brief 554: the operator ran the 130c weapon_stats SQL (Brief 553 checked the rows). The Stryder M1T, Magnum MC and
+// Demolition HMG items now say our weapon page lists the 1.3.0 value; every other item is the Brief 548 item, byte
+// for byte (sha256 of JSON.stringify(item), taken from HEAD dfed63b7 before the change).
+const WEAPON_ITEM_TEXT = {
+  stryder: 'The 1.3.0 notes say the Stryder M1T base damage was increased from 31 to 32; our Stryder M1T weapon page now lists damage 32.',
+  magnum: "Bungie's 1.3.0 notes list the Magnum MC rate of fire decreased from 140rpm to 110rpm and its damage increased from 39 to 43; our Magnum MC weapon page now lists damage 43 and rate of fire 110rpm.",
+  demolition: 'The 1.3.0 notes say the Demolition HMG base damage was decreased from 30.5 to 27; our Demolition HMG weapon page now lists damage 27.',
+};
+const UPDATED_WEAPON_ITEMS = [
+  ['5a621cf2-0e5c-4ae1-b412-a8dff3ba27b1', 0, 'stryder'],
+  ['/marathon/uniques/fist-of-phobos', 0, 'stryder'],
+  ['a3a40f68-5eea-45d9-ba3a-93e5f95f5b42', 0, 'magnum'],
+  ['7e9d45c7-3645-4720-9fe2-f585abc0a530', 0, 'magnum'],
+  ['/marathon/weapons/demolition-hmg', 0, 'demolition'],
+];
+const UNCHANGED_ITEMS = [
+  ['83aadc6a-2f21-4e28-b7d3-9d742ac34872', 0, '93fa9398fba2b63c69815cfd6dba99949b03b762a8acc7e5f1b920af15827a8a'],
+  ['3cb11ddd-5f8a-4d1c-8c9b-0e8b3e3f5842', 0, 'ceb8714437a33030261bff0bba67717d2f0b4b5973e09534890ee1d13b5e7158'],
+  ['efc00fd2-2f5e-4e4b-b5e8-60626ec4a219', 0, '014ce6df3584451a2bf5c50aec3cf6bcfa7a1fda95ae74db26fed165a3e8314b'],
+  ['ea3d4c7f-3c63-48b4-a6e6-7fd2579cd785', 0, '2de994a78fdbe1821731beb537da9b0342d2907b7a22d1c653b157c030512785'],
+  ['a3a40f68-5eea-45d9-ba3a-93e5f95f5b42', 1, 'f2fbbef7498a1abd821c5d32202d5e47548fcbb77f9f5148c4479ecce72cd000'],
+  ['a3a40f68-5eea-45d9-ba3a-93e5f95f5b42', 2, '5bf5739ae5c64f7b3806097bb616ff5dc26623bfed33c294d680c53995376211'],
+  ['253c3e04-c33d-4a5a-9d0c-b534e47c5201', 0, 'fa152e1089fdae0de8f081afc12879bb0985fbe2e6e365b724c12f6087902d87'],
+  ['253c3e04-c33d-4a5a-9d0c-b534e47c5201', 1, '8333f87d842242f2c5baba9a68926c2f2055fbe241c02761c0496286c49c574c'],
+  ['e9d294e7-38ba-49d1-993f-0ef4594f05f9', 0, '5bf5739ae5c64f7b3806097bb616ff5dc26623bfed33c294d680c53995376211'],
+  ['/marathon/mods/chip', 0, '869232fe6826778afd4675be9d886e56cbd446f785cdedd2ac7ea48b9372c3a5'],
+  ['/marathon/mods/chip', 1, '53a02279ed14b9b0cfd1a811bdbe16bc9aa250b35837c73ca834634981dcf3ec'],
+  ['/marathon/pve', 0, '3d1cad031bb229897c5f50cdcee93bf5a542472b67c1fe180ecc400e09a55616'],
+  ['/marathon/pve', 1, 'b4bbedb80b25319f8cfc5fdce3b1c082ed846aaf31852b10dbf2cbeaf2a6e0ae'],
+  ['/marathon/pve', 2, '2c892339d0abe9d2c10b3700d5ea6d0c25c06706e04ed6d855d015ce481250bb'],
+];
+const itemAt = (key, i) => N.UPDATE_NOTICES.find((n) => n.key === key).items[i];
+
+test('Brief 554: the three updated weapons no longer say our table is not updated, and name the 1.3.0 value', () => {
+  for (const [key, i, w] of UPDATED_WEAPON_ITEMS) {
+    const it = itemAt(key, i);
+    assert.equal(it.text, WEAPON_ITEM_TEXT[w], key);
+    assert.ok(!/not been updated|not yet updated|not updated|still shows|our table/i.test(it.text), key + ': stale claim in ' + it.text);
+    assert.ok(/our [A-Za-z0-9 ]+ weapon page now lists/.test(it.text), key);
+  }
+  for (const n of N.UPDATE_NOTICES) for (const it of n.items) {
+    if (/Stryder|Magnum|Demolition/.test(it.text)) assert.ok(!/not been updated|not yet updated|our table/i.test(it.text), n.key + ': ' + it.text);
+  }
+  assert.ok(!/TABLE_NOT_UPDATED|our table has not been updated/.test(readFileSync(LIB_PATH, 'utf8')));
+  // The footer that says the text below was not changed stays on every notice.
+  assert.equal(N.NOTICE_FOOTER, 'The original text below has not been changed.');
+});
+
+test('Brief 554: every other notice item is unchanged from HEAD byte for byte', () => {
+  let total = 0;
+  for (const n of N.UPDATE_NOTICES) total += n.items.length;
+  assert.equal(total, UPDATED_WEAPON_ITEMS.length + UNCHANGED_ITEMS.length);
+  for (const [key, i, sha] of UNCHANGED_ITEMS) {
+    assert.equal(createHash('sha256').update(JSON.stringify(itemAt(key, i))).digest('hex'), sha, key + ' #' + i);
+  }
+});
