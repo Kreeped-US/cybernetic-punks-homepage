@@ -175,7 +175,7 @@ export default function MarathonDeathmatchPage() {
     { key: 'notes', name: 'Bungie Update 1.3.0 patch notes', href: NOTES_URL, external: true, detail: 'bungie.net, December 8, 2026' },
     { key: 'prelaunch', name: 'Future of Marathon, Part 2 (developer post)', href: SYMBIOSIS_PAGE, external: false, detail: 'December 1, 2026; summarized, with its original link, on our Symbiosis page' },
     { key: 'article', name: article.name, href: article.href, external: true, detail: 'X Article, publish date not stated; text checked from screenshots on 2026-12-09' },
-    { key: 'operator', name: 'Our own in-game play (Justin)', href: null, external: false, detail: 'December 8 to December 9, 2026' },
+    { key: 'operator', name: 'Our own in-game play (Justin)', href: null, external: false, detail: 'December 8, December 9 and December 16, 2026' },
     { key: 'devupdate', name: 'Bungie Dev Update: Nightfall Refresh and Symbiosis', href: DEV_UPDATE_SEP14_URL, external: true, detail: 'bungie.net, September 14, 2026; used for the Extraction column only' },
     { key: 'evolved', name: '‘' + EVOLVED_TITLE + '’ (Marathon, post on X)', href: EVOLVED_URL, external: true, detail: 'December 11, 2026, 8 AM PT; we used the Combat Director section, from the text Justin supplied on December 11 (we have not opened the post)' },
   ];
@@ -395,7 +395,7 @@ export default function MarathonDeathmatchPage() {
       {/* DEVELOPER-STATED PLANS (timeline) */}
       <section style={sectionWrap}>
         <h2 style={h2}>Developer-stated plans</h2>
-        <p style={lede}>These are plans the developers described. They are not confirmed features, and we have not seen them in game.</p>
+        <p style={lede}>These are plans the developers described. They are not confirmed features, and we have not seen them in game, except the 45-minute map rotation we saw on December 16.</p>
         <div data-plans="" style={{ background: DEEP_BG, border: '1px solid ' + BORDER, borderLeft: '3px solid ' + ORANGE, borderRadius: '0 3px 3px 0', padding: '16px 18px', maxWidth: 820 }}>
           <div style={{ fontFamily: 'monospace', fontSize: 9, fontWeight: 700, color: ORANGE, letterSpacing: 2, marginBottom: 12, lineHeight: 1.6 }}>{'SOURCE TYPES: ' + planSourceTypes().map(function (t) { return SOURCE_TYPES[t].toUpperCase(); }).join('; ')}</div>
           <ol data-timeline="" style={{ listStyle: 'none', margin: 0, padding: '0 0 0 22px', borderLeft: '2px dashed rgba(255,136,0,0.45)', display: 'flex', flexDirection: 'column', gap: 14 }}>

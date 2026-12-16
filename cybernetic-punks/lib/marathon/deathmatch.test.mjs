@@ -6,6 +6,7 @@
 // Brief 557: the December 11 post "From Symbiosis to Evolved" adds a source type, 12 rows, 5 questions, plans,
 // unknowns and a change-log entry; map names may now appear, but only in the sourced, attributed places.
 // Amendment 1 (2026-12-16): the wording built on the post is dated to it (no "currently", "next week", "goes live").
+// Brief 558: four observed rows dated 2026-12-16, the sentences that point to them, and three aged lines.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -71,21 +72,25 @@ test('facts snapshot: the how-we-know rows, exact text and source type', () => {
     ['obs_3v3', 'operator', 'Matches were 3v3.'],
     ['obs_25', 'operator', 'The score to win was 25.'],
     ['obs_respawn', 'operator', 'Respawns took 5 seconds.'],
+    ['obs16_rotation', 'operator', 'On December 16 we saw a map rotation of 45 minutes.'],
+    ['obs16_ffa', 'operator', 'On December 16 we did not see Free-for-All in the live Deathmatch mode list.'],
+    ['obs16_3v3', 'operator', 'On December 16 we saw 3v3 as the only team size available.'],
+    ['obs16_locked', 'operator', 'On December 16 we saw that loadouts were still locked at match start.'],
     ['intro', 'article', 'The developers describe Deathmatch as the introductory mode of the Symbiosis PvP beta, which begins December 8, and as a PvP-centric space to practice with the sandbox or test combat skills.'],
-    ['locked', 'article', 'The developers said loadouts are currently locked at match start.'],
+    ['locked', 'article', 'The developers said loadouts were locked at match start. We saw that this was still the case on December 16.'],
     ['plan_loadouts', 'article', 'The developers said they plan to let players change loadouts mid-match.'],
     ['plan_ffa', 'article', 'The developers said Free-for-All is planned for later in Symbiosis.'],
     ['plan_6v6', 'article', 'The developers said they are actively playtesting 6v6 Deathmatch for a March release and will share more details.'],
     ['plan_maps', 'article', 'The developers said more maps are planned for March.'],
     ['plan_spawns', 'article', 'The developers said they are watching player and power weapon spawns on each map during the beta and will adjust them.'],
-    ['openplay', 'notes', 'Bungie lists Open Play Week as December 8 to December 15: everything Symbiosis offers, including the new Bishop shell, is open to all players, and players who buy Marathon afterward keep the items and progression they unlocked.'],
+    ['openplay', 'notes', 'Bungie listed Open Play Week as December 8 to December 15: everything Symbiosis offered, including the new Bishop shell, was open to all players, and players who bought Marathon afterward would keep the items and progression they unlocked.'],
     ['crewup', 'notes', 'Bungie lists the Crew Up event as December 8 to December 22: play Expedition with friends to complete challenges and earn cosmetic rewards.'],
     ['expedition', 'notes', 'Expedition is a multi-run, multi-crew PvE roguelite: you complete Crew Objectives and exfil successfully to complete a run.'],
     ['extraction', 'devupdate', 'Bungie describes Extraction as traditional PvPvE extraction gameplay.'],
     ['ev_alltest', 'evolved', 'The developers said in their December 11 post that all maps would be enabled for a map test from Friday, December 11 to Monday, December 14, and that map availability might be tweaked during the Beta.'],
-    ['ev_rotation', 'evolved', 'The developers said in their December 11 post that each map was then in rotation for 90 minutes, and that this shortens to 45 minutes per map starting the following week, the week of December 14. The post gives no exact day, and we have not confirmed in game whether the change has happened.'],
+    ['ev_rotation', 'evolved', 'The developers said in their December 11 post that each map was then in rotation for 90 minutes, and that this shortens to 45 minutes per map starting the following week, the week of December 14. The post gives no exact day. We saw 45-minute rotations on December 16.'],
     ['ev_marsh', 'evolved', 'The developers said in their December 11 post that the shorter map rotation would also change the Night/Day Marsh rotation rate in Extraction.'],
-    ['ev_ffa', 'evolved', 'The developers said Free-for-All would put you against 5 other Runners (6 in total), with the first to 25 kills winning, that it would be available on all 3v3 maps, and that it would go live mid-Symbiosis. No date was given. We have not confirmed in game whether it is live.'],
+    ['ev_ffa', 'evolved', 'The developers said Free-for-All would put you against 5 other Runners (6 in total), with the first to 25 kills winning, that it would be available on all 3v3 maps, and that it would go live mid-Symbiosis. No date was given. It was not in the live mode list when we checked on December 16.'],
     ['ev_inferno', 'evolved', 'The developers said Inferno is a Team Deathmatch variant with damage multiplied by 3, and that it would go live at the end of Symbiosis. No date was given.'],
     ['ev_deadeye', 'evolved', 'The developers said Deadeye is a Free-for-All variant for 6 Runners: each has a Maverick revolver that kills with one headshot, with 3 rounds loaded and 3 in reserve, ammo can be looted from bodies, and the knife is the fallback. They said it would go live at the end of Symbiosis. No date was given.'],
     ['ev_map5', 'evolved', 'The developers said Map 5 would join the 3v3 pool in March.'],
@@ -195,7 +200,11 @@ test('6v6, March and Free-for-All appear only in the allowed places, each with "
     ...D.HOW_WE_KNOW.map((r) => r.fact),
     ...D.CHANGE_LOG.map((c) => c.text),
   ];
-  for (const s of allowed) if (RE.test(s)) { RE.lastIndex = 0; assert.ok(/the developers said/i.test(s), 'attributed: ' + s.slice(0, 70)); }
+  // Brief 558: our own December 16 observation of the mode list, and its change-log entry, are ours, not the
+  // developers'. They must say so instead.
+  const ours = [D.rowById('obs16_ffa').fact, D.CHANGE_LOG[0].text];
+  for (const s of ours) assert.ok(/December 16/.test(s) && /\bwe (saw|did not see)\b/.test(s), 'our observation, dated: ' + s.slice(0, 70));
+  for (const s of allowed) if (!ours.includes(s) && RE.test(s)) { RE.lastIndex = 0; assert.ok(/the developers said/i.test(s), 'attributed: ' + s.slice(0, 70)); }
   RE.lastIndex = 0;
   // Brief 557: the plan "when" labels and the unknowns may name them too (a time label or an open question is
   // not a claim). They are counted below but need no attribution.
@@ -246,13 +255,15 @@ test('no forbidden string: the Crew Up code, redeem wording, map or kit names, t
   for (const re of [/DMA-T7Y-XJL/i, /redeem/i, /Night Marsh/, /Reservoir/, /Burrows/, /Sponsored Kit/i, /instantly/i, /in seconds/i, /verified/i, /corrected/i]) {
     assert.ok(!re.test(hay), 'forbidden: ' + re);
   }
+  // Brief 558: no four-part version number anywhere (page, data, code, OG image): only 1.3.0 is sourced.
+  assert.ok(!/\b\d+\.\d+\.\d+\.\d+\b/.test(hay + LIB_SRC), 'no four-part version number');
   // Brief 557: map names appear only where the December 11 post names them: its rows, the plans and Q&A that
   // rest on those rows, and the change log. Everywhere else (page code, metadata, other data): none.
   const MAPS = /Perimeter|Dire Marsh|Outpost|Cryo Archive|Night\/Day Marsh/g;
   const evRows = new Set(D.HOW_WE_KNOW.filter((r) => r.type === 'evolved').map((r) => r.id));
   const placed = [...D.HOW_WE_KNOW.filter((r) => evRows.has(r.id)).map((r) => r.fact),
     ...D.PLANS.filter((p) => p.rows.some((id) => evRows.has(id))).map((p) => p.text),
-    ...D.QA.filter((x) => x.rows.some((id) => evRows.has(id))).map((x) => x.a), D.CHANGE_LOG[0].text];
+    ...D.QA.filter((x) => x.rows.some((id) => evRows.has(id))).map((x) => x.a), D.CHANGE_LOG[1].text];
   const n = (s) => (s.match(MAPS) || []).length;
   const allData = [...D.HOW_WE_KNOW.map((r) => r.fact), ...D.PLANS.map((p) => p.text), ...D.QA.map((x) => x.a), ...D.CHANGE_LOG.map((c) => c.text)];
   assert.equal(allData.reduce((a, s) => a + n(s), 0), placed.reduce((a, s) => a + n(s), 0), 'map names only in the placed strings');
@@ -274,7 +285,10 @@ test('Brief 557: the December 11 post rows, badge, numbers and wording', async (
   // Only numbers the post gives (plus the 3v3 and 6v6 team sizes and the existing ones in older rows).
   const ALLOWED_NUMS = new Set(['11', '14', '90', '45', '5', '6', '25', '3', '3v3', '6v6']);
   const nums = (s) => (s.match(/\d+v\d+|\d+/g) || []);
-  const fromPost = [...ev.map((r) => r.fact), ...D.QA.slice(9).map((x) => x.a), ...D.PLANS.filter((p) => p.rows.some((id) => id.startsWith('ev_'))).map((p) => p.text + ' ' + p.when), D.CHANGE_LOG[0].text];
+  // Brief 558: the two exact sentences that point to our December 16 checks are ours, so they are set aside first.
+  const OURS = ['We saw 45-minute rotations on December 16.', 'It was not in the live mode list when we checked on December 16.'];
+  const fromPost = [...ev.map((r) => r.fact), ...D.QA.slice(8).map((x) => x.a), ...D.PLANS.filter((p) => p.rows.some((id) => id.startsWith('ev_'))).map((p) => p.text + ' ' + p.when), D.CHANGE_LOG[1].text]
+    .map((s) => OURS.reduce((t, o) => t.split(o).join(''), s));
   for (const s of fromPost) for (const x of nums(s)) assert.ok(ALLOWED_NUMS.has(x), 'number ' + x + ' in: ' + s.slice(0, 60));
   // No calendar date past the week of December 14 anywhere in the text built on the post.
   for (const s of fromPost) assert.ok(!/December (1[5-9]|2\d|3[01])|January|February/.test(s), 'no invented date: ' + s.slice(0, 60));
@@ -283,9 +297,9 @@ test('Brief 557: the December 11 post rows, badge, numbers and wording', async (
   for (const s of dated) assert.ok(!/\bcurrently\b|next week|for now|goes live|going live/i.test(s), 'stale time wording: ' + s.slice(0, 60));
   for (const id of ['ev_alltest', 'ev_rotation', 'ev_marsh']) assert.ok(D.rowById(id).fact.startsWith('The developers said in their December 11 post that'), id + ': dated to the post');
   for (const id of ['ev_ffa', 'ev_inferno', 'ev_deadeye']) assert.ok(D.rowById(id).fact.includes('would go live') && D.rowById(id).fact.includes('No date was given.'), id);
-  // Where a change may already have happened, the text says we have not confirmed it.
-  for (const s of [D.rowById('ev_rotation').fact, D.QA[9].a, D.PLANS[1].text]) assert.ok(/we have not confirmed in game whether the change has happened\./i.test(s), s.slice(0, 60));
-  for (const s of [D.rowById('ev_ffa').fact, D.QA[8].a, D.PLANS[2].text]) assert.ok(s.endsWith('We have not confirmed in game whether it is live.'), s.slice(0, 60));
+  // Brief 558: where a change may have happened, the text ends with what we saw on December 16.
+  for (const s of [D.rowById('ev_rotation').fact, D.QA[9].a, D.PLANS[1].text]) assert.ok(s.endsWith(OURS[0]), s.slice(0, 60));
+  for (const s of [D.rowById('ev_ffa').fact, D.QA[8].a, D.PLANS[2].text]) assert.ok(s.endsWith(OURS[1]), s.slice(0, 60));
   assert.ok(D.PLANS[0].text.endsWith('That window has passed, and we have not checked which maps were available during it.'));
   // "Not yet" opens an answer only where a March or beyond-March plan supports it (6v6 and ranked).
   assert.deepEqual(D.QA.filter((x) => /^Not yet/.test(x.a)).map((x) => x.q), ['Is there 6v6 Deathmatch in Marathon?', 'Will Marathon Deathmatch get a ranked mode?']);
@@ -299,8 +313,8 @@ test('Brief 557: the December 11 post rows, badge, numbers and wording', async (
   for (const p of D.PLANS.filter((x) => /Symbiosis|week/i.test(x.when))) assert.ok(/no (exact day|date) given/.test(p.when), p.when);
   assert.ok(D.UNKNOWNS.includes('The name of Map 5.'));
   assert.ok(D.UNKNOWNS.includes('Exact dates for Free-for-All, Inferno, Deadeye and the shorter map rotation.'));
-  assert.ok(D.UNKNOWNS.includes('Whether the shorter map rotation and Free-for-All are live yet.'));
-  assert.ok(D.CHANGE_LOG[0].text.includes('wording is dated to the post'));
+  assert.ok(!D.UNKNOWNS.some((u) => /live yet/.test(u)), 'answered as of December 16 (Brief 558)');
+  assert.ok(D.CHANGE_LOG[1].text.includes('wording is dated to the post'));
   const { html } = await page();
   const src = html.split('data-source="evolved"')[1].split('</div>')[0];
   assert.ok(src.includes('<a href="' + D.EVOLVED_URL + '" target="_blank" rel="noreferrer"'), 'post linked, rel=noreferrer, new tab');
@@ -308,6 +322,26 @@ test('Brief 557: the December 11 post rows, badge, numbers and wording', async (
   const t = text(html);
   assert.ok(t.includes('SOURCE TYPES: ' + D.planSourceTypes().map((k) => norm(D.SOURCE_TYPES[k]).toUpperCase()).join('; ')), 'timeline header lists its source types');
   assert.deepEqual(D.planSourceTypes(), ['evolved', 'article']);
+});
+
+test('Brief 558: our December 16 observations and the three aged lines', async () => {
+  const obs = D.HOW_WE_KNOW.filter((r) => r.id.startsWith('obs16_'));
+  assert.equal(obs.length, 4);
+  for (const r of obs) {
+    assert.equal(r.type, 'operator');
+    assert.equal(r.date, '2026-12-16');
+    assert.deepEqual(D.badgeForType(r.type), D.BADGES.observed, r.id + ': OBSERVED, from the type');
+    assert.ok(/^On December 16 we (saw|did not see) /.test(r.fact), r.id + ': what we saw, dated');
+    assert.ok(!/because|update|patch|notes|hotfix|bungie|developers/i.test(r.fact), r.id + ': no cause and no patch name');
+  }
+  assert.deepEqual(D.HOW_WE_KNOW.filter((r) => r.type === 'operator' && r.date !== '2026-12-16').map((r) => r.id), ['obs_3v3', 'obs_25', 'obs_respawn'], 'the older observations keep their dates');
+  // Each sentence that points to December 16 rests on an observed row.
+  for (const x of [...D.QA, ...D.PLANS]) if (/December 16/.test(x.a || x.text)) assert.ok(x.rows.some((id) => id.startsWith('obs16_')), 'observed row: ' + (x.q || x.when));
+  assert.equal(D.QA[3].a, 'Three. Before launch the developers said teams of 3, and we played 3v3 matches. No larger team size was available when we checked on December 16.');
+  const { html } = await page();
+  const t = text(html);
+  assert.ok(!/\bcurrently\b|not confirmed in game whether|is open to all players|available yet|live yet/i.test(t), 'no aged wording left');
+  assert.ok(text(html.split('data-source="operator"')[1].split('</div>')[0]).includes('December 8, December 9 and December 16, 2026'));
 });
 
 const ARTICLE = 'https://x.com/MarathonDevTeam/status/2129999415633142229';
@@ -354,9 +388,10 @@ test('public text says "we" or "Justin", not "the operator" (source-type label u
   const oldest = D.CHANGE_LOG[D.CHANGE_LOG.length - 1];
   const t = text(html).split(norm(D.SOURCE_TYPES.operator)).join('').split(norm(oldest.text)).join('');
   assert.ok(!/\boperator\b/i.test(t), 'no "operator" outside the source-type label and the kept first change-log entry');
-  assert.equal(D.CHANGE_LOG.length, 4);
-  assert.ok(D.CHANGE_LOG[0].text.startsWith('Added what the developers said in their December 11 post'), 'newest first (Brief 557)');
-  assert.ok(D.CHANGE_LOG[1].text.startsWith('Added Bungie promotional images'), 'then the Brief 545 entry');
-  assert.ok(D.CHANGE_LOG[2].text.startsWith('Linked the Marathon Development Team'), 'then the Brief 541 entry');
+  assert.equal(D.CHANGE_LOG.length, 5);
+  assert.ok(D.CHANGE_LOG[0].text.startsWith('Added what we saw in game on December 16'), 'newest first (Brief 558)');
+  assert.ok(D.CHANGE_LOG[1].text.startsWith('Added what the developers said in their December 11 post'), 'then the Brief 557 entry');
+  assert.ok(D.CHANGE_LOG[2].text.startsWith('Added Bungie promotional images'), 'then the Brief 545 entry');
+  assert.ok(D.CHANGE_LOG[3].text.startsWith('Linked the Marathon Development Team'), 'then the Brief 541 entry');
   assert.ok(oldest.text.startsWith('Page created from the Bungie Update 1.3.0 patch notes'), 'first entry kept');
 });

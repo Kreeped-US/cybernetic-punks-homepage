@@ -7,6 +7,26 @@ Newest entries on top.
 
 ---
 
+## 2026-12-16 -- Brief 558 - Deathmatch page: our December 16 observations and three aged lines (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-558-deathmatch-observations (from main 0af1ba27), NOT committed. Data, tests and two strings on /marathon/modes/deathmatch only. No DB writes, no model calls, no cron triggers, no IndexNow. No fetch of x.com, bungie.net, youtube.com or callofduty.com.
+- Brief 557 (with Amendment 1) is COMMITTED: commit 0af1ba2751a5b809622f5571795a8b63156a964a, fast-forwarded to main and pushed on 2026-12-16 (main and origin/main agree), branch brief-557-deathmatch-evolved deleted. Its entry below still reads STAGED because committed entries are not edited.
+- Operator statements, recorded here as Justin's own in-game checks on 2026-12-16 (not patch-note facts):
+  - Map rotation is now 45 minutes (it was 90).
+  - Free-for-All is not in the live Deathmatch mode list.
+  - Only 3v3 is available, no larger team size.
+  - Loadouts are still locked at match start.
+- OPEN FOLLOW-UP, Update 1.3.0.1: Justin's pasted summary referred to an Update 1.3.0.1 (December 15) patch note. We have NOT seen those notes, so nothing on the site, in the data or in the tests mentions it. Needed: the pasted notes text. It may also affect weapons, chips and the 13 dated Update 1.3.0 notices.
+- Changed:
+  - lib/marathon/deathmatch.js: four rows of the existing operator source type, dated 2026-12-16 (obs16_rotation, obs16_ffa, obs16_3v3, obs16_locked), badge OBSERVED computed from the type; 40 rows in all. The "not confirmed in game" sentences in ev_rotation, ev_ffa, the map-rotation and free-for-all answers and the two plans now say what we saw on December 16; those answers and plans also rest on the new rows. The unknown about whether the shorter rotation and Free-for-All are live was removed (answered as of December 16); the exact-dates unknown stays. Open Play Week row in the past tense; locked row cites our December 16 check instead of "currently"; the team-size answer is dated to December 16. Second change-log entry dated 2026-12-16. CONTENT_CHANGED stays 2026-12-16; FACTS_UPDATED and the visible "Checked against the sources" line stay 2026-12-09 (the older rows were not re-checked). planSourceTypes leaves our observations out, so the plans header still lists only the two developer posts.
+  - app/marathon/modes/deathmatch/page.js: the "Our own in-game play (Justin)" detail reads December 8, December 9 and December 16, 2026. The plans intro said we have not seen any of the plans in game, which the 45-minute rotation now contradicts, so it names that one exception (not asked for in the brief; reported to Justin).
+  - Untouched: quick answer, tiles, comparison table, JSON-LD structure, images, Q&A headings (14), DEVELOPER PLAN tags (12).
+  - Tests: deathmatch.test.mjs and deathmatchVisual.test.mjs updated, plus one new test for the four rows, the dated sentences and the aged lines, and a check that no four-part version number appears. The "operator" check keeps its two existing exceptions: the source-type label and the first change-log entry.
+- Full suite 1816 pass, 0 fail (no-write preload, 0 blocked). Local next build exit 0 (1 POST to steam_snapshots blocked as before). Rendered page 282994 bytes, 1 H1, 9 H2, 14 H3, one WebPage JSON-LD with dateModified 2026-12-16 and no X link; at 390 and 1280 wide scrollWidth equals clientWidth, no overflow or overlapping text boxes detected.
+- Other follow-ups from Brief 557 still open: the unpublished NEXUS article "Marathon 1.3.0 Weapon Meta: SMG TTK Reset Explained" must be checked before approval; Stryder M1T fire_rate stored as 180 while Justin's inspect screen showed 200.
+
+---
+
 ## 2026-12-16 -- Brief 557 (with Amendment 1) - Deathmatch page update from the developers' "From Symbiosis to Evolved" post (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-557-deathmatch-evolved (from main 2bb17ea1), NOT committed. Code and content only on /marathon/modes/deathmatch. No DB writes, no model calls, no cron triggers, no IndexNow. The post was not opened (no x.com fetch).

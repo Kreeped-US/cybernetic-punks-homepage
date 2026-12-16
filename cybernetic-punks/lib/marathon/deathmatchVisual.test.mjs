@@ -5,6 +5,7 @@
 // Brief 545: the slot tests now cover the slot kinds, the four filled promo slots (files, sizes, captions,
 // credits, placements, no image effects) and the gameplay band with stubs.
 // Brief 557: a sixth source type (evolved, DEVELOPER-STATED), 36 how-we-know rows and 12 plans.
+// Brief 558: four observed rows dated 2026-12-16 (40 rows), and the plans intro names the one thing we have seen.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -68,14 +69,14 @@ test('summary tiles: rows exist, badges derived from the rows, no forbidden word
   assert.ok(html.indexOf('data-tiles') > html.indexOf('data-quick-answer') && html.indexOf('data-tiles') < html.indexOf('<table'));
 });
 
-test('legend twice, the how-we-know anchor, and the badge in each of the 36 source-type cells', async () => {
+test('legend twice, the how-we-know anchor, and the badge in each of the 40 source-type cells', async () => {
   const html = await page();
   assert.equal((html.match(/data-legend=""/g) || []).length, 2);
   assert.equal((html.match(/href="#how-we-know"/g) || []).length, 2);
   assert.equal((html.match(/id="how-we-know"/g) || []).length, 1);
   assert.ok(/<h2 id="how-we-know"[^>]*>How we know it<\/h2>/.test(html));
   const rows = [...html.matchAll(/<tr data-row="([a-z0-9_]+)">([\s\S]*?)<\/tr>/g)];
-  assert.equal(rows.length, 36);
+  assert.equal(rows.length, 40);
   for (const [, id, inner] of rows) {
     const r = D.rowById(id);
     const cells = [...inner.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => m[1]);
@@ -148,7 +149,7 @@ test('plans timeline: each plan once, DEVELOPER PLAN twelve times with its when 
   // Brief 557 Amendment 1: the first two labels are dated to the December 11 post.
   assert.deepEqual(D.PLANS.slice(0, 2).map((p) => p.when), ['December 11 to December 14, announced', 'Week of December 14, no exact day given']);
   assert.equal(badgeKeys(tl).length, 0, 'no source badge (and so no CONFIRMED) inside the timeline');
-  assert.ok(text(html).includes('These are plans the developers described. They are not confirmed features, and we have not seen them in game.'));
+  assert.ok(text(html).includes('These are plans the developers described. They are not confirmed features, and we have not seen them in game, except the 45-minute map rotation we saw on December 16.'));
 });
 
 // --- Image slots (Brief 543; updated in Brief 545 for the slot kinds and the four filled promo slots) ---

@@ -27,6 +27,8 @@
 //     Combat Director Kevin Yanes section is used, in our own words; every claim from it is developer-stated.
 //     Amendment 1 (2026-12-16): the page changes days after the post, so each time-relative claim is dated to the
 //     post and put in the past or conditional; we say where we have not confirmed a change in game.
+//   - Brief 558: four more in-game checks stated by the operator (Justin) for 2026-12-16 (rows obs16_*). They say
+//     what was seen that day and nothing more: no cause and no patch name.
 
 // When the facts were last CHECKED AGAINST THEIR SOURCES (the visible "Checked against" line).
 export const FACTS_UPDATED = '2026-12-09';
@@ -89,22 +91,28 @@ export const HOW_WE_KNOW = [
   { id: 'obs_3v3', fact: 'Matches were 3v3.', source: OPERATOR, type: 'operator', date: '2026-12-08 to 2026-12-09' },
   { id: 'obs_25', fact: 'The score to win was 25.', source: OPERATOR, type: 'operator', date: '2026-12-08 to 2026-12-09' },
   { id: 'obs_respawn', fact: 'Respawns took 5 seconds.', source: OPERATOR, type: 'operator', date: '2026-12-08 to 2026-12-09' },
+  // Brief 558: what we saw on December 16.
+  { id: 'obs16_rotation', fact: 'On December 16 we saw a map rotation of 45 minutes.', source: OPERATOR, type: 'operator', date: '2026-12-16' },
+  { id: 'obs16_ffa', fact: 'On December 16 we did not see Free-for-All in the live Deathmatch mode list.', source: OPERATOR, type: 'operator', date: '2026-12-16' },
+  { id: 'obs16_3v3', fact: 'On December 16 we saw 3v3 as the only team size available.', source: OPERATOR, type: 'operator', date: '2026-12-16' },
+  { id: 'obs16_locked', fact: 'On December 16 we saw that loadouts were still locked at match start.', source: OPERATOR, type: 'operator', date: '2026-12-16' },
   { id: 'intro', fact: 'The developers describe Deathmatch as the introductory mode of the Symbiosis PvP beta, which begins December 8, and as a PvP-centric space to practice with the sandbox or test combat skills.', source: ARTICLE, type: 'article', date: 'Publish date not stated (screenshots supplied 2026-12-09)' },
-  { id: 'locked', fact: 'The developers said loadouts are currently locked at match start.', source: ARTICLE, type: 'article', date: 'Publish date not stated (screenshots supplied 2026-12-09)' },
+  { id: 'locked', fact: 'The developers said loadouts were locked at match start. We saw that this was still the case on December 16.', source: ARTICLE, type: 'article', date: 'Publish date not stated (screenshots supplied 2026-12-09)' },
   { id: 'plan_loadouts', fact: 'The developers said they plan to let players change loadouts mid-match.', source: ARTICLE + ', Looking Ahead', type: 'article', date: 'Publish date not stated (screenshots supplied 2026-12-09)' },
   { id: 'plan_ffa', fact: 'The developers said Free-for-All is planned for later in Symbiosis.', source: ARTICLE + ', Looking Ahead', type: 'article', date: 'Publish date not stated (screenshots supplied 2026-12-09)' },
   { id: 'plan_6v6', fact: 'The developers said they are actively playtesting 6v6 Deathmatch for a March release and will share more details.', source: ARTICLE + ', Looking Ahead', type: 'article', date: 'Publish date not stated (screenshots supplied 2026-12-09)' },
   { id: 'plan_maps', fact: 'The developers said more maps are planned for March.', source: ARTICLE + ', Looking Ahead', type: 'article', date: 'Publish date not stated (screenshots supplied 2026-12-09)' },
   { id: 'plan_spawns', fact: 'The developers said they are watching player and power weapon spawns on each map during the beta and will adjust them.', source: ARTICLE + ', Looking Ahead', type: 'article', date: 'Publish date not stated (screenshots supplied 2026-12-09)' },
-  { id: 'openplay', fact: 'Bungie lists Open Play Week as December 8 to December 15: everything Symbiosis offers, including the new Bishop shell, is open to all players, and players who buy Marathon afterward keep the items and progression they unlocked.', source: NOTES + ', Events', type: 'notes', date: '2026-12-08' },
+  { id: 'openplay', fact: 'Bungie listed Open Play Week as December 8 to December 15: everything Symbiosis offered, including the new Bishop shell, was open to all players, and players who bought Marathon afterward would keep the items and progression they unlocked.', source: NOTES + ', Events', type: 'notes', date: '2026-12-08' },
   { id: 'crewup', fact: 'Bungie lists the Crew Up event as December 8 to December 22: play Expedition with friends to complete challenges and earn cosmetic rewards.', source: NOTES + ', Events', type: 'notes', date: '2026-12-08' },
   { id: 'expedition', fact: 'Expedition is a multi-run, multi-crew PvE roguelite: you complete Crew Objectives and exfil successfully to complete a run.', source: NOTES + ', New Modes', type: 'notes', date: '2026-12-08' },
   { id: 'extraction', fact: 'Bungie describes Extraction as traditional PvPvE extraction gameplay.', source: 'Bungie Dev Update: Nightfall Refresh and Symbiosis (as cited on our Marathon PvE page)', type: 'devupdate', date: '2026-09-14' },
-  // Brief 557: the December 11 post. Every row is developer-stated; none of it is confirmed in game.
+  // Brief 557: the December 11 post. Every row is developer-stated. Brief 558: two rows point to what we saw on
+  // December 16 (rows obs16_rotation and obs16_ffa).
   { id: 'ev_alltest', fact: 'The developers said in their December 11 post that all maps would be enabled for a map test from Friday, December 11 to Monday, December 14, and that map availability might be tweaked during the Beta.', source: EVOLVED, type: 'evolved', date: EVOLVED_DATE },
-  { id: 'ev_rotation', fact: 'The developers said in their December 11 post that each map was then in rotation for 90 minutes, and that this shortens to 45 minutes per map starting the following week, the week of December 14. The post gives no exact day, and we have not confirmed in game whether the change has happened.', source: EVOLVED, type: 'evolved', date: EVOLVED_DATE },
+  { id: 'ev_rotation', fact: 'The developers said in their December 11 post that each map was then in rotation for 90 minutes, and that this shortens to 45 minutes per map starting the following week, the week of December 14. The post gives no exact day. We saw 45-minute rotations on December 16.', source: EVOLVED, type: 'evolved', date: EVOLVED_DATE },
   { id: 'ev_marsh', fact: 'The developers said in their December 11 post that the shorter map rotation would also change the Night/Day Marsh rotation rate in Extraction.', source: EVOLVED, type: 'evolved', date: EVOLVED_DATE },
-  { id: 'ev_ffa', fact: 'The developers said Free-for-All would put you against 5 other Runners (6 in total), with the first to 25 kills winning, that it would be available on all 3v3 maps, and that it would go live mid-Symbiosis. No date was given. We have not confirmed in game whether it is live.', source: EVOLVED, type: 'evolved', date: EVOLVED_DATE },
+  { id: 'ev_ffa', fact: 'The developers said Free-for-All would put you against 5 other Runners (6 in total), with the first to 25 kills winning, that it would be available on all 3v3 maps, and that it would go live mid-Symbiosis. No date was given. It was not in the live mode list when we checked on December 16.', source: EVOLVED, type: 'evolved', date: EVOLVED_DATE },
   { id: 'ev_inferno', fact: 'The developers said Inferno is a Team Deathmatch variant with damage multiplied by 3, and that it would go live at the end of Symbiosis. No date was given.', source: EVOLVED, type: 'evolved', date: EVOLVED_DATE },
   { id: 'ev_deadeye', fact: 'The developers said Deadeye is a Free-for-All variant for 6 Runners: each has a Maverick revolver that kills with one headshot, with 3 rounds loaded and 3 in reserve, ammo can be looted from bodies, and the knife is the fallback. They said it would go live at the end of Symbiosis. No date was given.', source: EVOLVED, type: 'evolved', date: EVOLVED_DATE },
   { id: 'ev_map5', fact: 'The developers said Map 5 would join the 3v3 pool in March.', source: EVOLVED, type: 'evolved', date: EVOLVED_DATE },
@@ -156,13 +164,13 @@ export const QA = [
   { q: 'What is Marathon Deathmatch?', a: 'Deathmatch Beta is a competitive PvP mode in which Runner crews fight rival Runner crews, with no loot loss and unlimited respawns. The developers said it is the introductory mode of the Symbiosis PvP beta.', rows: ['pvp', 'beta', 'rules', 'intro'] },
   { q: 'Do you respawn in Marathon Deathmatch?', a: 'Yes. The 1.3.0 notes say respawns are unlimited. Before launch the developers said respawns were set to 5 seconds, and that is what we saw in game.', rows: ['rules', 'pre_respawn', 'obs_respawn'] },
   { q: 'Is there loot loss in Marathon Deathmatch?', a: 'No. The 1.3.0 notes say there is no loot loss.', rows: ['rules'] },
-  { q: 'How many players are on a team in Marathon Deathmatch?', a: 'Three. Before launch the developers said teams of 3, and we played 3v3 matches. No larger team size is available yet.', rows: ['pre_teams', 'obs_3v3'] },
+  { q: 'How many players are on a team in Marathon Deathmatch?', a: 'Three. Before launch the developers said teams of 3, and we played 3v3 matches. No larger team size was available when we checked on December 16.', rows: ['pre_teams', 'obs_3v3', 'obs16_3v3'] },
   { q: 'What is the score to win in Marathon Deathmatch?', a: '25. Before launch the developers said teams play to 25 points, and we saw the same score to win in game.', rows: ['pre_teams', 'obs_25'] },
   { q: 'Marathon Deathmatch vs Extraction: what is the difference?', a: 'Deathmatch Beta is PvP with no loot loss and unlimited respawns, and the first to the max score wins. Bungie describes Extraction as traditional PvPvE extraction gameplay; our sources for this page do not state its loot or respawn rules.', rows: ['pvp', 'rules', 'score', 'extraction'] },
   { q: 'What power weapons are in Marathon Deathmatch?', a: 'The 1.3.0 notes list four power weapon variants for Team Deathmatch: Tilt Shift, Misery Disciple, Maverick and Magnum MC.', rows: ['power'] },
   { q: 'Is there 6v6 Deathmatch in Marathon?', a: 'Not yet: the Beta launched as 3v3. The developers said 6v6 would arrive in March, with different points of interest from 3v3 on Perimeter, Dire Marsh, Outpost and Map 5. That is a plan, not a confirmed feature.', rows: ['obs_3v3', 'pre_teams', 'plan_6v6', 'ev_6v6'] },
-  { q: 'Is there free-for-all in Marathon Deathmatch?', a: 'The developers said Free-for-All would go live mid-Symbiosis, with no date given. They described it as you against 5 other Runners, 6 in total, on all 3v3 maps, with the first to 25 kills winning. We have not confirmed in game whether it is live.', rows: ['plan_ffa', 'ev_ffa'] },
-  { q: 'How long are Marathon Deathmatch map rotations?', a: 'The developers said in their December 11 post that each map was in rotation for 90 minutes, shortening to 45 minutes starting the week of December 14. They said this would also change the Night/Day Marsh rotation rate in Extraction. We have not confirmed in game whether the change has happened.', rows: ['ev_rotation', 'ev_marsh'] },
+  { q: 'Is there free-for-all in Marathon Deathmatch?', a: 'The developers said Free-for-All would go live mid-Symbiosis, with no date given. They described it as you against 5 other Runners, 6 in total, on all 3v3 maps, with the first to 25 kills winning. It was not in the live mode list when we checked on December 16.', rows: ['plan_ffa', 'ev_ffa', 'obs16_ffa'] },
+  { q: 'How long are Marathon Deathmatch map rotations?', a: 'The developers said in their December 11 post that each map was in rotation for 90 minutes, shortening to 45 minutes starting the week of December 14. They said this would also change the Night/Day Marsh rotation rate in Extraction. We saw 45-minute rotations on December 16.', rows: ['ev_rotation', 'ev_marsh', 'obs16_rotation'] },
   { q: 'What is Inferno in Marathon Deathmatch?', a: 'A Team Deathmatch variant with damage multiplied by 3, the developers said. They said it would go live at the end of Symbiosis; no date was given.', rows: ['ev_inferno'] },
   { q: 'What is Deadeye in Marathon Deathmatch?', a: 'A Free-for-All variant for 6 Runners, the developers said. Each has a Maverick revolver that kills with one headshot, with 3 rounds loaded and 3 in reserve; ammo can be looted from bodies, and the knife is the fallback. They said it would go live at the end of Symbiosis; no date was given.', rows: ['ev_deadeye'] },
   { q: 'What is Bring Your Own Gear in Marathon Deathmatch?', a: 'A planned 3v3 variant in which players put their own gear on the line, the developers said. They said it would arrive in March.', rows: ['ev_byog'] },
@@ -173,8 +181,8 @@ export const QA = [
 // shown with the DEVELOPER PLAN tag and says plainly when the post gives no date (Brief 557).
 export const PLANS = [
   { when: 'December 11 to December 14, announced', text: 'The developers said in their December 11 post that all maps would be enabled for a map test from Friday, December 11 to Monday, December 14, and that map availability might be tweaked during the Beta. That window has passed, and we have not checked which maps were available during it.', rows: ['ev_alltest'] },
-  { when: 'Week of December 14, no exact day given', text: 'The developers said in their December 11 post that map rotations would shorten from 90 minutes to 45 minutes per map starting the week of December 14, which would also change the Night/Day Marsh rotation rate in Extraction. We have not confirmed in game whether the change has happened.', rows: ['ev_rotation', 'ev_marsh'] },
-  { when: 'Mid-Symbiosis, no date given', text: 'The developers said Free-for-All would go live mid-Symbiosis on all 3v3 maps: 6 Runners, with the first to 25 kills winning. An earlier post said it was planned for later in Symbiosis. We have not confirmed in game whether it is live.', rows: ['ev_ffa', 'plan_ffa'] },
+  { when: 'Week of December 14, no exact day given', text: 'The developers said in their December 11 post that map rotations would shorten from 90 minutes to 45 minutes per map starting the week of December 14, which would also change the Night/Day Marsh rotation rate in Extraction. We saw 45-minute rotations on December 16.', rows: ['ev_rotation', 'ev_marsh', 'obs16_rotation'] },
+  { when: 'Mid-Symbiosis, no date given', text: 'The developers said Free-for-All would go live mid-Symbiosis on all 3v3 maps: 6 Runners, with the first to 25 kills winning. An earlier post said it was planned for later in Symbiosis. It was not in the live mode list when we checked on December 16.', rows: ['ev_ffa', 'plan_ffa', 'obs16_ffa'] },
   { when: 'End of Symbiosis, no date given', text: 'The developers said Inferno, a Team Deathmatch variant with damage multiplied by 3, would go live at the end of Symbiosis.', rows: ['ev_inferno'] },
   { when: 'End of Symbiosis, no date given', text: 'The developers said Deadeye, a Free-for-All variant for 6 Runners built around a Maverick revolver that kills with one headshot, would go live at the end of Symbiosis.', rows: ['ev_deadeye'] },
   { when: 'March', text: 'The developers said 6v6 would arrive in March, with different points of interest from 3v3 on Perimeter, Dire Marsh, Outpost and Map 5. An earlier post said they were actively playtesting it for a March release.', rows: ['ev_6v6', 'plan_6v6'] },
@@ -188,7 +196,8 @@ export const PLANS = [
 
 // What we do not know yet. No guesses.
 // Brief 557: the December 11 post names the planned modes and their order. The dates and names it does not give
-// stay unknown, and so does whether the changes it announced have happened.
+// stay unknown. Brief 558 removed the question of whether the shorter rotation and Free-for-All were live: we
+// checked both on December 16.
 export const UNKNOWNS = [
   'Which maps Deathmatch uses after the December 11 to December 14 all-maps test.',
   'The name of Map 5.',
@@ -198,13 +207,13 @@ export const UNKNOWNS = [
   'What rewards the mode gives, if any.',
   'How long the beta lasts, and when Symbiosis ends.',
   'Exact dates for Free-for-All, Inferno, Deadeye and the shorter map rotation.',
-  'Whether the shorter map rotation and Free-for-All are live yet.',
 ];
 
 // Dated change log, newest first. Three entries on 2026-12-09: the page (Brief 539), the polish (Brief 541),
-// then the promotional images (Brief 545). Brief 557 added the 2026-12-16 entry on top.
+// then the promotional images (Brief 545). Briefs 557 and 558 added one 2026-12-16 entry each on top.
 // The first entry is kept as written.
 export const CHANGE_LOG = [
+  { date: '2026-12-16', text: 'Added what we saw in game on December 16: 45-minute map rotations, no Free-for-All in the live mode list, 3v3 as the only team size available, and loadouts still locked at match start. Updated three lines that had gone out of date: Open Play Week, locked loadouts and the team-size answer.' },
   { date: '2026-12-16', text: 'Added what the developers said in their December 11 post ‘From Symbiosis to Evolved’: the December 11 to December 14 all-maps test, shorter map rotations, Free-for-All, Inferno and Deadeye, the March plans (Map 5, 6v6, Bring Your Own Gear, Shell and Loadout swapping, a map playlist) and the plans beyond March (Ranked Deathmatch, Cryo Archive as an arena). All of it is developer-stated, not confirmed in game, and the wording is dated to the post.' },
   { date: '2026-12-09', text: 'Added Bungie promotional images, labelled as promotional art.' },
   { date: '2026-12-09', text: 'Linked the Marathon Development Team’s ‘Symbiosis - Deathmatch BETA’ article as a source; reworded observation attributions.' },
@@ -291,8 +300,9 @@ export const POWER_WEAPON_NOTE = 'Weapon links go to the base weapon’s page. W
 export const PLAN_TAG = 'DEVELOPER PLAN';
 
 // Brief 557: the source types behind the plans timeline, in first-use order (the timeline header lists them).
+// Our own observations are left out (Brief 558): a plan may say what we saw, but the plan itself is the developers'.
 export function planSourceTypes() {
   var seen = [];
-  PLANS.forEach(function (p) { p.rows.forEach(function (id) { var r = rowById(id); if (r && seen.indexOf(r.type) < 0) seen.push(r.type); }); });
+  PLANS.forEach(function (p) { p.rows.forEach(function (id) { var r = rowById(id); if (r && r.type !== 'operator' && seen.indexOf(r.type) < 0) seen.push(r.type); }); });
   return seen;
 }
