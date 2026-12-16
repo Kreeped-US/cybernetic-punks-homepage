@@ -17,11 +17,16 @@
 // Brief 545 (2026-12-09): Bungie promotional images in the promo slots (hero, banner, Marathon art band), each
 // captioned "Promotional art, not gameplay footage." and credited to Bungie. Gameplay slots (weapon cards, the
 // From the match band) stay empty. Images are never shown wider than their pixel width and carry no effects.
+//
+// Brief 557 (2026-12-11): the developers' December 11 post "From Symbiosis to Evolved" (X) as a new source type.
+// It is linked in the sources block (rel noreferrer, new tab) and nowhere else; the JSON-LD is unchanged apart
+// from dateModified. The plans timeline header lists the source types its plans rest on, and each plan shows
+// when the developers said it lands (or that no date was given).
 
 import Link from 'next/link';
 import { safeJsonLd } from '@/lib/security/safeJsonLd';
 import {
-  CONTENT_CHANGED, DATE_PUBLISHED, ARTICLE_URL, PAGE_URL, PAGE_TITLE, H1, NOTES_URL,
+  CONTENT_CHANGED, DATE_PUBLISHED, ARTICLE_URL, EVOLVED_URL, EVOLVED_TITLE, planSourceTypes, PAGE_URL, PAGE_TITLE, H1, NOTES_URL,
   SYMBIOSIS_PAGE, DEV_UPDATE_SEP14_URL, SOURCE_TYPES, QUICK_ANSWER, HOW_WE_KNOW, AGREEMENT_LINE,
   COMPARISON_COLUMNS, COMPARISON, COMPARISON_SOURCE, QA, PLANS, UNKNOWNS, CHANGE_LOG, CHECKED_LINE, articleRef,
   BADGES, badgeForType, badgesForRows, LEGEND, TILES, SCORING, POWER_WEAPONS, POWER_WEAPON_LINE,
@@ -172,6 +177,7 @@ export default function MarathonDeathmatchPage() {
     { key: 'article', name: article.name, href: article.href, external: true, detail: 'X Article, publish date not stated; text checked from screenshots on 2026-12-09' },
     { key: 'operator', name: 'Our own in-game play (Justin)', href: null, external: false, detail: 'December 8 to December 9, 2026' },
     { key: 'devupdate', name: 'Bungie Dev Update: Nightfall Refresh and Symbiosis', href: DEV_UPDATE_SEP14_URL, external: true, detail: 'bungie.net, September 14, 2026; used for the Extraction column only' },
+    { key: 'evolved', name: '‘' + EVOLVED_TITLE + '’ (Marathon, post on X)', href: EVOLVED_URL, external: true, detail: 'December 11, 2026, 8 AM PT; we used the Combat Director section, from the text Justin supplied on December 11 (we have not opened the post)' },
   ];
 
   var webPageSchema = {
@@ -391,13 +397,13 @@ export default function MarathonDeathmatchPage() {
         <h2 style={h2}>Developer-stated plans</h2>
         <p style={lede}>These are plans the developers described. They are not confirmed features, and we have not seen them in game.</p>
         <div data-plans="" style={{ background: DEEP_BG, border: '1px solid ' + BORDER, borderLeft: '3px solid ' + ORANGE, borderRadius: '0 3px 3px 0', padding: '16px 18px', maxWidth: 820 }}>
-          <div style={{ fontFamily: 'monospace', fontSize: 9, fontWeight: 700, color: ORANGE, letterSpacing: 2, marginBottom: 12 }}>SOURCE TYPE: {SOURCE_TYPES.article.toUpperCase()}</div>
+          <div style={{ fontFamily: 'monospace', fontSize: 9, fontWeight: 700, color: ORANGE, letterSpacing: 2, marginBottom: 12, lineHeight: 1.6 }}>{'SOURCE TYPES: ' + planSourceTypes().map(function (t) { return SOURCE_TYPES[t].toUpperCase(); }).join('; ')}</div>
           <ol data-timeline="" style={{ listStyle: 'none', margin: 0, padding: '0 0 0 22px', borderLeft: '2px dashed rgba(255,136,0,0.45)', display: 'flex', flexDirection: 'column', gap: 14 }}>
             {PLANS.map(function (p) {
               return (
                 <li key={p.text} style={{ position: 'relative', fontSize: 14, color: 'rgba(255,255,255,0.75)', lineHeight: 1.55 }}>
                   <span aria-hidden="true" style={{ position: 'absolute', left: -29, top: 5, width: 12, height: 12, borderRadius: '50%', background: DEEP_BG, border: '2px solid ' + ORANGE }} />
-                  <span style={{ display: 'block', fontFamily: 'monospace', fontSize: 9, fontWeight: 700, letterSpacing: 1.5, color: ORANGE, marginBottom: 2 }}>{PLAN_TAG}</span>
+                  <span style={{ display: 'block', fontFamily: 'monospace', fontSize: 9, fontWeight: 700, letterSpacing: 1.5, color: ORANGE, marginBottom: 2 }}>{PLAN_TAG + ' · ' + p.when.toUpperCase()}</span>
                   {p.text}
                 </li>
               );

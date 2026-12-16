@@ -4,6 +4,7 @@
 // the plans render once as a timeline, and an image slot renders only when it is fully filled in.
 // Brief 545: the slot tests now cover the slot kinds, the four filled promo slots (files, sizes, captions,
 // credits, placements, no image effects) and the gameplay band with stubs.
+// Brief 557: a sixth source type (evolved, DEVELOPER-STATED), 36 how-we-know rows and 12 plans.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -45,7 +46,7 @@ const expected = (rows) => ['confirmed', 'developer', 'observed'].filter((k) => 
 const FORBIDDEN_TILE = /6v6|march|free-for-all|instantly|in seconds/i;
 
 test('badge mapping: notes CONFIRMED, developer types DEVELOPER-STATED, operator OBSERVED; text always shown', () => {
-  assert.deepEqual(D.TYPE_BADGE, { notes: 'confirmed', prelaunch: 'developer', article: 'developer', devupdate: 'developer', operator: 'observed' });
+  assert.deepEqual(D.TYPE_BADGE, { notes: 'confirmed', prelaunch: 'developer', article: 'developer', devupdate: 'developer', evolved: 'developer', operator: 'observed' });
   assert.deepEqual(Object.keys(D.TYPE_BADGE).sort(), Object.keys(D.SOURCE_TYPES).sort(), 'every source type has a badge');
   assert.equal(D.BADGES.confirmed.label, 'CONFIRMED');
   assert.equal(D.BADGES.developer.label, 'DEVELOPER-STATED');
@@ -67,14 +68,14 @@ test('summary tiles: rows exist, badges derived from the rows, no forbidden word
   assert.ok(html.indexOf('data-tiles') > html.indexOf('data-quick-answer') && html.indexOf('data-tiles') < html.indexOf('<table'));
 });
 
-test('legend twice, the how-we-know anchor, and the badge in each of the 24 source-type cells', async () => {
+test('legend twice, the how-we-know anchor, and the badge in each of the 36 source-type cells', async () => {
   const html = await page();
   assert.equal((html.match(/data-legend=""/g) || []).length, 2);
   assert.equal((html.match(/href="#how-we-know"/g) || []).length, 2);
   assert.equal((html.match(/id="how-we-know"/g) || []).length, 1);
   assert.ok(/<h2 id="how-we-know"[^>]*>How we know it<\/h2>/.test(html));
   const rows = [...html.matchAll(/<tr data-row="([a-z0-9_]+)">([\s\S]*?)<\/tr>/g)];
-  assert.equal(rows.length, 24);
+  assert.equal(rows.length, 36);
   for (const [, id, inner] of rows) {
     const r = D.rowById(id);
     const cells = [...inner.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => m[1]);
@@ -130,7 +131,7 @@ test('power weapon cards: four names, no numbers, CONFIRMED, a link only for Mag
   assert.ok(text(html).includes(norm(D.POWER_WEAPON_NOTE)));
 });
 
-test('plans timeline: each plan once, DEVELOPER PLAN five times, never CONFIRMED there', async () => {
+test('plans timeline: each plan once, DEVELOPER PLAN twelve times with its when label, never CONFIRMED there', async () => {
   const html = await page();
   const t = text(html);
   const tl = block(html, 'data-timeline=""');
@@ -141,8 +142,11 @@ test('plans timeline: each plan once, DEVELOPER PLAN five times, never CONFIRMED
     const elsewhere = [...D.HOW_WE_KNOW.map((r) => r.fact), ...D.QA.map((x) => x.a)].reduce((n, s) => n + (s.split(p.text).length - 1), 0);
     assert.equal(t.split(norm(p.text)).length - 1, 1 + elsewhere, 'page-wide: ' + p.text.slice(0, 40));
   }
-  assert.equal(t.split('DEVELOPER PLAN').length - 1, 5);
-  assert.equal(text(tl).split('DEVELOPER PLAN').length - 1, 5);
+  assert.equal(t.split('DEVELOPER PLAN').length - 1, 12);
+  assert.equal(text(tl).split('DEVELOPER PLAN').length - 1, 12);
+  for (const p of D.PLANS) assert.ok(text(tl).includes('DEVELOPER PLAN · ' + p.when.toUpperCase()), 'when label: ' + p.when);
+  // Brief 557 Amendment 1: the first two labels are dated to the December 11 post.
+  assert.deepEqual(D.PLANS.slice(0, 2).map((p) => p.when), ['December 11 to December 14, announced', 'Week of December 14, no exact day given']);
   assert.equal(badgeKeys(tl).length, 0, 'no source badge (and so no CONFIRMED) inside the timeline');
   assert.ok(text(html).includes('These are plans the developers described. They are not confirmed features, and we have not seen them in game.'));
 });

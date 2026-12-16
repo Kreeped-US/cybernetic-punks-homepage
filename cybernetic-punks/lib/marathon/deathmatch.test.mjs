@@ -3,6 +3,9 @@
 // "Not stated", the quick answer and metadata carry no plans, 6v6 / March / Free-for-All appear only in the
 // allowed places with "the developers said", no FAQPage or Question/Answer markup, fixed dates, the sitemap
 // entry and the links exist, and no forbidden string (the Crew Up code, map names) appears.
+// Brief 557: the December 11 post "From Symbiosis to Evolved" adds a source type, 12 rows, 5 questions, plans,
+// unknowns and a change-log entry; map names may now appear, but only in the sourced, attributed places.
+// Amendment 1 (2026-12-16): the wording built on the post is dated to it (no "currently", "next week", "goes live").
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -25,6 +28,18 @@ const ELIG = readFileSync(new URL('../sitemap/eligible.js', import.meta.url), 'u
 const decode = (h) => h.replace(/&#x27;|&#39;|&rsquo;/g, '’').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&mdash;/g, '—').replace(/&rarr;/g, '→');
 const text = (h) => decode(h.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
 const norm = (s) => s.replace(/'/g, '’');
+// The markup of the element that opens at the first match of marker, up to its matching close tag.
+function block2(html, marker) {
+  const i = html.indexOf(marker);
+  const start = html.lastIndexOf('<', i);
+  const tag = html.slice(start + 1).match(/^[a-z0-9]+/)[0];
+  let depth = 0;
+  const re = new RegExp('<(/?)' + tag + '\\b[^>]*>', 'g');
+  re.lastIndex = start;
+  let m;
+  while ((m = re.exec(html))) { if (m[1]) depth--; else if (!m[0].endsWith('/>')) depth++; if (depth === 0) return html.slice(start, re.lastIndex); }
+  throw new Error('unclosed ' + tag);
+}
 const ld = (h) => [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
 
 async function page(stubs) {
@@ -38,6 +53,7 @@ const ALLOWED_TYPES = [
   "Developer-stated (Marathon Development Team, 'Symbiosis - Deathmatch BETA' article on X)",
   'Operator-observed in game (Justin)',
   'Bungie dev update (Nightfall Refresh and Symbiosis, September 14, 2026)',
+  "Developer-stated (Marathon, 'From Symbiosis to Evolved' on X, December 11, 2026)",
 ];
 
 test('facts snapshot: the how-we-know rows, exact text and source type', () => {
@@ -66,6 +82,18 @@ test('facts snapshot: the how-we-know rows, exact text and source type', () => {
     ['crewup', 'notes', 'Bungie lists the Crew Up event as December 8 to December 22: play Expedition with friends to complete challenges and earn cosmetic rewards.'],
     ['expedition', 'notes', 'Expedition is a multi-run, multi-crew PvE roguelite: you complete Crew Objectives and exfil successfully to complete a run.'],
     ['extraction', 'devupdate', 'Bungie describes Extraction as traditional PvPvE extraction gameplay.'],
+    ['ev_alltest', 'evolved', 'The developers said in their December 11 post that all maps would be enabled for a map test from Friday, December 11 to Monday, December 14, and that map availability might be tweaked during the Beta.'],
+    ['ev_rotation', 'evolved', 'The developers said in their December 11 post that each map was then in rotation for 90 minutes, and that this shortens to 45 minutes per map starting the following week, the week of December 14. The post gives no exact day, and we have not confirmed in game whether the change has happened.'],
+    ['ev_marsh', 'evolved', 'The developers said in their December 11 post that the shorter map rotation would also change the Night/Day Marsh rotation rate in Extraction.'],
+    ['ev_ffa', 'evolved', 'The developers said Free-for-All would put you against 5 other Runners (6 in total), with the first to 25 kills winning, that it would be available on all 3v3 maps, and that it would go live mid-Symbiosis. No date was given. We have not confirmed in game whether it is live.'],
+    ['ev_inferno', 'evolved', 'The developers said Inferno is a Team Deathmatch variant with damage multiplied by 3, and that it would go live at the end of Symbiosis. No date was given.'],
+    ['ev_deadeye', 'evolved', 'The developers said Deadeye is a Free-for-All variant for 6 Runners: each has a Maverick revolver that kills with one headshot, with 3 rounds loaded and 3 in reserve, ammo can be looted from bodies, and the knife is the fallback. They said it would go live at the end of Symbiosis. No date was given.'],
+    ['ev_map5', 'evolved', 'The developers said Map 5 would join the 3v3 pool in March.'],
+    ['ev_6v6', 'evolved', 'The developers said 6v6 would arrive in March, with different points of interest from 3v3 on Perimeter, Dire Marsh, Outpost and Map 5.'],
+    ['ev_byog', 'evolved', 'The developers said a Bring Your Own Gear variant would arrive in March, in which players would put their own gear on the line in 3v3.'],
+    ['ev_qol', 'evolved', 'The developers said March would also bring mid-match Shell swapping, Loadout swapping and a map playlist.'],
+    ['ev_ranked', 'evolved', 'The developers said Ranked Deathmatch, as a variant of Bring Your Own Gear, was planned beyond March with no firm timeline.'],
+    ['ev_cryo', 'evolved', 'The developers said Cryo Archive as a selectable Deathmatch arena was planned beyond March with no firm timeline.'],
   ]);
   assert.deepEqual(Object.values(D.SOURCE_TYPES), ALLOWED_TYPES);
   for (const r of D.HOW_WE_KNOW) assert.ok(r.source && r.date, r.id + ': source and date');
@@ -118,7 +146,7 @@ test('the quick answer comes before the first table, says PvP, and equals the me
   assert.ok(text(html).includes('Marathon Deathmatch (Beta)'));
 });
 
-test('the nine Q&A headings exist exactly once, in order', async () => {
+test('the fourteen Q&A headings exist exactly once, in order', async () => {
   const want = [
     'What is Marathon Deathmatch?',
     'Do you respawn in Marathon Deathmatch?',
@@ -129,6 +157,11 @@ test('the nine Q&A headings exist exactly once, in order', async () => {
     'What power weapons are in Marathon Deathmatch?',
     'Is there 6v6 Deathmatch in Marathon?',
     'Is there free-for-all in Marathon Deathmatch?',
+    'How long are Marathon Deathmatch map rotations?',
+    'What is Inferno in Marathon Deathmatch?',
+    'What is Deadeye in Marathon Deathmatch?',
+    'What is Bring Your Own Gear in Marathon Deathmatch?',
+    'Will Marathon Deathmatch get a ranked mode?',
   ];
   assert.deepEqual(D.QA.map((x) => x.q), want);
   const { html } = await page();
@@ -164,24 +197,32 @@ test('6v6, March and Free-for-All appear only in the allowed places, each with "
   ];
   for (const s of allowed) if (RE.test(s)) { RE.lastIndex = 0; assert.ok(/the developers said/i.test(s), 'attributed: ' + s.slice(0, 70)); }
   RE.lastIndex = 0;
+  // Brief 557: the plan "when" labels and the unknowns may name them too (a time label or an open question is
+  // not a claim). They are counted below but need no attribution.
+  const labels = [...D.PLANS.map((p) => p.when), ...D.UNKNOWNS];
   // Everywhere else in the data: none.
-  const elsewhere = [D.QUICK_ANSWER, D.PAGE_TITLE, D.H1, D.AGREEMENT_LINE, D.COMPARISON_SOURCE, ...D.UNKNOWNS,
+  const elsewhere = [D.QUICK_ANSWER, D.PAGE_TITLE, D.H1, D.AGREEMENT_LINE, D.COMPARISON_SOURCE,
     ...D.QA.slice(0, 7).flatMap((x) => [x.q, x.a]), ...D.COMPARISON.flatMap((r) => [r.label, ...r.cells.map((c) => c.text)]),
     ...D.HOW_WE_KNOW.flatMap((r) => [r.source, r.date])];
   for (const s of elsewhere) assert.ok(!/6v6|march|free-for-all/i.test(s), 'not allowed here: ' + s.slice(0, 70));
   // The rendered page has exactly as many occurrences as the allowed data holds (no stray copy in markup).
   const { html } = await page();
   const count = (s) => (s.match(/6v6|march|free-for-all/gi) || []).length;
-  assert.equal(count(text(html)), allowed.reduce((n, s) => n + count(s), 0));
+  assert.equal(count(text(html)), [...allowed, ...labels].reduce((n, s) => n + count(s), 0));
   assert.ok(!/6v6|march|free-for-all/i.test(code(PAGE_SRC)), 'no literal in the page code');
 });
 
 test('change log, fixed date constants, sitemap entry and links', async () => {
-  assert.equal(D.CHANGE_LOG[0].date, '2026-12-09');
+  // Brief 557: the newest entry is 2026-12-16, and CONTENT_CHANGED (sitemap lastmod, WebPage dateModified)
+  // equals the newest change-log date. FACTS_UPDATED and DATE_PUBLISHED stay 2026-12-09.
+  assert.equal(D.CHANGE_LOG[0].date, '2026-12-16');
+  const dates = D.CHANGE_LOG.map((c) => c.date);
+  assert.deepEqual([...dates].sort().reverse(), dates, 'newest first');
+  assert.equal(D.CONTENT_CHANGED, dates[0], 'lastmod constant equals the newest change-log date');
   assert.ok(D.CHANGE_LOG[D.CHANGE_LOG.length - 1].text.startsWith('Page created from the Bungie Update 1.3.0 patch notes'), 'the first entry is kept, oldest last');
-  for (const k of ['FACTS_UPDATED', 'CONTENT_CHANGED', 'DATE_PUBLISHED']) {
-    assert.equal(D[k], '2026-12-09', k);
-    assert.ok(LIB_SRC.includes('export const ' + k + " = '2026-12-09';"), k + ' is a fixed string');
+  for (const [k, v] of [['FACTS_UPDATED', '2026-12-09'], ['CONTENT_CHANGED', '2026-12-16'], ['DATE_PUBLISHED', '2026-12-09']]) {
+    assert.equal(D[k], v, k);
+    assert.ok(LIB_SRC.includes('export const ' + k + " = '" + v + "';"), k + ' is a fixed string');
   }
   assert.ok(D.CONTENT_CHANGED >= D.FACTS_UPDATED);
   assert.ok(!/new Date\(|Date\.now\(/.test(code(PAGE_SRC) + code(LIB_SRC)));
@@ -202,10 +243,71 @@ test('change log, fixed date constants, sitemap entry and links', async () => {
 test('no forbidden string: the Crew Up code, redeem wording, map or kit names, time claims', async () => {
   const { mod, html } = await page();
   const hay = html + JSON.stringify(mod.metadata) + OG_SRC + PAGE_SRC + JSON.stringify(D);
-  for (const re of [/DMA-T7Y-XJL/i, /redeem/i, /Perimeter/, /Night Marsh/, /Dire Marsh/, /Outpost/, /Cryo Archive/, /Reservoir/, /Burrows/,
-    /Sponsored Kit/i, /instantly/i, /in seconds/i]) {
+  for (const re of [/DMA-T7Y-XJL/i, /redeem/i, /Night Marsh/, /Reservoir/, /Burrows/, /Sponsored Kit/i, /instantly/i, /in seconds/i, /verified/i, /corrected/i]) {
     assert.ok(!re.test(hay), 'forbidden: ' + re);
   }
+  // Brief 557: map names appear only where the December 11 post names them: its rows, the plans and Q&A that
+  // rest on those rows, and the change log. Everywhere else (page code, metadata, other data): none.
+  const MAPS = /Perimeter|Dire Marsh|Outpost|Cryo Archive|Night\/Day Marsh/g;
+  const evRows = new Set(D.HOW_WE_KNOW.filter((r) => r.type === 'evolved').map((r) => r.id));
+  const placed = [...D.HOW_WE_KNOW.filter((r) => evRows.has(r.id)).map((r) => r.fact),
+    ...D.PLANS.filter((p) => p.rows.some((id) => evRows.has(id))).map((p) => p.text),
+    ...D.QA.filter((x) => x.rows.some((id) => evRows.has(id))).map((x) => x.a), D.CHANGE_LOG[0].text];
+  const n = (s) => (s.match(MAPS) || []).length;
+  const allData = [...D.HOW_WE_KNOW.map((r) => r.fact), ...D.PLANS.map((p) => p.text), ...D.QA.map((x) => x.a), ...D.CHANGE_LOG.map((c) => c.text)];
+  assert.equal(allData.reduce((a, s) => a + n(s), 0), placed.reduce((a, s) => a + n(s), 0), 'map names only in the placed strings');
+  for (const s of placed) if (n(s)) assert.ok(/the developers said|they said/i.test(s), 'map name attributed: ' + s.slice(0, 60));
+  assert.equal(n(text(html)), placed.reduce((a, s) => a + n(s), 0), 'rendered once per placed occurrence');
+  for (const s of [code(PAGE_SRC), OG_SRC, JSON.stringify(mod.metadata), D.QUICK_ANSWER, ...D.UNKNOWNS, ...D.TILES.map((t) => t.label + t.value), ...D.HOW_WE_KNOW.map((r) => r.source)]) assert.equal(n(s), 0, 'no map name in: ' + s.slice(0, 50));
+});
+
+test('Brief 557: the December 11 post rows, badge, numbers and wording', async () => {
+  const ev = D.HOW_WE_KNOW.filter((r) => r.type === 'evolved');
+  assert.equal(ev.length, 12);
+  assert.equal(D.SOURCE_TYPES.evolved, "Developer-stated (Marathon, 'From Symbiosis to Evolved' on X, December 11, 2026)");
+  assert.deepEqual(D.badgeForType('evolved'), D.BADGES.developer, 'DEVELOPER-STATED badge, computed from the type');
+  for (const r of ev) {
+    assert.ok(r.fact.startsWith('The developers said'), r.id + ': attributed');
+    assert.equal(r.date, '2026-12-11');
+    assert.ok(r.source.includes('From Symbiosis to Evolved'), r.id + ': source names the post');
+  }
+  // Only numbers the post gives (plus the 3v3 and 6v6 team sizes and the existing ones in older rows).
+  const ALLOWED_NUMS = new Set(['11', '14', '90', '45', '5', '6', '25', '3', '3v3', '6v6']);
+  const nums = (s) => (s.match(/\d+v\d+|\d+/g) || []);
+  const fromPost = [...ev.map((r) => r.fact), ...D.QA.slice(9).map((x) => x.a), ...D.PLANS.filter((p) => p.rows.some((id) => id.startsWith('ev_'))).map((p) => p.text + ' ' + p.when), D.CHANGE_LOG[0].text];
+  for (const s of fromPost) for (const x of nums(s)) assert.ok(ALLOWED_NUMS.has(x), 'number ' + x + ' in: ' + s.slice(0, 60));
+  // No calendar date past the week of December 14 anywhere in the text built on the post.
+  for (const s of fromPost) assert.ok(!/December (1[5-9]|2\d|3[01])|January|February/.test(s), 'no invented date: ' + s.slice(0, 60));
+  // Amendment 1: every time-relative statement is dated to the post. The two rewritten answers are included.
+  const dated = [...fromPost, D.QA[7].a, D.QA[8].a, ...D.PLANS.map((p) => p.text + ' ' + p.when), ...D.UNKNOWNS];
+  for (const s of dated) assert.ok(!/\bcurrently\b|next week|for now|goes live|going live/i.test(s), 'stale time wording: ' + s.slice(0, 60));
+  for (const id of ['ev_alltest', 'ev_rotation', 'ev_marsh']) assert.ok(D.rowById(id).fact.startsWith('The developers said in their December 11 post that'), id + ': dated to the post');
+  for (const id of ['ev_ffa', 'ev_inferno', 'ev_deadeye']) assert.ok(D.rowById(id).fact.includes('would go live') && D.rowById(id).fact.includes('No date was given.'), id);
+  // Where a change may already have happened, the text says we have not confirmed it.
+  for (const s of [D.rowById('ev_rotation').fact, D.QA[9].a, D.PLANS[1].text]) assert.ok(/we have not confirmed in game whether the change has happened\./i.test(s), s.slice(0, 60));
+  for (const s of [D.rowById('ev_ffa').fact, D.QA[8].a, D.PLANS[2].text]) assert.ok(s.endsWith('We have not confirmed in game whether it is live.'), s.slice(0, 60));
+  assert.ok(D.PLANS[0].text.endsWith('That window has passed, and we have not checked which maps were available during it.'));
+  // "Not yet" opens an answer only where a March or beyond-March plan supports it (6v6 and ranked).
+  assert.deepEqual(D.QA.filter((x) => /^Not yet/.test(x.a)).map((x) => x.q), ['Is there 6v6 Deathmatch in Marathon?', 'Will Marathon Deathmatch get a ranked mode?']);
+  // The rewritten answers rest on the new rows; the new answers open with a short first sentence (the map
+  // rotation answer opens with the dated sentence, so it is longer).
+  assert.ok(D.QA[7].rows.includes('ev_6v6') && D.QA[8].rows.includes('ev_ffa'));
+  for (const x of D.QA.slice(10)) assert.ok(x.a.split('. ')[0].length <= 90, 'short first sentence: ' + x.q);
+  assert.ok(D.QA[9].a.startsWith('The developers said in their December 11 post that each map was in rotation for 90 minutes, shortening to 45 minutes starting the week of December 14.'));
+  // Every plan carries a "when" label; the post-based ones say plainly when no date was given.
+  for (const p of D.PLANS) assert.ok(p.when && p.when.length > 0);
+  for (const p of D.PLANS.filter((x) => /Symbiosis|week/i.test(x.when))) assert.ok(/no (exact day|date) given/.test(p.when), p.when);
+  assert.ok(D.UNKNOWNS.includes('The name of Map 5.'));
+  assert.ok(D.UNKNOWNS.includes('Exact dates for Free-for-All, Inferno, Deadeye and the shorter map rotation.'));
+  assert.ok(D.UNKNOWNS.includes('Whether the shorter map rotation and Free-for-All are live yet.'));
+  assert.ok(D.CHANGE_LOG[0].text.includes('wording is dated to the post'));
+  const { html } = await page();
+  const src = html.split('data-source="evolved"')[1].split('</div>')[0];
+  assert.ok(src.includes('<a href="' + D.EVOLVED_URL + '" target="_blank" rel="noreferrer"'), 'post linked, rel=noreferrer, new tab');
+  assert.equal(html.split(D.EVOLVED_URL).length - 1, 1, 'the post URL once, in the sources block');
+  const t = text(html);
+  assert.ok(t.includes('SOURCE TYPES: ' + D.planSourceTypes().map((k) => norm(D.SOURCE_TYPES[k]).toUpperCase()).join('; ')), 'timeline header lists its source types');
+  assert.deepEqual(D.planSourceTypes(), ['evolved', 'article']);
 });
 
 const ARTICLE = 'https://x.com/MarathonDevTeam/status/2129999415633142229';
@@ -219,19 +321,21 @@ test('ARTICLE_URL: set to the operator-confirmed article; the null state still r
   const src = on.split('data-source="article"')[1].split('</div>')[0];
   assert.ok(src.includes('<a href="' + ARTICLE + '" target="_blank" rel="noreferrer"'), 'article linked, rel=noreferrer');
   assert.ok(decode(src).includes('Symbiosis - Deathmatch BETA'));
-  // Exactly this one X URL, inside the sources block, and nowhere else on the page.
-  assert.equal(on.split('x.com').length - 1, 1, 'one x.com occurrence');
+  // Exactly two X URLs (Brief 557 added the December 11 post), both inside the sources block.
+  assert.equal(on.split('x.com').length - 1, 2, 'two x.com occurrences');
+  assert.equal(block2(on, 'data-sources=""').split('x.com').length - 1, 2, 'both in the sources block');
   assert.equal(on.split(ARTICLE).length - 1, 1, 'the article URL once');
   assert.ok(src.includes(ARTICLE), 'the one x.com occurrence is the article source link');
   assert.ok(!/twitter\.com/.test(on));
   assert.ok(!/x\.com|twitter\.com/.test(JSON.stringify(ld(on))), 'JSON-LD has no X link');
-  // Null state: title only, no link, no X URL anywhere.
+  // Null state: title only, no link; the only X URL left is the December 11 post.
   const stub = "export * from '" + pathToFileURL(LIB_PATH).href + "';\nexport const ARTICLE_URL = null;\n";
   const off = (await page({ '@/lib/marathon/deathmatch': stub })).html;
   const src2 = off.split('data-source="article"')[1].split('</div>')[0];
   assert.ok(!src2.includes('<a '), 'no link while null');
   assert.ok(decode(src2).includes('Symbiosis - Deathmatch BETA'));
-  assert.ok(!/x\.com|twitter\.com/.test(off), 'no X URL anywhere while null');
+  assert.equal(off.split('x.com').length - 1, 1, 'only the December 11 post link while null');
+  assert.ok(!off.includes(ARTICLE) && !/twitter\.com/.test(off));
 });
 
 test('raw HTML: the freshness line is one text node, with no React markers inside it', async () => {
@@ -250,8 +354,9 @@ test('public text says "we" or "Justin", not "the operator" (source-type label u
   const oldest = D.CHANGE_LOG[D.CHANGE_LOG.length - 1];
   const t = text(html).split(norm(D.SOURCE_TYPES.operator)).join('').split(norm(oldest.text)).join('');
   assert.ok(!/\boperator\b/i.test(t), 'no "operator" outside the source-type label and the kept first change-log entry');
-  assert.equal(D.CHANGE_LOG.length, 3);
-  assert.ok(D.CHANGE_LOG[0].text.startsWith('Added Bungie promotional images'), 'newest first');
-  assert.ok(D.CHANGE_LOG[1].text.startsWith('Linked the Marathon Development Team'), 'then the Brief 541 entry');
+  assert.equal(D.CHANGE_LOG.length, 4);
+  assert.ok(D.CHANGE_LOG[0].text.startsWith('Added what the developers said in their December 11 post'), 'newest first (Brief 557)');
+  assert.ok(D.CHANGE_LOG[1].text.startsWith('Added Bungie promotional images'), 'then the Brief 545 entry');
+  assert.ok(D.CHANGE_LOG[2].text.startsWith('Linked the Marathon Development Team'), 'then the Brief 541 entry');
   assert.ok(oldest.text.startsWith('Page created from the Bungie Update 1.3.0 patch notes'), 'first entry kept');
 });
