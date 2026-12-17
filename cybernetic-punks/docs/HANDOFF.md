@@ -7,6 +7,41 @@ Newest entries on top.
 
 ---
 
+## 2026-12-17 -- Brief 564 - NEXUS regrade keeps the stored note over a "no change" note (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-564-keep-notes (from main 7c2c7728), NOT committed. Code, tests and HANDOFF only. No DB reads or writes, no model calls, no cron triggers, no IndexNow. No fetch of x.com, bungie.net, youtube.com or callofduty.com.
+- Brief 560 is COMMITTED as 7c2c77280c30e848808b695b45e66c0ab387d873 (main and origin/main agree). Its entry below still reads STAGED because committed entries are not edited.
+- Brief 561 (read-only; sources: the feed_items row, the 1.3.0 notes file, tier snapshots and weapon_stats):
+  - The NEXUS article "Marathon 1.3.0 Weapon Meta: SMG TTK Reset Explained" (id 9e3a5a87-068c-4841-8ccc-cc8e2b7eebb8, body sha256 9c64cf356c8184076317a070bf24ea30f22c27b20cdc71ff5b18b0c7973eb2c6) is already rejected: rejected is true and the approve route returns 409. Left declined, not deleted.
+  - Its patch facts match the 1.3.0 notes. Its tier moves matched nothing in our data when it was written (its "hold" lines for Misriah 2442, WSTR and Destroyer do match). Rows 15 ("everything else slower"), 21 (WSTR "not other Runners") and 49 (Assassin smoke) of the claim map conflict with the notes.
+  - Correction to the Brief 561 report: Bully SMG dropped to B on 2026-12-09 (tier SQL run by Justin), not on 2026-12-15. The only tier the 2026-12-15 run moved was Stryder M1T, A to B.
+- Brief 562 (read-only; sources: route.js, editorCore.js, the stored rows and the draft):
+  - The 2026-12-15 19:00Z regrade ran because "Marathon Update 1.3.0.1" (patch key steam:3065800:1797357604, published 2026-12-15T18:00:04Z) was detected. The model wrote one note per item about that patch only, and processEditor saved them over the 1.3.0 notes. Nothing in the repo protected stored notes. This replaced the Brief 555 notes too.
+  - The NEXUS draft "Marathon Update 1.3.0.1: Cryo Archive Economy Shift" (id 8186f39a-f26e-4b77-a1b1-d50e09956585, body sha256 44d0ea66e213df205363ce237a3dfd67d129ae30d34723fae8619b4526011b27) is NEXUS's reading of the patch, not a primary source. Not approved, not rejected. The patch text itself was not stored.
+- Brief 563 (read-only; sources: the saved read below, the live rows read 2026-12-17T17:40Z, the 1.3.0 notes file and GETs of our own pages):
+  - The 40 notes as they stood before the regrade are in a TEMP file outside the repo: meta_tiers_now.json, sha256 bd6e0715d2c977bc30407ec3cf884443fa3bc604090a415c65af853d143f37d9, saved by Brief 556 (read 2026-12-11T20:32Z). No saved read exists between then and the regrade.
+  - Classes: 21 restore as is; 8 restore with edit (Assassin, Destroyer, Thief, CE Tactical Sidearm, Copperhead RF, Hardline PR, Overrun AR, V11 Punch); 11 keep current.
+  - Five current notes name 1.3.0.1 (Assassin, Recon, Sentinel, Thief, Vandal) and print on public pages.
+  - The notes print on weapon pages (twice: Meta Analysis box and FAQ answer), shell pages, /marathon/meta (including its structured data), /marathon/builds and two public JSON endpoints (/api/homepage-data and /api/sitrep-data).
+  - The 1.3.0 notes file now lives at Desktop\CNP Related\marathon-update-1-3-0-notes.txt (sha256 7f269be1046b83b874075f81baa9160b17cdafdd38e9855ddcff5cd7c6b34cc2, unchanged).
+- Brief 564, what changed:
+  - lib/content/chooseNote.js (new, pure): chooseNote(previous, proposed). Rule 1: an empty proposal returns the previous note. Rule 2: a proposal that starts with "No change" or "No kit change" (any case, any trailing words) returns the previous note. Rule 3: a proposal with a four-part version number returns the previous note. Rule 4: anything else returns the proposal, trimmed. With no previous note the proposal is returned unchanged.
+  - app/api/cron/route.js: the NEXUS regrade sets note through chooseNote, using the previous notes it already loads (no new read). The existing upsert log line now ends with "N existing notes kept" (stored notes kept over a different proposal). Tier and trend calculation and the model prompt are untouched. That upsert is the only code that writes meta_tiers.note; the only other writes are SQL files run by hand.
+  - Tests: lib/content/chooseNote.test.mjs (7 tests, including a source check that the route calls chooseNote and no longer assigns item.note), and one end-to-end test in app/api/cron/previewRegrade.test.mjs, whose helper puts back the console.log it found. Full suite 1824 tests, 1823 pass, 0 fail, 1 skipped (no-write preload, 0 blocked). No production build was run.
+  - Replay of the real December 15 notes through chooseNote: 26 kept, 11 identical, 3 replaced (KKV-9SD, M77 and Magnum MC, by the optic-zoom note).
+  - It does NOT bring the old notes back. The notes stored now count as the previous notes. It goes live for the next cron run only after deploy.
+- OPEN:
+  - The restore SQL for the 40 notes, written from a fresh read. The before notes must be saved into the repo first.
+  - The optic-zoom sentence waits for Bungie's own text.
+  - Justin has not yet supplied the Update 1.3.0.1 post text.
+  - If the read of current tiers fails, the model's notes are all saved (not fixed).
+  - A short note about a small fix can still replace a fuller one.
+  - Whether the Discord post fired for Stryder M1T on 2026-12-15 is unchecked.
+  - Stryder M1T fire_rate is stored as 180; Justin's inspect screen showed 200.
+  - Hardline PR crit is stored as 1.6; the 1.3.0 notes say 1.3.
+
+---
+
 ## 2026-12-16 -- Brief 560 - IndexNow for the Deathmatch page, and the Brief 558 and 559 record (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-560-indexnow-record (from main 93ea2487), NOT committed. HANDOFF only. No DB reads or writes, no model calls, no cron triggers. No fetch of x.com, bungie.net, youtube.com or callofduty.com.

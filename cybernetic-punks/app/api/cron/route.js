@@ -26,6 +26,7 @@ import { buildCandidateDirectiveObject, selectQueuedCandidates } from '@/lib/con
 import { fetchVerifiedStatBlock } from '@/lib/content/grounding';
 import { computeWeaponTiers } from '@/lib/weapons/tierModel';
 import { buildTierSnapshotRows } from '@/lib/content/tierSnapshots';
+import { chooseNote } from '@/lib/content/chooseNote';
 import { nexusMaintainsTierList } from '@/lib/editors/nexusTierList';
 import { checkVoice } from '@/lib/content/voiceCheck';
 import { authorizeCron } from '@/lib/security/cronAuth';
@@ -854,9 +855,12 @@ async function processEditor(editorName, prompt, rawData, supabase, regradeConte
           }));
 
           var existingTierMap = new Map();
+          var existingNoteMap = new Map();
           (regradeContext.currentTiers || []).forEach(function(t) {
             existingTierMap.set(t.name + ':' + t.type, t.tier);
+            existingNoteMap.set(t.name + ':' + t.type, t.note || '');
           });
+          var notesKept = 0; // stored notes kept over a different proposal from the model
 
           var metaRows = result.meta_update
             .filter(function(item) { return (item.type === 'weapon' || item.type === 'shell') && item.name; })
@@ -886,6 +890,11 @@ async function processEditor(editorName, prompt, rawData, supabase, regradeConte
               // a 'stable' badge on a shell that is not on the ladder.
               var computedTrend = newTier == null ? null : computeTrend(newTier, oldTier);
 
+              // A "no change" note never replaces a stored one. See lib/content/chooseNote.js.
+              var previousNote = existingNoteMap.get(canonicalName + ':' + item.type) || '';
+              var note = chooseNote(previousNote, item.note);
+              if (previousNote && note === previousNote && note !== (item.note || '').trim()) notesKept++;
+
               return {
                 // game_slug EXPLICIT (was relying on the meta_tiers DEFAULT 'marathon').
                 // Phase 1 of the game_slug default-removal: every insert into the 16
@@ -896,7 +905,7 @@ async function processEditor(editorName, prompt, rawData, supabase, regradeConte
                 type: item.type,
                 tier: newTier,
                 trend: computedTrend,
-                note: item.note || '',
+                note: note,
                 // ranked_note / ranked_tier_solo / ranked_tier_squad are NO LONGER
                 // WRITTEN (2026-07-20, step 2 of the meta_tiers loop fix). They were
                 // copies of shell_stats round-tripped through the NEXUS prompt, which
@@ -921,7 +930,7 @@ async function processEditor(editorName, prompt, rawData, supabase, regradeConte
               console.log('[CRON] NEXUS meta_tiers upsert failed: ' + metaError.message);
             } else {
               var movers = metaRows.filter(function(r) { return r.trend !== 'stable'; });
-              console.log('[CRON] NEXUS upserted meta_tiers: ' + metaRows.length + ' entries, ' + movers.length + ' movers');
+              console.log('[CRON] NEXUS upserted meta_tiers: ' + metaRows.length + ' entries, ' + movers.length + ' movers, ' + notesKept + ' existing notes kept');
               notifyMetaUpdate(metaRows).catch(function(e) { console.log('[DISCORD] meta notify error: ' + e.message); });
 
               // Stage 3 seed (AI-quality roadmap #2/#3): append an immutable tier

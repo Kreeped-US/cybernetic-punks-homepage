@@ -53,7 +53,7 @@ before(async () => {
     callEditor: async (name, prompt) => {
       if (name !== 'NEXUS') return { _error: 'not under test' };
       W.prompt = prompt;
-      return { headline: 'Fixture headline', body: 'Fixture body text.', tags: [], meta_update: [{ type: 'weapon', name: 'Bully SMG', note: 'New note' }] };
+      return { headline: 'Fixture headline', body: 'Fixture body text.', tags: [], meta_update: [{ type: 'weapon', name: 'Bully SMG', note: W.note }] };
     },
   };
   const noop = (...names) => names.map((n) => 'export const ' + n + ' = async () => ({});\n').join('');
@@ -78,7 +78,7 @@ async function run(at, posts, opts) {
   const o = opts || {};
   const news = mergeAndDetect(posts, marathon.sources.patchNotes.detection, now);
   W = {
-    writes: [], prompt: null,
+    writes: [], prompt: null, note: o.note ?? 'New note',
     prompts: { NEXUS: formatForEditorParts(news, 'NEWS').official || 'no news', _rawData: { bungieNews: news, youtubeVideos: [], twitchClips: [] } },
     tables: {
       meta_tiers: [{ name: 'Bully SMG', type: 'weapon', tier: 'A', note: 'Old note', updated_at: new Date(now - (o.tierAgeHours ?? 1) * HOUR).toISOString() }],
@@ -88,13 +88,16 @@ async function run(at, posts, opts) {
     },
   };
   mock.timers.enable({ apis: ['Date'], now });
+  const logs = [], priorLog = console.log;
+  console.log = (m) => { logs.push(String(m)); };
   let body;
   try {
     const res = await GET(new Request('http://localhost/api/cron', { headers: { authorization: 'Bearer test-secret' } }));
     body = await res.json();
-  } finally { mock.timers.reset(); }
+  } finally { mock.timers.reset(); console.log = priorLog; }
   assert.equal(body.error, undefined, 'the run itself succeeded');
-  return { nexusRan: W.prompt !== null, prompt: W.prompt || '', notesWritten: W.writes.some((w) => w.table === 'meta_tiers') };
+  const tierWrite = W.writes.find((w) => w.table === 'meta_tiers');
+  return { nexusRan: W.prompt !== null, prompt: W.prompt || '', notesWritten: !!tierWrite, row: tierWrite && tierWrite.rows[0], log: logs.find((l) => l.includes('upserted meta_tiers')) || '' };
 }
 
 test('a preview alone: NEXUS may write an article, the tier notes are not touched', async () => {
@@ -133,4 +136,14 @@ test('no preview in the feed: a real patch regrades, with its text in the prompt
   const r = await run('2026-12-08T19:00:00Z', [REAL]);
   assert.equal(r.notesWritten, true);
   assert.ok(r.prompt.includes('REAL-TEXT') && r.prompt.includes('GRADING TODAY') && r.prompt.includes('adjust tier placements'));
+});
+
+test('a regrade stores a real new note, but keeps the stored one over "no change" and logs the count', async () => {
+  const changed = await run('2026-12-08T19:00:00Z', [REAL]);
+  assert.equal(changed.row.note, 'New note');
+  assert.ok(changed.log.endsWith('0 existing notes kept'), changed.log);
+  const same = await run('2026-12-08T19:00:00Z', [REAL], { note: 'No change this patch.' });
+  assert.equal(same.row.note, 'Old note');
+  assert.ok(same.log.endsWith('1 existing notes kept'), same.log);
+  assert.deepEqual([same.row.tier, same.row.trend], [changed.row.tier, changed.row.trend], 'tier and trend do not depend on the note');
 });
