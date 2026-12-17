@@ -7,6 +7,27 @@ Newest entries on top.
 
 ---
 
+## 2026-12-17 -- Brief 565 (with Amendment 1) - Restore SQL for the meta_tiers notes overwritten on December 15 (STAGED, NOT COMMITTED, SQL NOT RUN)
+
+- Status: staged on branch brief-565-notes-restore (from main eb6f9ff9), NOT committed. NO DB action has been taken: the SQL has NOT been run. Operator actions are recorded only after Justin says he ran them. No model calls, no cron triggers, no IndexNow. No fetch of x.com, bungie.net, youtube.com or callofduty.com.
+- Brief 564 (with Amendment 1) is COMMITTED: commit eb6f9ff96f3438f15c5b1352f51ec2ce216dfec9, fast-forwarded to main and pushed on 2026-12-17 (main and origin/main agree), branch brief-564-keep-notes deleted. Its entry below still reads STAGED because committed entries are not edited.
+- Fresh read (SELECT only, vgtupaioekklyjupnpmp.supabase.co, 2026-12-17T21:15:06Z): 40 meta_tiers rows, all updated_at 2026-12-15T19:01:26.017Z, every column equal to the Brief 563 read. The 2026-12-17 19:00Z cron slot did not change them.
+- Added in docs/migrations:
+  - 2026-12-17-meta-tiers-notes-before-regrade.json: byte-for-byte copy of the Brief 556 read (2026-12-11T20:32Z), sha256 bd6e0715d2c977bc30407ec3cf884443fa3bc604090a415c65af853d143f37d9. The before notes no longer exist only in a temp folder.
+  - 2026-12-17-marathon-tier-notes-restore.sql, sha256 0ff2133ab980c080d393632ea7e51b6f49a755140300a0b1f842fe573d75b038: one UPDATE of 29 rows, SET note only. Guards per row: id, name, type, game_slug marathon, md5 of the current note, and an already-applied check. updated_at, tier, trend and every other column are not touched (the regrade timer reads updated_at). Plain Run only. Expect 29 rows returned; a second run returns 0.
+  - 2026-12-17-marathon-tier-notes-restore-rollback.sql, sha256 d5518b9d6d8620a2d17bbc98319ebe3fc50c29f7847f79e7c3d5cfa8753cb28d: puts the December 15 notes back on the same 29 rows, guarded by md5 of the restored notes. Not for use with the fix.
+  - The hashes are of the LF files as stored in git. A Windows checkout may rewrite line endings (core.autocrlf), so check them with git show.
+- The 29 rows: 21 restored exactly as they were (Recon, Rook, Sentinel, Triage, Vandal, BRRT SMG, Biotoxic Disinjector, Bully SMG, Conquest LMG, Demolition HMG, Impact HAR, KKV-9SD, M77 Assault Rifle, Magnum MC, Misriah 2442, Stryder M1T, V22 Volt Thrower, V66 Lookout, V75 Scar, V85 Circuit Breaker, WSTR Combat Shotgun) and 8 with edited text from the brief, each checked against the 1.3.0 notes file (sha256 7f269be1046b83b874075f81baa9160b17cdafdd38e9855ddcff5cd7c6b34cc2): Assassin L104; Destroyer L112, L113, L115; Thief L122, L123; CE Tactical Sidearm L288, L289, L292 to L294; Copperhead RF L211 to L213, L216; Hardline PR L252 to L256; Overrun AR L263, L264, L266, L269 to L271; V11 Punch L296 to L298. Amendment 1: the Hardline PR text adds "(our table still shows 1.6x)" after "crit multiplier 1.6x to 1.3x"; weapon_stats precision_multiplier read 1.6 (SELECT only, 2026-12-17T22:09:59Z). The other 28 texts are unchanged. The optic-zoom sentence was not added. 11 rows already say "No change." as before and are not written.
+- Overrun AR final text: "Bungie 1.3.0 notes list damage 10.5 to 12, the same optimal TTK, a 28-round magazine (from 25), and a buffed Adaptive Mag. Our table still shows damage 10 and a 20-round magazine." The table values (10 and 20) are from the weapon_stats read of 2026-12-17T17:40Z.
+- Replay in PGlite from the fresh read: 20 of 20 checks pass. Exactly 29 rows change, the 11 other rows are byte-identical, every other column and updated_at are unchanged on all 40, a second run changes 0, a changed note blocks that row only, and the rollback returns all 40 rows to the fresh read. Full suite 1824 tests, 1823 pass, 0 fail, 1 skipped (no-write preload, 0 blocked).
+- OPEN:
+  - Justin runs the restore SQL, then a read-only check of the rows and pages.
+  - The Hardline PR note discloses that our table still shows 1.6x. When its weapon_stats row is written, update the note in the same brief. That write is blocked until the homepage receipt code stops printing raw verified_source text.
+  - The Overrun AR note must change when its weapon_stats row is updated.
+  - The other open items in the Brief 564 entry still stand.
+
+---
+
 ## 2026-12-17 -- Brief 564 - NEXUS regrade keeps the stored note over a "no change" note (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-564-keep-notes (from main 7c2c7728), NOT committed. Code, tests and HANDOFF only. No DB reads or writes, no model calls, no cron triggers, no IndexNow. No fetch of x.com, bungie.net, youtube.com or callofduty.com.
