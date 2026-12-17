@@ -7,6 +7,24 @@ Newest entries on top.
 
 ---
 
+## 2026-12-17 -- Brief 567 - IndexNow for the 30 pages with restored tier notes, and the Brief 565 and 566 record (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-567-indexnow-record (from main 04e2e8f2), NOT committed. HANDOFF only. No DB reads or writes, no model calls, no cron triggers. No fetch of x.com, bungie.net, youtube.com or callofduty.com.
+- Brief 565 (with Amendment 1) is COMMITTED: commit 04e2e8f2cffb7b72a96fa6b3f42a302eaf7ac85b, fast-forwarded to main and pushed on 2026-12-17 (main and origin/main agree), branch brief-565-notes-restore deleted. Its entry below still reads STAGED and SQL NOT RUN because committed entries are not edited.
+- Operator statement: Justin stated he ran the Brief 565 restore SQL on 2026-12-17 and showed the 29 returned rows (updated_at unchanged) to the planning chat; the executor did not receive that output. Brief 566 independently confirmed the table.
+- Brief 566 (read-only; DB reads SELECT only on vgtupaioekklyjupnpmp.supabase.co at 2026-12-17T22:24:04Z and 22:24:11Z; plain GETs 22:24:19Z to 22:25:19Z):
+  - 29 of 29 target notes equal the committed restore SQL text exactly (md5 and text). 11 of 11 keep-current rows unchanged (note, tier, trend, updated_at).
+  - updated_at is still 2026-12-15T19:01:26.017Z on all 40 rows; tier, trend and every other column equal the Brief 563 read.
+  - No regrade since: updated_at unchanged on all rows, the newest meta_tier_snapshots row is 2026-12-15T19:01:26Z with none after 19:05Z, and the 2026-12-17 19:00Z run wrote a Bodycam NEXUS article, not a Marathon regrade.
+  - No note contains 1.3.0.1, this patch, verified, corrected, instantly or in seconds.
+  - Live pages show the restored notes: weapon pages Stryder M1T, Hardline PR, BRRT SMG and Magnum MC (Meta Analysis box and FAQ answer), shell pages Thief and Assassin, /marathon/meta (visible and structured data) and /marathon/builds. All served uncached (no-store, Age 0, MISS).
+  - /api/homepage-data and /api/sitrep-data (revalidate 300) first served the cached December 15 notes; that request triggered the refresh, and the next GET returned all 40 notes equal to the table. 0 occurrences of 1.3.0.1 on every page and both endpoints after the refresh.
+- IndexNow, after Justin said exactly "GO submit": 30 URLs (21 weapon pages, 8 shell pages, /marathon/meta), one POST to api.indexnow.org between 2026-12-17T22:32:46Z and 22:32:51Z, HTTP 200 accepted, empty response body, no retries. List sha256 754b4052b9e5163395042f88a5a6adca02fff32b96087f0e28e664cd3eb8f174. Dry run first at 22:29:03Z against the live sitemaps (656 URLs, all 30 found). demolition-hmg was also submitted on 2026-12-09 and 2026-12-11, stryder-m1t and magnum-mc on 2026-12-11; the other 27 were not submitted before. Key and keyLocation not recorded. A 200 does not mean Bing crawled or indexed the pages; Bing Webmaster Tools was not checked.
+- Finding (unchanged, queued): /marathon/builds is not in any sitemap although the page says index, follow and has a self canonical. It prints the shell notes. It was not submitted.
+- OPEN: the Update 1.3.0.1 post text is still outstanding (needed from Justin). The other open items in the Brief 565 and 564 entries still stand.
+
+---
+
 ## 2026-12-17 -- Brief 565 (with Amendment 1) - Restore SQL for the meta_tiers notes overwritten on December 15 (STAGED, NOT COMMITTED, SQL NOT RUN)
 
 - Status: staged on branch brief-565-notes-restore (from main eb6f9ff9), NOT committed. NO DB action has been taken: the SQL has NOT been run. Operator actions are recorded only after Justin says he ran them. No model calls, no cron triggers, no IndexNow. No fetch of x.com, bungie.net, youtube.com or callofduty.com.
