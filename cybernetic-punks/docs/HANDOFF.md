@@ -7,6 +7,16 @@ Newest entries on top.
 
 ---
 
+## 2026-12-16 -- Brief 560 - IndexNow for the Deathmatch page, and the Brief 558 and 559 record (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-560-indexnow-record (from main 93ea2487), NOT committed. HANDOFF only. No DB reads or writes, no model calls, no cron triggers. No fetch of x.com, bungie.net, youtube.com or callofduty.com.
+- Brief 558 is COMMITTED: commit 93ea24878f64f912f61a0685d8d8347acb96f91b, fast-forwarded to main and pushed on 2026-12-16 (main and origin/main agree), branch brief-558-deathmatch-observations deleted. Its entry below still reads STAGED because committed entries are not edited.
+- Brief 559 (read-only live check of /marathon/modes/deathmatch after Briefs 557 and 558): all checks passed, no mismatch. Page fetched 2026-12-16T23:56:37Z, HTTP 200, 283269 bytes, sha256 162be51bd18f48d7fde583ed5d38bfdb892602c6fa0412cf3b0b2476856b5372. Sitemap lastmod for the page is 2026-12-16.
+- IndexNow, after Justin said exactly "GO submit": 1 URL, https://cyberneticpunks.com/marathon/modes/deathmatch, one POST to api.indexnow.org between 2026-12-17T00:03:34Z and 00:03:39Z (2026-12-16 Pacific), HTTP 200 accepted, empty response body, no retries. List sha256 b33b3c2f661ecb4e62e87a65c4d1ad8cf504c8ad110e830137763f160d5b3905 (the same one-URL list as the 2026-12-09T21:26:02Z submission; this is a resubmission for the changed content). Dry run first against the live sitemaps (656 URLs, the URL found), and the page sha256 above was rechecked right before the POST. Key and keyLocation not recorded. A 200 does not mean Bing crawled or indexed the page; Bing Webmaster Tools was not checked.
+- OPEN: the Update 1.3.0.1 (December 15) notes are still outstanding. We have not seen them. Needed: the pasted notes text. They may also affect weapons, chips and the 13 dated Update 1.3.0 notices.
+
+---
+
 ## 2026-12-16 -- Brief 558 - Deathmatch page: our December 16 observations and three aged lines (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-558-deathmatch-observations (from main 0af1ba27), NOT committed. Data, tests and two strings on /marathon/modes/deathmatch only. No DB writes, no model calls, no cron triggers, no IndexNow. No fetch of x.com, bungie.net, youtube.com or callofduty.com.
