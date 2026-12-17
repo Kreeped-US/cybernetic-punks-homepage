@@ -23,6 +23,7 @@ import { entitySlugFor } from '@/lib/coverage';
 import AccountMenu from '@/components/AccountMenu';
 import HeroCrosshair from '@/components/network/HeroCrosshair';
 import ReceiptPanel from '@/components/network/ReceiptPanel';
+import { buildReceipt } from '@/lib/network/receiptLabel';
 import NetworkSubscribeForm from '@/components/network/NetworkSubscribeForm';
 import NetworkFooter from '@/components/network/NetworkFooter';
 import ViewTracker from '@/components/ViewTracker';
@@ -177,15 +178,9 @@ async function getReceipt() {
     if (!r || !r.name || r.damage == null || !r.verified_source) return null;
     var slug = entitySlugFor('weapon', r.name);
     if (!slug) return null;
-    var srcLower = String(r.verified_source).toLowerCase();
-    var check = srcLower.indexOf('in-game') !== -1 ? 'Verified in-game, by hand' : 'Traced to the official source';
-    return {
-      claim: r.name + ' deals ' + r.damage + ' damage per shot' + (r.damage_type ? ' (' + r.damage_type + ' damage)' : ''),
-      source: String(r.verified_source),
-      check: check,
-      href: '/marathon/weapons/' + slug,
-      linkLabel: 'Inspect ' + r.name + ' on the weapon page',
-    };
+    // Brief 568: the raw verified_source text is an internal note and is never shown; it only picks
+    // a fixed label (lib/network/receiptLabel.js).
+    return buildReceipt(r, slug);
   } catch (e) {
     return null;
   }

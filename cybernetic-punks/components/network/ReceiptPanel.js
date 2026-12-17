@@ -1,9 +1,10 @@
 'use client';
 // components/network/ReceiptPanel.js
 // The receipts set piece: a terminal-style panel that animates a REAL verification chain
-// resolving -- source document -> the check (in-game / official source) -> patch stamp ->
-// the claim it backs -> a CLICKABLE link through to the real page (inspectable = traversable).
-// The receipt is fetched server-side (app/page.js getReceipt) from a real verified_source row.
+// resolving -- source -> the check -> the claim it backs -> a CLICKABLE link through to the
+// real page (inspectable = traversable). The receipt is fetched server-side (app/page.js
+// getReceipt) from a real verified row. Its source and check lines are fixed labels from
+// lib/network/receiptLabel.js, never the row's raw source text (Brief 568).
 //
 // FAIL-OPEN (trust set piece: a broken receipt is worse than none): when `receipt` is null
 // (empty/malformed/thrown fetch), render a CLEAN STATIC true-and-traversable claim instead --
