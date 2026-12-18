@@ -7,6 +7,34 @@ Newest entries on top.
 
 ---
 
+## 2026-12-18 -- Brief 571 - Public provenance labels must not claim more than the source text covers (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-571-provenance-labels (from main 3439356a), NOT committed. Code, tests and HANDOFF only. DB reads SELECT only (vgtupaioekklyjupnpmp.supabase.co, 2026-12-18T16:05:53Z). No DB writes, no model calls, no cron triggers, no IndexNow. No fetch of x.com, bungie.net, youtube.com or callofduty.com.
+- Brief 570 is COMMITTED: commit 3439356abc62ea429e0c037530d016c3b526e0ee, fast-forwarded to main and pushed on 2026-12-18 (main and origin/main agree), branch brief-570-hardline-crit deleted. Its entry below still reads STAGED because committed entries are not edited.
+- Decision (planning chat, as stated in Brief 570 GO and Brief 571): the Brief 570 Hardline PR SQL is held and not run until this change lands. Justin runs nothing until the planning chat says so.
+- Step 1a, receipt before: app/page.js getReceipt took the single newest verified Marathon weapon_stats row with a source and a damage value (limit 1). The claim is built from damage ("<name> deals <damage> damage per shot (<type> damage)"). The label class comes only from the start of the source text ("Bungie Update <version> patch notes" gives "Bungie patch notes" / "Traced to the official source", anything else the neutral pair). Nothing checked that the source covers damage.
+- Step 1b, badge before: lib/marathon/provenanceBadge.js returned the partial badge ("Partially verified") only when the text contains "unverified". It is called on /marathon/weapons/[slug] and /marathon/shells/[slug] (server side; the raw text is dropped before the client). The badge text is rendered in the page hero and the stat block; no JSON-LD carries it.
+- Step 1c, data (58 verified weapon_stats rows: 32 Marathon, 26 Bodycam; 8 verified Marathon shell_stats rows):
+  - Official patch notes class (receiptLabel): 18 Marathon rows. Other: 14 Marathon rows and all 26 Bodycam rows.
+  - Lead clause names damage (receipt coverage): 13 Marathon rows - Magnum MC, Demolition HMG, Stryder M1T, Biotoxic Disinjector, CE Tactical Sidearm, M77 Assault Rifle, Copperhead RF, Bully SMG, V22 Volt Thrower, Conquest LMG, BRRT SMG, KKV-9SD, Twin Tap HBR. Not covered: Impact HAR and Overrun AR (precision only; Overrun says damage is not yet updated), BR33 Volley Rifle and V66 Lookout (no field named), Misriah 2442 (damage null), Hardline PR, Repeater HPR and the 12 owner-check rows, and all Bodycam rows (not read by the receipt).
+  - Hedging phrases: "as last checked before" 13 rows (Biotoxic Disinjector, BRRT SMG, Bully SMG, CE Tactical Sidearm, Conquest LMG, Copperhead RF, Demolition HMG, Impact HAR, M77 Assault Rifle, Magnum MC, Overrun AR, Stryder M1T, V22 Volt Thrower); "not in our fields yet" 1 (V22 Volt Thrower); "pre-" 3 (Hardline PR, Overrun AR, Repeater HPR); "unverified" 2 (Hardline PR, Repeater HPR); "values from before" 0 (it is only in the unrun Brief 570 SQL). No shell text has any of them.
+  - Badges today: 13 rows "Verified - Bungie 1.3.0 patch notes" (the 13 hedged 1.3.0 rows above), 2 "Verified - Bungie 1.1.0 patch notes", 3 "Verified - Bungie 1.1.5 patch notes" (KKV-9SD, Twin Tap HBR, Misriah 2442), 2 "Partially verified" (Hardline PR, Repeater HPR), 12 "Owner-verified in-game (S2)".
+  - Not added as hedges (not in the brief's list): "Not yet updated" (CE Tactical Sidearm, Overrun AR, both already hedged) and "other fields" (KKV-9SD "other fields in-game S2", Twin Tap HBR "other fields Update 1.1.0"; their badges stay full).
+- Changed:
+  - lib/network/receiptLabel.js: receiptCoversClaim(row) and pickReceiptRow(rows). A row covers the claim when the lead clause of its source (up to the first ". " or "; ") names damage, not "damage unverified" or "damage falloff"; when the lead clause gives a damage number it must equal the row's damage. pickReceiptRow returns the newest covered row or null.
+  - app/page.js getReceipt: reads up to 100 rows (same filters, newest first) and uses pickReceiptRow; no covered row means null and the panel shows its existing static fallback. Labels and claim wording unchanged.
+  - lib/marathon/provenanceBadge.js: HEDGE_PATTERNS (as last checked before, not in our fields yet, pre- at the start of a word, unverified) and isHedgedSource; any match gives the existing "Partially verified" badge. No badge wording changed.
+  - Tests: lib/network/receiptLabel.test.mjs (4 new) and lib/marathon/provenanceBadge.test.mjs (8 new). Magnum MC keeps the receipt; a Hardline-style row (precision only, hedged) is skipped and gets the partial badge; Stryder M1T and Demolition HMG get the partial badge; unhedged texts and the 40-row map are unchanged.
+- Step 3, before and after on the 2026-12-18 read:
+  - Badge changes, 13 weapon pages, all "Verified - Bungie 1.3.0 patch notes" to "Partially verified": Biotoxic Disinjector, BRRT SMG, Bully SMG, CE Tactical Sidearm, Conquest LMG, Copperhead RF, Demolition HMG, Impact HAR, M77 Assault Rifle, Magnum MC, Overrun AR, Stryder M1T, V22 Volt Thrower. No shell badge changes.
+  - Receipt: Magnum MC today and after ("Magnum MC deals 43 damage per shot (Kinetic damage)", "Bungie patch notes", "Traced to the official source").
+  - Hardline PR simulated after the Brief 570 SQL (precision_multiplier 1.3, source md5 2d598b105b88da81cee11282a9c6f34d from the committed file): old code badge "Verified - Bungie 1.3.0 patch notes" and receipt Hardline PR; new code badge "Partially verified", receiptCoversClaim false, receipt stays Magnum MC.
+  - Full suite (no-write preload): 1841 tests, 1840 pass, 0 fail, 1 skipped, 0 blocked. Local next build with the saved Exo 2 font mock: exit 0; the preload blocked 1 write, POST /rest/v1/steam_snapshots (known).
+- Finding, not changed: Biotoxic Disinjector is a covered row whose source says "damage 12 (beam mode, per tick)", while the claim says "per shot". It is not the receipt today (Magnum MC is newer); it would be only if Magnum MC, Demolition HMG and Stryder M1T stopped qualifying and it sorted first among the rows updated 2026-12-09T19:31:56Z.
+- OPEN: the Brief 570 SQL (held until this lands); Overrun AR; the Brief 568 Step 1c pages; the Exo 2 build failure; reading Vercel status (gh not installed); the Update 1.3.0.1 post text; the other open items in the Brief 565 and 564 entries.
+
+---
+
 ## 2026-12-18 -- Brief 570 - Hardline PR crit multiplier 1.6 to 1.3: SQL for Justin to run (STAGED, NOT COMMITTED, SQL NOT RUN)
 
 - Status: staged on branch brief-570-hardline-crit (from main adcd3dfa), NOT committed. SQL files and HANDOFF only. DB reads SELECT only (vgtupaioekklyjupnpmp.supabase.co, 2026-12-18T14:31:33Z to 14:32:39Z). Plain GETs of cyberneticpunks.com 14:32:54Z to 14:32:57Z. No DB writes, no model calls, no cron triggers, no IndexNow. No fetch of x.com, bungie.net, youtube.com or callofduty.com.

@@ -32,6 +32,34 @@ export function receiptLabels(verifiedSource) {
   return { sourceClass: sourceClass, source: labels.source, check: labels.check };
 }
 
+// Brief 571 (2026-12-18): the claim is built from damage, so a row may carry the receipt only when its
+// source text covers damage. The covered part is the LEAD clause: the text up to the first sentence or
+// clause break (". " or "; "), which is where the named source lists what it gives. Damage named later
+// ("Not yet updated: damage ...", "damage unverified", "Other fields: ...") does not count. When the lead
+// clause gives a damage number, it must equal the row's damage. This keeps the claim and the label on
+// the same covered field.
+function leadClause(text) {
+  const t = typeof text === 'string' ? text.trim() : '';
+  const m = t.match(/\.\s|;\s/);
+  return m ? t.slice(0, m.index) : t;
+}
+
+export function receiptCoversClaim(row) {
+  if (!row || row.damage == null || !Number.isFinite(Number(row.damage))) return false;
+  const lead = leadClause(row.verified_source);
+  const m = lead.match(/\bdamage\b(?!\s+(?:unverified|falloff))(?:\s+(\d+(?:\.\d+)?))?/i);
+  if (!m) return false;
+  if (m[1] != null && Number(m[1]) !== Number(row.damage)) return false;
+  return true;
+}
+
+// The newest covered row from rows already ordered newest first; null when none qualifies (the panel then
+// shows its static fallback).
+export function pickReceiptRow(rows) {
+  for (const r of rows || []) if (r && r.name && r.verified_source && receiptCoversClaim(r)) return r;
+  return null;
+}
+
 // The receipt object the panel renders, from one weapon_stats row and its page slug (app/page.js getReceipt).
 export function buildReceipt(row, slug) {
   const labels = receiptLabels(row.verified_source);

@@ -6,7 +6,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { provenanceBadge } from './provenanceBadge.js';
+import { provenanceBadge, isHedgedSource, HEDGE_PATTERNS } from './provenanceBadge.js';
 
 function badge(src) { return provenanceBadge(true, src); }
 
@@ -92,4 +92,36 @@ test('unrecognized verified source -> safe generic, never the raw string', () =>
   const b = badge('some future provenance shape we did not anticipate');
   assert.equal(b.label, 'Verified');
   assert.equal(b.tier, 'verified');
+});
+
+// --- Brief 571: hedged source texts get the partial badge -------------------------------------------
+// Stored texts as read on 2026-12-18, plus Hardline PR after the planned (not run) 2026-12-18 SQL.
+const HEDGED_2026_12_18 = [
+  ['Stryder M1T', 'Bungie Update 1.3.0 patch notes (bungie.net, copy supplied by the site owner, 2026-12-08): damage 32. Other fields as last checked before 1.3.0 (earlier hand check by the site owner, S2 2026-08).'],
+  ['Demolition HMG', 'Bungie Update 1.3.0 patch notes (bungie.net, copy supplied by the site owner, 2026-12-08): damage 27 and precision_multiplier 1.45 (crit multiplier). Other fields as last checked before 1.3.0 (earlier hand check by the site owner, S2 2026-08).'],
+  ['Magnum MC', 'Bungie Update 1.3.0 patch notes (bungie.net, copy supplied by the site owner, 2026-12-08): damage 43 and fire_rate 110. Other fields as last checked before 1.3.0: Bungie Update 1.1.0 patch notes.'],
+  ['V22 Volt Thrower', 'Bungie Update 1.3.0 patch notes (bungie.net, operator-pasted copy, 2026-12-08): damage 15.4. Not in our fields yet: the 1.3.0 tracking, projectile speed, damage falloff end, and aim assist and magnetism falloff range changes. Other fields as last checked before 1.3.0: owner in-game visual verification (Justin), 2026-09-25.'],
+  ['Hardline PR (today)', 'range_meters 39 (falloff start at base range stat) per Bungie Update 1.1.9.2 patch notes (Steam, 2026-10-06). Other fields: owner in-game visual verification (Justin), S2 2026-08. hipfire_spread, aim_assist and recoil are pre-1.1.9.2 values that the patch changed in different units; unverified for 1.1.9.2.'],
+  ['Hardline PR (after the planned SQL)', 'Bungie Update 1.3.0 patch notes (bungie.net, copy supplied by the site owner, 2026-12-08): precision_multiplier 1.3 (crit multiplier); the 1.3.0 aim assist and error cone changes are not in our fields yet; range_meters 39 per Bungie Update 1.1.9.2 patch notes (Steam, 2026-10-06); hipfire_spread, aim_assist and recoil are values from before 1.1.9.2; other fields as last checked before 1.3.0 (earlier hand check by the site owner, S2 2026-08).'],
+];
+for (const [name, src] of HEDGED_2026_12_18) {
+  test('hedged: ' + name + ' -> Partially verified', () => {
+    assert.equal(isHedgedSource(src), true);
+    assert.deepEqual(badge(src), { label: 'Partially verified', tier: 'partial' });
+  });
+}
+
+test('unhedged texts keep their badge; "owner-verified" and "pre" inside a word never count', () => {
+  assert.deepEqual(badge('Bungie Update 1.1.0 patch notes'), { label: 'Verified · Bungie 1.1.0 patch notes', tier: 'verified' });
+  assert.deepEqual(badge('owner in-game visual verification (Justin), S2 2026-08'), { label: 'Owner-verified in-game (S2)', tier: 'verified' });
+  assert.deepEqual(badge('Bungie Update 1.1.5 patch notes (damage, precision_multiplier); other fields Update 1.1.0'), { label: 'Verified · Bungie 1.1.5 patch notes', tier: 'verified' });
+  assert.equal(isHedgedSource('In-game weapon inspect 2026-08-03 (owner-verified, re-confirmed)'), false);
+  assert.equal(isHedgedSource('compre-checked, spre-ad'), false);
+  assert.equal(isHedgedSource(''), false);
+  assert.equal(isHedgedSource(null), false);
+});
+
+test('the hedge list is the four phrases found in the 2026-12-18 data, and the badge wording is unchanged', () => {
+  assert.equal(HEDGE_PATTERNS.length, 4);
+  assert.deepEqual(badge('x unverified').label, 'Partially verified');
 });

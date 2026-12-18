@@ -23,7 +23,7 @@ import { entitySlugFor } from '@/lib/coverage';
 import AccountMenu from '@/components/AccountMenu';
 import HeroCrosshair from '@/components/network/HeroCrosshair';
 import ReceiptPanel from '@/components/network/ReceiptPanel';
-import { buildReceipt } from '@/lib/network/receiptLabel';
+import { buildReceipt, pickReceiptRow } from '@/lib/network/receiptLabel';
 import NetworkSubscribeForm from '@/components/network/NetworkSubscribeForm';
 import NetworkFooter from '@/components/network/NetworkFooter';
 import ViewTracker from '@/components/ViewTracker';
@@ -172,9 +172,10 @@ async function getReceipt() {
       .not('verified_source', 'is', null)
       .not('damage', 'is', null)
       .order('updated_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    var r = res && res.data;
+      .limit(100);
+    // Brief 571: the newest row whose source text covers damage (the field the claim is built from);
+    // rows whose source does not cover it are skipped. None qualifies -> null -> static fallback.
+    var r = pickReceiptRow(res && res.data);
     if (!r || !r.name || r.damage == null || !r.verified_source) return null;
     var slug = entitySlugFor('weapon', r.name);
     if (!slug) return null;

@@ -10,7 +10,8 @@
 // (#ffb400) for the lower-confidence "Partially verified" state.
 //
 // Classification ORDER MATTERS (most-specific first):
-//   1. contains "unverified"  -> Partially verified   (amber/dimmer -- some fields not yet checked)
+//   1. contains a hedging phrase (HEDGE_PATTERNS below: "unverified", "as last checked before",
+//      "not in our fields yet", "pre-") -> Partially verified   (amber/dimmer -- some fields not yet checked)
 //   2. contains "patch notes"/"patch" -> Verified - Bungie <patch> patch notes
 //   3. contains "in-game"/"inspect"/"owner"/"shell screen"/"confirmed in-game" -> Owner-verified in-game (S<n>)
 //   4. fallback -> "Verified" (generic, safe -- NEVER leaks the raw string)
@@ -30,6 +31,24 @@
 
 var SEP = '·'; // middot -- the house separator (see WeaponDetailClient hero line)
 
+// Brief 571 (2026-12-18): hedging phrases. A source text that says part of the row is NOT covered by
+// the source it names ("Other fields as last checked before 1.3.0", "Not in our fields yet",
+// "pre-1.1.9.2 values", "unverified") gets the partial badge, so the badge never claims more than the
+// text covers. These are the phrases found in the stored weapon_stats texts on 2026-12-18; add one
+// only with a test. "pre-" must start a word, so "owner-verified" style compounds never match.
+export var HEDGE_PATTERNS = [
+  /as last checked before/i,
+  /not in our fields yet/i,
+  /\bpre-/i,
+  /unverified/i,
+];
+
+export function isHedgedSource(verifiedSource) {
+  var s = String(verifiedSource || '');
+  for (var i = 0; i < HEDGE_PATTERNS.length; i++) if (HEDGE_PATTERNS[i].test(s)) return true;
+  return false;
+}
+
 // tier: 'verified' (full confidence) | 'partial' (some fields unverified). Drives the visual state.
 export function provenanceBadge(verified, verifiedSource) {
   if (verified !== true) return null;                 // honest-null: no badge unless the row is verified
@@ -37,8 +56,8 @@ export function provenanceBadge(verified, verifiedSource) {
   var lower = s.toLowerCase();
   if (!lower) return null;
 
-  // 1. Mixed/caveated -- at least one field is explicitly unverified. Distinct amber state.
-  if (lower.indexOf('unverified') !== -1) {
+  // 1. Mixed/caveated -- the text itself says some fields are not covered by the named source. Distinct amber state.
+  if (isHedgedSource(s)) {
     return { label: 'Partially verified', tier: 'partial' };
   }
 
