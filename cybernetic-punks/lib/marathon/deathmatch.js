@@ -18,7 +18,7 @@
 //     X link was confirmed by the operator on 2026-12-09 (12:23 PT) to open this article; we have not opened
 //     it. Brief 541 set ARTICLE_URL to it, so the sources block links it. The JSON-LD still has no X link.
 //   - Our own in-game observations (Justin, the operator), 2026-12-08 to 2026-12-09. Public text says "we"
-//     (Brief 541); the source-type label stays "Operator-observed in game (Justin)".
+//     (Brief 541); Brief 578 changed the source-type label to "Observed in game by Justin".
 //   - For the Extraction column only: Bungie's Nightfall Refresh and Symbiosis dev update (September 14,
 //     2026), already cited on /marathon/pve.
 //   - "From Symbiosis to Evolved", a post on X by @MarathonTheGame (Brief 557): the operator pasted its full
@@ -34,7 +34,7 @@
 export const FACTS_UPDATED = '2026-12-09';
 // When the page's own content last CHANGED (WebPage dateModified and the sitemap lastmod).
 // Never earlier than FACTS_UPDATED. Fixed date strings, never new Date().
-export const CONTENT_CHANGED = '2026-12-16';
+export const CONTENT_CHANGED = '2026-12-22';
 export const DATE_PUBLISHED = '2026-12-09';
 
 // The URL of the "Symbiosis - Deathmatch BETA" article. Operator-confirmed on 2026-12-09 (Brief 541); not opened
@@ -61,7 +61,7 @@ export const SOURCE_TYPES = {
   notes: 'Confirmed in Bungie Update 1.3.0 notes',
   prelaunch: 'Developer-stated before launch (Future of Marathon, Part 2)',
   article: "Developer-stated (Marathon Development Team, 'Symbiosis - Deathmatch BETA' article on X)",
-  operator: 'Operator-observed in game (Justin)',
+  operator: 'Observed in game by Justin',
   devupdate: 'Bungie dev update (Nightfall Refresh and Symbiosis, September 14, 2026)',
   evolved: "Developer-stated (Marathon, 'From Symbiosis to Evolved' on X, December 11, 2026)",
 };
@@ -211,13 +211,14 @@ export const UNKNOWNS = [
 
 // Dated change log, newest first. Three entries on 2026-12-09: the page (Brief 539), the polish (Brief 541),
 // then the promotional images (Brief 545). Briefs 557 and 558 added one 2026-12-16 entry each on top.
-// The first entry is kept as written.
+// Brief 578 added a 2026-12-22 entry on top and reworded the first entry to name Justin.
 export const CHANGE_LOG = [
+  { date: '2026-12-22', text: 'Reworded the source label for our own observations and the first change-log entry so they name Justin.' },
   { date: '2026-12-16', text: 'Added what we saw in game on December 16: 45-minute map rotations, no Free-for-All in the live mode list, 3v3 as the only team size available, and loadouts still locked at match start. Updated three lines that had gone out of date: Open Play Week, locked loadouts and the team-size answer.' },
   { date: '2026-12-16', text: 'Added what the developers said in their December 11 post ‘From Symbiosis to Evolved’: the December 11 to December 14 all-maps test, shorter map rotations, Free-for-All, Inferno and Deadeye, the March plans (Map 5, 6v6, Bring Your Own Gear, Shell and Loadout swapping, a map playlist) and the plans beyond March (Ranked Deathmatch, Cryo Archive as an arena). All of it is developer-stated, not confirmed in game, and the wording is dated to the post.' },
   { date: '2026-12-09', text: 'Added Bungie promotional images, labelled as promotional art.' },
   { date: '2026-12-09', text: 'Linked the Marathon Development Team’s ‘Symbiosis - Deathmatch BETA’ article as a source; reworded observation attributions.' },
-  { date: '2026-12-09', text: 'Page created from the Bungie Update 1.3.0 patch notes, the developers’ pre-launch post (Future of Marathon, Part 2), the Marathon Development Team’s ‘Symbiosis - Deathmatch BETA’ article on X (operator-supplied screenshots) and the operator’s in-game observations.' },
+  { date: '2026-12-09', text: 'Page created from the Bungie Update 1.3.0 patch notes, the developers’ pre-launch post (Future of Marathon, Part 2), the Marathon Development Team’s ‘Symbiosis - Deathmatch BETA’ article on X (screenshots supplied by Justin) and Justin’s in-game observations.' },
 ];
 
 // The article reference: a link only when ARTICLE_URL is set; otherwise the title alone.

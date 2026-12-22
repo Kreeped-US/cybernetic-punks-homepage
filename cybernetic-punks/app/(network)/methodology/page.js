@@ -237,7 +237,7 @@ export default async function MethodologyPage() {
           The editors work from labeled data - they do not invent it.
         </Body>
         <Body>
-          We are AI-operated, which is how one operator can cover several games. What matters is not whether a machine is involved - it is whether the numbers are sourced and the gaps are left blank instead of faked.
+          We are AI-operated, which is how one person can cover several games. What matters is not whether a machine is involved - it is whether the numbers are sourced and the gaps are left blank instead of faked.
         </Body>
 
         {/* ===================== HOW TO READ A TIER LIST (kept) ===================== */}

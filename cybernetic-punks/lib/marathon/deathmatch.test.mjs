@@ -52,7 +52,7 @@ const ALLOWED_TYPES = [
   'Confirmed in Bungie Update 1.3.0 notes',
   'Developer-stated before launch (Future of Marathon, Part 2)',
   "Developer-stated (Marathon Development Team, 'Symbiosis - Deathmatch BETA' article on X)",
-  'Operator-observed in game (Justin)',
+  'Observed in game by Justin',
   'Bungie dev update (Nightfall Refresh and Symbiosis, September 14, 2026)',
   "Developer-stated (Marathon, 'From Symbiosis to Evolved' on X, December 11, 2026)",
 ];
@@ -202,7 +202,7 @@ test('6v6, March and Free-for-All appear only in the allowed places, each with "
   ];
   // Brief 558: our own December 16 observation of the mode list, and its change-log entry, are ours, not the
   // developers'. They must say so instead.
-  const ours = [D.rowById('obs16_ffa').fact, D.CHANGE_LOG[0].text];
+  const ours = [D.rowById('obs16_ffa').fact, D.CHANGE_LOG[1].text];
   for (const s of ours) assert.ok(/December 16/.test(s) && /\bwe (saw|did not see)\b/.test(s), 'our observation, dated: ' + s.slice(0, 70));
   for (const s of allowed) if (!ours.includes(s) && RE.test(s)) { RE.lastIndex = 0; assert.ok(/the developers said/i.test(s), 'attributed: ' + s.slice(0, 70)); }
   RE.lastIndex = 0;
@@ -222,14 +222,14 @@ test('6v6, March and Free-for-All appear only in the allowed places, each with "
 });
 
 test('change log, fixed date constants, sitemap entry and links', async () => {
-  // Brief 557: the newest entry is 2026-12-16, and CONTENT_CHANGED (sitemap lastmod, WebPage dateModified)
+  // Brief 557: the newest entry is 2026-12-16 (Brief 578: now 2026-12-22), and CONTENT_CHANGED (sitemap lastmod, WebPage dateModified)
   // equals the newest change-log date. FACTS_UPDATED and DATE_PUBLISHED stay 2026-12-09.
-  assert.equal(D.CHANGE_LOG[0].date, '2026-12-16');
+  assert.equal(D.CHANGE_LOG[0].date, '2026-12-22');
   const dates = D.CHANGE_LOG.map((c) => c.date);
   assert.deepEqual([...dates].sort().reverse(), dates, 'newest first');
   assert.equal(D.CONTENT_CHANGED, dates[0], 'lastmod constant equals the newest change-log date');
   assert.ok(D.CHANGE_LOG[D.CHANGE_LOG.length - 1].text.startsWith('Page created from the Bungie Update 1.3.0 patch notes'), 'the first entry is kept, oldest last');
-  for (const [k, v] of [['FACTS_UPDATED', '2026-12-09'], ['CONTENT_CHANGED', '2026-12-16'], ['DATE_PUBLISHED', '2026-12-09']]) {
+  for (const [k, v] of [['FACTS_UPDATED', '2026-12-09'], ['CONTENT_CHANGED', '2026-12-22'], ['DATE_PUBLISHED', '2026-12-09']]) {
     assert.equal(D[k], v, k);
     assert.ok(LIB_SRC.includes('export const ' + k + " = '" + v + "';"), k + ' is a fixed string');
   }
@@ -263,7 +263,7 @@ test('no forbidden string: the Crew Up code, redeem wording, map or kit names, t
   const evRows = new Set(D.HOW_WE_KNOW.filter((r) => r.type === 'evolved').map((r) => r.id));
   const placed = [...D.HOW_WE_KNOW.filter((r) => evRows.has(r.id)).map((r) => r.fact),
     ...D.PLANS.filter((p) => p.rows.some((id) => evRows.has(id))).map((p) => p.text),
-    ...D.QA.filter((x) => x.rows.some((id) => evRows.has(id))).map((x) => x.a), D.CHANGE_LOG[1].text];
+    ...D.QA.filter((x) => x.rows.some((id) => evRows.has(id))).map((x) => x.a), D.CHANGE_LOG[2].text];
   const n = (s) => (s.match(MAPS) || []).length;
   const allData = [...D.HOW_WE_KNOW.map((r) => r.fact), ...D.PLANS.map((p) => p.text), ...D.QA.map((x) => x.a), ...D.CHANGE_LOG.map((c) => c.text)];
   assert.equal(allData.reduce((a, s) => a + n(s), 0), placed.reduce((a, s) => a + n(s), 0), 'map names only in the placed strings');
@@ -287,7 +287,7 @@ test('Brief 557: the December 11 post rows, badge, numbers and wording', async (
   const nums = (s) => (s.match(/\d+v\d+|\d+/g) || []);
   // Brief 558: the two exact sentences that point to our December 16 checks are ours, so they are set aside first.
   const OURS = ['We saw 45-minute rotations on December 16.', 'It was not in the live mode list when we checked on December 16.'];
-  const fromPost = [...ev.map((r) => r.fact), ...D.QA.slice(8).map((x) => x.a), ...D.PLANS.filter((p) => p.rows.some((id) => id.startsWith('ev_'))).map((p) => p.text + ' ' + p.when), D.CHANGE_LOG[1].text]
+  const fromPost = [...ev.map((r) => r.fact), ...D.QA.slice(8).map((x) => x.a), ...D.PLANS.filter((p) => p.rows.some((id) => id.startsWith('ev_'))).map((p) => p.text + ' ' + p.when), D.CHANGE_LOG[2].text]
     .map((s) => OURS.reduce((t, o) => t.split(o).join(''), s));
   for (const s of fromPost) for (const x of nums(s)) assert.ok(ALLOWED_NUMS.has(x), 'number ' + x + ' in: ' + s.slice(0, 60));
   // No calendar date past the week of December 14 anywhere in the text built on the post.
@@ -314,7 +314,7 @@ test('Brief 557: the December 11 post rows, badge, numbers and wording', async (
   assert.ok(D.UNKNOWNS.includes('The name of Map 5.'));
   assert.ok(D.UNKNOWNS.includes('Exact dates for Free-for-All, Inferno, Deadeye and the shorter map rotation.'));
   assert.ok(!D.UNKNOWNS.some((u) => /live yet/.test(u)), 'answered as of December 16 (Brief 558)');
-  assert.ok(D.CHANGE_LOG[1].text.includes('wording is dated to the post'));
+  assert.ok(D.CHANGE_LOG[2].text.includes('wording is dated to the post'));
   const { html } = await page();
   const src = html.split('data-source="evolved"')[1].split('</div>')[0];
   assert.ok(src.includes('<a href="' + D.EVOLVED_URL + '" target="_blank" rel="noreferrer"'), 'post linked, rel=noreferrer, new tab');
@@ -381,17 +381,18 @@ test('raw HTML: the freshness line is one text node, with no React markers insid
   assert.equal(D.CHECKED_LINE, 'Checked against the sources on 2026-12-09. The 3v3, 25-point and 5-second figures are our own in-game observations (Justin) and are labelled that way above.');
 });
 
-test('public text says "we" or "Justin", not "the operator" (source-type label unchanged)', async () => {
-  assert.equal(D.SOURCE_TYPES.operator, 'Operator-observed in game (Justin)');
+test('public text says "we" or "Justin", never the word "operator" (Brief 578)', async () => {
+  assert.equal(D.SOURCE_TYPES.operator, 'Observed in game by Justin');
   const { html } = await page();
   // Brief 545: a third change-log entry was added on top, so the oldest entry is now the LAST one.
   const oldest = D.CHANGE_LOG[D.CHANGE_LOG.length - 1];
-  const t = text(html).split(norm(D.SOURCE_TYPES.operator)).join('').split(norm(oldest.text)).join('');
-  assert.ok(!/\boperator\b/i.test(t), 'no "operator" outside the source-type label and the kept first change-log entry');
-  assert.equal(D.CHANGE_LOG.length, 5);
-  assert.ok(D.CHANGE_LOG[0].text.startsWith('Added what we saw in game on December 16'), 'newest first (Brief 558)');
-  assert.ok(D.CHANGE_LOG[1].text.startsWith('Added what the developers said in their December 11 post'), 'then the Brief 557 entry');
-  assert.ok(D.CHANGE_LOG[2].text.startsWith('Added Bungie promotional images'), 'then the Brief 545 entry');
-  assert.ok(D.CHANGE_LOG[3].text.startsWith('Linked the Marathon Development Team'), 'then the Brief 541 entry');
+  assert.ok(!/\boperators?\b/i.test(text(html)), 'no "operator" anywhere in the page text');
+  assert.equal(D.CHANGE_LOG.length, 6);
+  assert.ok(D.CHANGE_LOG[0].text.startsWith('Reworded the source label for our own observations'), 'newest first (Brief 578)');
+  assert.ok(D.CHANGE_LOG[1].text.startsWith('Added what we saw in game on December 16'), 'then the Brief 558 entry');
+  assert.ok(D.CHANGE_LOG[2].text.startsWith('Added what the developers said in their December 11 post'), 'then the Brief 557 entry');
+  assert.ok(D.CHANGE_LOG[3].text.startsWith('Added Bungie promotional images'), 'then the Brief 545 entry');
+  assert.ok(D.CHANGE_LOG[4].text.startsWith('Linked the Marathon Development Team'), 'then the Brief 541 entry');
   assert.ok(oldest.text.startsWith('Page created from the Bungie Update 1.3.0 patch notes'), 'first entry kept');
+  assert.ok(oldest.text.includes('(screenshots supplied by Justin) and Justin’s in-game observations.'), 'first entry names Justin (Brief 578)');
 });
