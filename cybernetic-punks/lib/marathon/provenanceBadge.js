@@ -6,12 +6,12 @@
 //
 // Mirrors the shape of components/game/GameArsenal.js `tier()` (a pure, order-sensitive classifier
 // over verified_source), but with Marathon's own "Verified" vocabulary instead of the pre-launch
-// "Attributed/Reworked" vocabulary. The visual layer reuses GameArsenal's site-wide honesty amber
-// (#ffb400) for the lower-confidence "Partially verified" state.
+// "Attributed/Reworked" vocabulary. The visual layer colours the lower-confidence "Partially verified"
+// state with the shared Mixed tier colour (components/network/confidenceTiers, Brief 579).
 //
 // Classification ORDER MATTERS (most-specific first):
 //   1. contains a hedging phrase (HEDGE_PATTERNS below: "unverified", "as last checked before",
-//      "not in our fields yet", "pre-") -> Partially verified   (amber/dimmer -- some fields not yet checked)
+//      "not in our fields yet", "pre-") -> Partially verified   (Mixed colour -- some fields not yet checked)
 //   2. contains "patch notes"/"patch" -> Verified - Bungie <patch> patch notes
 //   3. contains "in-game"/"inspect"/"owner"/"shell screen"/"confirmed in-game" -> Owner-verified in-game (S<n>)
 //   4. fallback -> "Verified" (generic, safe -- NEVER leaks the raw string)
@@ -56,7 +56,7 @@ export function provenanceBadge(verified, verifiedSource) {
   var lower = s.toLowerCase();
   if (!lower) return null;
 
-  // 1. Mixed/caveated -- the text itself says some fields are not covered by the named source. Distinct amber state.
+  // 1. Mixed/caveated -- the text itself says some fields are not covered by the named source. Distinct Mixed state.
   if (isHedgedSource(s)) {
     return { label: 'Partially verified', tier: 'partial' };
   }

@@ -9,15 +9,18 @@
 // serialized client-prop payload in the page HTML entirely -- not just out of the visible render.
 //
 // This is Marathon-scoped and is NOT the shared game template (components/game/GameArsenal.js) used
-// by bodycam/wardogs -- editing here cannot affect those. Visual mirrors the site honesty pattern:
-// the low-confidence "Partially verified" state uses GameArsenal's exact site-wide amber (#ffb400);
-// full "Verified" uses the site's confirmed green. Styling matches Marathon's existing status pills
-// (mono, 9px, uppercase) so it belongs on the page. Pure render, no state, no DB.
+// by bodycam/wardogs -- editing here cannot affect those. The "Partially verified" state is the
+// 'partial' tier, the mark the /methodology legend calls Mixed, so its colour is read from the shared
+// tier (CONFIDENCE_TIERS), not a constant of its own: the chip and the legend cannot drift apart
+// (Brief 579; it used GameArsenal's amber #ffb400 before). Full "Verified" keeps the site's confirmed
+// green. Styling matches Marathon's existing status pills (mono, 9px, uppercase) so it belongs on the
+// page. Pure render, no state, no DB.
 
 // The per-tier ICON comes from the SHARED confidence-tier source (components/network/confidenceTiers)
 // -- the SAME mark the /methodology legend explains, so the badge and its explanation can't drift.
-// It inherits the badge's text color (currentColor), so verified reads green and partial reads amber.
-import { TierIcon } from '@/components/network/confidenceTiers';
+// It inherits the badge's text color (currentColor), so verified reads green and partial reads the
+// Mixed colour.
+import { TierIcon, CONFIDENCE_TIERS } from '@/components/network/confidenceTiers';
 
 // One line by default. Below 414px the label may wrap to two lines so the chip fits its row on
 // phones (the longest label is about 296px); alignItems center keeps the icon centred on both
@@ -26,9 +29,16 @@ var CHIP_CSS =
   '.prov-chip{white-space:nowrap}' +
   '@media (max-width:413.98px){.prov-chip{white-space:normal}}';
 
+// '#rrggbb' -> 'rgba(r,g,b,a)', so the tint and border follow the shared colour at the same alphas.
+function rgba(hex, a) {
+  var n = parseInt(String(hex).slice(1), 16);
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+var MIXED = CONFIDENCE_TIERS.filter(function (t) { return t.key === 'partial'; })[0].color;
+
 var TONES = {
   verified: { fg: '#00ff88', bg: 'rgba(0,255,136,0.10)', bd: 'rgba(0,255,136,0.28)' },
-  partial:  { fg: '#ffb400', bg: 'rgba(255,180,0,0.10)', bd: 'rgba(255,180,0,0.30)' }, // GameArsenal amber
+  partial:  { fg: MIXED, bg: rgba(MIXED, 0.10), bd: rgba(MIXED, 0.30) }, // the shared Mixed tier colour
 };
 
 export default function ProvenanceBadge({ badge }) {
