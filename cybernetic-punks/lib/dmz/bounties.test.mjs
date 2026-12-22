@@ -271,8 +271,10 @@ test('observed Boss Board rewards: qualifiers, pointer in the dog tags group, no
   const dtStart = html.indexOf('aria-labelledby="dogtags"');
   assert.ok(html.slice(dtStart, html.indexOf('</section>', dtStart)).includes('data-boss-rewards-pointer'), 'pointer in the dog tags group');
   const obs = UPDATE_LOG.filter((u) => u.kind === 'observation');
-  assert.equal(obs.length, 1);
-  assert.ok(obs[0] === UPDATE_LOG[0] && obs[0].date <= CONTENT_CHANGED && !/\d|[$]/.test(obs[0].text));
+  // Brief 582: the 2026-12-22 wording entry (names Justin) sits on top of the Brief 188 entry.
+  assert.equal(obs.length, 2);
+  assert.ok(obs[0] === UPDATE_LOG[0] && obs[0].date === CONTENT_CHANGED && obs[1] === UPDATE_LOG[1] && obs[1].date <= CONTENT_CHANGED);
+  for (const o of obs) assert.ok(!/\d|[$]/.test(o.text), o.text);
   assert.equal(LAST_UPDATED, '2026-10-12');
   assert.ok(!html.includes('Checked against source on ' + obs[0].date) && !html.includes('Checked against source on <!-- -->' + obs[0].date));
 });
@@ -449,7 +451,7 @@ test('sitemap: explicit /dmz/bounties entry with the fixed CONTENT_CHANGED lastm
 // WebPage.dateModified). A wording change never moves the source-check date.
 test('two dates: CONTENT_CHANGED >= LAST_UPDATED; visible labels read LAST_UPDATED, dateModified reads CONTENT_CHANGED', () => {
   assert.equal(LAST_UPDATED, '2026-10-12');
-  assert.equal(CONTENT_CHANGED, '2026-10-28');
+  assert.equal(CONTENT_CHANGED, '2026-12-22');
   assert.ok(CONTENT_CHANGED >= LAST_UPDATED);
   assert.equal(LAST_UPDATED, CHECKS[0].date, 'LAST_UPDATED is the newest source-check entry');
   for (const u of UPDATE_LOG) assert.ok(u.kind === undefined || u.kind === 'observation', 'unknown log kind ' + u.kind);
@@ -489,4 +491,12 @@ test('internal links: FOB Bounty Leaderboard station and the DMZ footer point at
   const group = fob.reference.groups.find((g) => g.stations.includes(station));
   assert.equal(group.title, 'Available from the start');
   assert.ok(dmz.footer.links.explore.some((l) => l.href === '/dmz/bounties'));
+});
+
+// Brief 582: the pointer and the change log name Justin; the game noun "Operators" stays.
+test('no "site operator" or "operator observation" wording left on the page', () => {
+  const visible = html.replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'");
+  assert.ok(!/site operator|operator observation|\bthe operator\b/i.test(visible) && !/\boperator's/.test(visible), 'operator wording on the page');
+  assert.ok(!/\boperator\b/.test(visible), 'lowercase "operator" on the page');
+  assert.ok(BOSS_REWARDS_POINTER.text.startsWith('The Boss Board reward figures Justin saw in game, labeled as our own observation'));
 });

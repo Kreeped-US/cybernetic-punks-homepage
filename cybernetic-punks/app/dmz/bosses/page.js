@@ -390,7 +390,7 @@ export default function DmzBossesPage() {
         }
         top={<span className="bb-badge">Based on official posts, not yet verified in-game; boss entries, Lieutenant names and board rewards seen in game</span>}
         title={<span id="bb-h1">Boss Board</span>}
-        intro="Target dossiers for the bosses of Modern Warfare 4 DMZ: the Lieutenants you hunt through the Boss Board and the three Commanders named in Activision's Deep Dives. Every line is sourced to an official post, except the Lieutenant names and the Boss Board reward figures, which the site operator saw in game and which are labeled that way; the four boss entries were also seen in game by the site operator and are labeled that way; everything the posts do not state is marked UNPUBLISHED."
+        intro="Target dossiers for the bosses of Modern Warfare 4 DMZ: the Lieutenants you hunt through the Boss Board and the three Commanders named in Activision's Deep Dives. Every line is sourced to an official post, except the Lieutenant names and the Boss Board reward figures, which Justin saw in game and which are labeled that way; the four boss entries were also seen in game by Justin and are labeled that way; everything the posts do not state is marked UNPUBLISHED."
       >
         <p className="bb-checked hk-mono">{'Checked against source on ' + LAST_UPDATED}</p>
       </HubPageHeader>

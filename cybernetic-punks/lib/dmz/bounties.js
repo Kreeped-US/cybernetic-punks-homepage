@@ -34,8 +34,9 @@
 // to the observed Boss Board reward figures on /dmz/bosses (no figure on this page). CONTENT_CHANGED 2026-10-28
 // (Brief 210): the page layout and sections changed (topic groups, [n] source markers, a Sources list, the simulator
 // removed from the page); no fact, source or qualifier wording changed and no source was re-read.
+// CONTENT_CHANGED 2026-12-22 (Brief 582): the pointer and the change log name Justin; no source was re-read.
 export var LAST_UPDATED = '2026-10-12';
-export var CONTENT_CHANGED = '2026-10-28';
+export var CONTENT_CHANGED = '2026-12-22';
 
 export var PAGE_URL = 'https://cyberneticpunks.com/dmz/bounties';
 export var TITLE = 'DMZ Bounty System: Most Wanted & How to Pay Off a Bounty';
@@ -135,7 +136,8 @@ export var UNCONFIRMED_LIST = [
 // `adds` the new fact ids, `unconfirms` ids moved back to UNCONFIRMED_LIST (with the reason in the text),
 // `revises` facts or open items whose wording changed, `opens` brand-new UNCONFIRMED_LIST ids.
 export var UPDATE_LOG = [
-  { date: '2026-10-27', kind: 'observation', text: 'Reward wording now says that no amount is published in an official post, and the page points to the Boss Board reward figures the site operator saw in game, which are on the DMZ Bosses page. No source was re-read.' },
+  { date: '2026-12-22', kind: 'observation', text: 'Reworded the pointer to the Boss Board reward figures and this change log so they name Justin. No source was re-read.' },
+  { date: '2026-10-27', kind: 'observation', text: 'Reward wording now says that no amount is published in an official post, and the page points to the Boss Board reward figures Justin saw in game, which are on the DMZ Bosses page. No source was re-read.' },
   { date: '2026-10-12', text: 'Clarified whose Dog Tag a Hunter Exfils with to claim a Bounty (the Wanted player\'s).',
     revises: ['claim-bounty'] },
   { date: '2026-10-12', text: 'The graphic is now cited to its official @CallofDuty post on X (observed by Justin). The open item on the Intel circle now lists only what is unpublished (circle size and refresh interval at each Wanted level, and how many Wanted tiers change the size) and quotes both official descriptions side by side.',
@@ -155,7 +157,7 @@ export var VIDEO_EXAMPLE_NOTE = 'The video shows example dollar amounts on scree
 
 // Brief 188: the one pointer from this page to the Boss Board reward figures the operator saw in game. No figure
 // here: the figures live only on /dmz/bosses (REWARDS_SEEN in lib/dmz/bosses.js). Rendered outside BountyNet.
-export var BOSS_REWARDS_POINTER = { text: 'The Boss Board reward figures the site operator saw in game, labeled as an operator observation and not an official figure, are on the ', linkText: 'DMZ Bosses page', href: '/dmz/bosses' };
+export var BOSS_REWARDS_POINTER = { text: 'The Boss Board reward figures Justin saw in game, labeled as our own observation and not an official figure, are on the ', linkText: 'DMZ Bosses page', href: '/dmz/bosses' };
 
 // Visible FAQ (text only, no schema). Every answer restates a fact or an open question above.
 export var FAQ = [

@@ -474,7 +474,7 @@ export default async function DmzLanding() {
                       {rarities.map(function (r) { return <li key={r.label}><span>{r.label} <span className="hk-mono" style={{ fontSize: 12, marginLeft: 6 }}>{r.count}</span></span></li>; })}
                     </ul>
                   ) : null}
-                  <span className="hk-tag" style={{ marginBottom: 12 }}>Operator observation</span>
+                  <span className="hk-tag" style={{ marginBottom: 12 }}>Our own observation</span>
                   {keysHref ? <><br /><Link className="dmzh-more" href={keysHref}>DMZ Keys</Link></> : null}
                 </CutCard>
               ) : null}

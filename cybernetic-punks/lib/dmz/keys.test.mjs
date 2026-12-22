@@ -13,7 +13,7 @@ import { loadComponent, render } from '../games/jsxHarness.test-helper.mjs';
 
 const K = DMZ_ENTITIES.keys;
 const read = (f) => readFileSync(path.resolve(f), 'utf8');
-const SRC = 'Observed in-game by the site operator, 2026-10-27';
+const SRC = 'Observed in-game by Justin, 2026-10-27';
 // A row as the table holds it today: no rarity column at all (the key is absent, not null).
 const NO_COL = { name: "Doctor's Office", slug: 'doctors-office', verified: true, verified_source: SRC, location: null, unlocks: null, map_region: null };
 const RARE = Object.assign({}, NO_COL, { rarity: 'Rare' });

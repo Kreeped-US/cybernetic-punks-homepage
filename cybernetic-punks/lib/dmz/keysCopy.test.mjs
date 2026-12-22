@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { DMZ_ENTITIES } from './entities.js';
 
 const K = DMZ_ENTITIES.keys;
-const SRC = 'Observed in-game by the site operator, 2026-10-27';
+const SRC = 'Observed in-game by Justin, 2026-10-27';
 const NAMES = [
   ['Militia Arms Depot', 'Rare'], ['Police Station Armory', 'Uncommon'], ['Utility Maintenance Storage', 'Rare'], ['Rail Depot Storage', 'Rare'],
   ['Commandant Office', 'Epic'], ['Hoesik Supply Room', 'Epic'], ["Roze's Highrise Armory", 'Legendary'], ['Prison Encampment Storage', 'Rare'],
@@ -74,4 +74,20 @@ test('unchanged: data-aware location / rewards wording; hub description within 1
   assert.equal(d, 'DMZ keys listed by name and rarity label, as observed in game. Each entry is marked verified or unconfirmed.');
   assert.ok(d.length <= 160);
   assert.deepEqual(NAMES.map(([n, x]) => K.hubCardNote(row(n, x))), NAMES.map(([, x]) => x));
+});
+
+// Brief 582: the stored key source now names Justin instead of "the site operator". The two readers of that text
+// classify it the same way before and after: the detail badge (verifiedBadgeLabel, /in.?game/) and the hub line
+// ("as observed in game", /observed in.?game/).
+import { verifiedBadgeLabel } from '../verification.js';
+const OLD_SRC = 'Observed in-game by the site operator, 2026-10-27';
+test('the reworded key source keeps the same badge and hub copy', () => {
+  assert.equal(SRC, OLD_SRC.replace('the site operator', 'Justin'));
+  assert.equal(verifiedBadgeLabel(SRC), 'Verified in-game');
+  assert.equal(verifiedBadgeLabel(SRC), verifiedBadgeLabel(OLD_SRC));
+  const rowsNew = NAMES.map(([n, r]) => row(n, r));
+  const rowsOld = NAMES.map(([n, r]) => row(n, r, { verified_source: OLD_SRC }));
+  assert.equal(K.hubDescFor(rowsNew), K.hubDescFor(rowsOld));
+  assert.ok(K.hubDescFor(rowsNew).includes(', as observed in game'));
+  assert.ok(!/\boperator\b/i.test(SRC));
 });

@@ -168,7 +168,7 @@ test('images: Colossus and Tank on poster and dossier, whole in the 4:3 slot, cr
 test('Lieutenants seen in game: exactly the nine, labeled, roster-only, unpaired, not the full roster', () => {
   assert.deepEqual(LT_SEEN.names.map((n) => n.name), SEEN_NINE);
   for (const n of LT_SEEN.names) assert.deepEqual(Object.keys(n).sort(), ['id', 'name'], 'names only: ' + n.name);
-  assert.match(LT_SEEN.label, /^Seen in game \(operator observation, not in an official post\)$/);
+  assert.match(LT_SEEN.label, /^Seen in game \(our own observation, not in an official post\)$/);
   assert.match(LT_SEEN.note, /may be incomplete/);
   assert.ok(!/\d/.test(LT_SEEN.label + LT_SEEN.note), 'no digits');
   // The roster lives in the Lieutenants dossier, once; each name is one figcaption with its image.
@@ -190,7 +190,7 @@ test('Lieutenants seen in game: exactly the nine, labeled, roster-only, unpaired
   // The corrected copy: the hero says the names are the exception to "official post", and the open item says the
   // Deep Dives still name none.
   // Brief 188: the observed Boss Board reward figures are the second exception, named in the same sentence.
-  assert.ok(dec(html).includes('Every line is sourced to an official post, except the Lieutenant names and the Boss Board reward figures, which the site operator saw in game and which are labeled that way'));
+  assert.ok(dec(html).includes('Every line is sourced to an official post, except the Lieutenant names and the Boss Board reward figures, which Justin saw in game and which are labeled that way'));
   assert.match(UNPUBLISHED.find((u) => u.id === 'lt-names').text, /neither Deep Dive names any/);
   assert.ok(UNPUBLISHED.some((u) => u.id === 'lt-count'), 'the count stays open: nine is not the full roster');
   const obs = UPDATE_LOG.find((u) => u.kind === 'observation' && /on or before this date/.test(u.text));
@@ -217,11 +217,11 @@ test('Lieutenant spelling: Jang-Ui shown, id and image files unchanged, dated co
 // sourced reward facts, with each figure inside a data-observed-value element and nowhere else on the page.
 test('Boss Board rewards seen in game: exact items, labeled, figures only inside data-observed-value', () => {
   assert.deepEqual(REWARDS_SEEN, {
-    label: 'Seen in game (operator observation, not an official figure)',
+    label: 'Seen in game (our own observation, not an official figure)',
     observed_date: '2026-10-23',
     platforms: ['Xbox Series X', 'PC'],
     build: null,
-    paid: 'Paid once per boss (operator observation)',
+    paid: 'Paid once per boss (our own observation)',
     items: [
       { id: 'lieutenants', what: 'Each Lieutenant card', value: '$10,000', unit: null },
       { id: 'commanders', what: 'Deathstalker and Tank cards', value: '$50,000', unit: null },
@@ -247,7 +247,7 @@ test('Boss Board rewards seen in game: exact items, labeled, figures only inside
   assert.ok(text.startsWith('OBSERVED' + REWARDS_SEEN.label));
   assert.ok(text.includes('Each Lieutenant card showed REWARD $10,000.'));
   assert.ok(text.includes('Deathstalker and Tank cards showed REWARD $50,000.'));
-  assert.ok(text.includes('Paid once per boss (operator observation).'));
+  assert.ok(text.includes('Paid once per boss (our own observation).'));
   assert.ok(text.includes('The Colossus card showed CLAIMED, with no amount.'));
   assert.ok(text.includes('Seen on 2026-10-23, on Xbox Series X and PC; build not recorded.'));
   // Each figure is inside a data-observed-value element; no amount anywhere else on the page.
@@ -283,8 +283,8 @@ test('boss entries seen in game: one data-seen line per dossier from BOSSES_SEEN
     const x = bossSeen(id);
     const art = html.slice(html.indexOf('<article id="' + id + '"'), html.indexOf('</article>', html.indexOf('<article id="' + id + '"')));
     assert.ok(art.includes('<p class="bb-sline" data-seen="' + id + '"><span class="bb-seen">OBSERVED</span>'), 'in its own dossier, OBSERVED chip: ' + id);
-    assert.ok(t.startsWith('OBSERVEDSeen in game: ') && t.endsWith('. Operator observation, not an official post.'), t);
-    assert.ok(t.includes(' by the site operator on ' + x.date + ' (' + x.platforms + '; build not recorded)'), 'date and platforms from the data: ' + t);
+    assert.ok(t.startsWith('OBSERVEDSeen in game: ') && t.endsWith('. Our own observation, not an official post.'), t);
+    assert.ok(t.includes(' by Justin on ' + x.date + ' (' + x.platforms + '; build not recorded)'), 'date and platforms from the data: ' + t);
     assert.ok(!/build (?!not recorded)/.test(t), 'a build stated: ' + t);
     assert.ok(!/DMZ Cash|[$]|\bconfirmed\b|official figure/i.test(t), t);
     assert.ok(t.includes(id === 'lieutenants' ? 'Lieutenants met in matches' : ': met in a match'), t);
@@ -309,9 +309,10 @@ test('boss entries seen in game: one data-seen line per dossier from BOSSES_SEEN
     assert.ok(!/aria-hidden="true">(SEEN IN GAME|UNPUBLISHED)/.test(poster), d.id);
   }
   // The intro keeps its sentence and adds the four entries; the log records the change as an observation.
-  assert.ok(dec(html).includes('which the site operator saw in game and which are labeled that way; the four boss entries were also seen in game by the site operator and are labeled that way; everything the posts do not state is marked UNPUBLISHED.'));
-  const log = UPDATE_LOG[0];
-  assert.ok(log.date === '2026-10-28' && log.date === CONTENT_CHANGED && log.kind === 'observation' && !/\d/.test(log.text) && /not an official post/.test(log.text), log.text);
+  assert.ok(dec(html).includes('which Justin saw in game and which are labeled that way; the four boss entries were also seen in game by Justin and are labeled that way; everything the posts do not state is marked UNPUBLISHED.'));
+  // Brief 582: the 2026-12-22 wording entry is now on top, so the Brief 215 entry is the second.
+  const log = UPDATE_LOG[1];
+  assert.ok(log.date === '2026-10-28' && log.kind === 'observation' && !/\d/.test(log.text) && /not an official post/.test(log.text), log.text);
   // The observation turns no fact into an observation and resolves no open item.
   assert.equal(FACTS.length, 27);
   assert.equal(UNPUBLISHED.length, 11);
@@ -351,7 +352,7 @@ test('SEO: title, description, canonical, JSON-LD WebPage + ItemList + Breadcrum
 // WebPage.dateModified). A wording change never moves the source-check date.
 test('two dates: CONTENT_CHANGED >= LAST_UPDATED; visible label reads LAST_UPDATED, dateModified and sitemap read CONTENT_CHANGED', () => {
   assert.equal(LAST_UPDATED, '2026-10-12');
-  assert.equal(CONTENT_CHANGED, '2026-10-28');
+  assert.equal(CONTENT_CHANGED, '2026-12-22');
   assert.ok(CONTENT_CHANGED >= LAST_UPDATED);
   // The newest Deep Dive check sets LAST_UPDATED; an in-game observation entry (Brief 172) does not move it.
   assert.equal(LAST_UPDATED, UPDATE_LOG.find((u) => u.kind !== 'observation').date, 'LAST_UPDATED is the newest source-check entry');
@@ -397,4 +398,14 @@ test('hub link and auto-linker phrases for /dmz/bosses', () => {
   const body = '**The Boss Board**\n\nColossus roams.\n\nThe Boss Board and Deathstalker.';
   assert.deepEqual(links(body, 'some-article'), ['Colossus']);
   assert.deepEqual(links(body, 'dmz-bosses'), []);
+});
+
+// Brief 582: the page names Justin or says "our own observation"; the word "operator" for him is gone. The game noun
+// "Operators" (the player characters) stays where the sources use it.
+test('no "site operator" or "operator observation" wording left on the page', () => {
+  const visible = dec(html.replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' '));
+  assert.ok(!/site operator|operator observation|\bthe operator\b/i.test(visible) && !/\boperator's/.test(visible), 'operator wording on the page');
+  assert.ok(!/\boperator\b/.test(visible), 'lowercase "operator" on the page');
+  assert.ok(visible.includes('by Justin on 2026-10-23'));
+  assert.ok(UPDATE_LOG[0].date === '2026-12-22' && UPDATE_LOG[0].date === CONTENT_CHANGED && UPDATE_LOG[0].kind === 'observation' && !/\d/.test(UPDATE_LOG[0].text));
 });

@@ -22,13 +22,14 @@ import { entityImageSet } from './entityImage.js';
 // and it moves only when a Deep Dive is actually re-read. UPDATE_LOG is the visible change log; an entry with
 // kind: 'observation' records an in-game observation by the operator, not a re-read of the posts, so it does
 // not move LAST_UPDATED (Brief 172). CONTENT_CHANGED = the date the page's own content last changed
-// (2026-10-28: the four boss entries seen in game, Brief 215, with no Deep Dive re-read; before that 2026-10-27:
+// (2026-12-22: the seen-in-game labels, the intro and the change log name Justin or say our own observation,
+// Brief 582, no Deep Dive re-read; before that 2026-10-28: the four boss entries seen in game, Brief 215, with no Deep Dive re-read; before that 2026-10-27:
 // the Tank image, Brief 171, the Lieutenant names and images, Brief 172, the Colossus image,
 // Brief 173, and the observed Boss Board reward figures, Brief 188, with no Deep Dive
 // re-read; before that 2026-10-23, the hero badge lost its "Pre-launch:" prefix, Brief 122). The sitemap lastmod
 // and WebPage.dateModified read CONTENT_CHANGED. Never earlier than LAST_UPDATED.
 export var LAST_UPDATED = '2026-10-12';
-export var CONTENT_CHANGED = '2026-10-28';
+export var CONTENT_CHANGED = '2026-12-22';
 
 export var PAGE_URL = 'https://cyberneticpunks.com/dmz/bosses';
 export var TITLE = 'DMZ Bosses: Boss Board, Commanders & Lieutenants';
@@ -69,7 +70,7 @@ export function bossImageAlt(dossier) {
 // implied. Not the full roster: the Deep Dives do not say how many Lieutenants there are (UNPUBLISHED lt-count).
 // Each has an image (public/images/DMZ/bosses/<id>-<width>.webp, same converter and credit as the Commanders).
 export var LT_SEEN = {
-  label: 'Seen in game (operator observation, not in an official post)',
+  label: 'Seen in game (our own observation, not in an official post)',
   note: 'Nine seen so far. The list may be incomplete: the Deep Dives do not say how many Lieutenants there are.',
   credit: 'Lieutenant images: Call of Duty: Modern Warfare 4',
   rosterSizes: '(max-width: 420px) calc(33vw - 30px), 120px',
@@ -96,11 +97,11 @@ export var LT_SEEN = {
 // Not published: card counters, card states, bank or level numbers, Swap Intel, and any Dog Tag payout or other
 // mechanic. The Colossus card showed CLAIMED and no amount, so no Colossus amount is given.
 export var REWARDS_SEEN = {
-  label: 'Seen in game (operator observation, not an official figure)',
+  label: 'Seen in game (our own observation, not an official figure)',
   observed_date: '2026-10-23',
   platforms: ['Xbox Series X', 'PC'],
   build: null,
-  paid: 'Paid once per boss (operator observation)',
+  paid: 'Paid once per boss (our own observation)',
   items: [
     { id: 'lieutenants', what: 'Each Lieutenant card', value: '$10,000', unit: null },
     { id: 'commanders', what: 'Deathstalker and Tank cards', value: '$50,000', unit: null },
@@ -131,7 +132,7 @@ export function bossSeen(id) {
 export function bossSeenLine(seen) {
   var what = seen.id === 'lieutenants' ? 'Lieutenants met in matches' : 'met in a match';
   var build = seen.build ? 'build ' + seen.build : 'build not recorded';
-  return 'Seen in game: ' + what + ' by the site operator on ' + seen.date + ' (' + seen.platforms + '; ' + build + '). Operator observation, not an official post.';
+  return 'Seen in game: ' + what + ' by Justin on ' + seen.date + ' (' + seen.platforms + '; ' + build + '). Our own observation, not an official post.';
 }
 
 export function lieutenantImageSet(lt, sizes) {
@@ -198,8 +199,8 @@ export var UNPUBLISHED = [
   { id: 'exact-locations', text: 'Exact locations or patrol routes of any boss.' },
   { id: 'spawn-rules', text: 'When and where bosses spawn.' },
   { id: 'loot-tables', text: 'Full loot tables for any boss.' },
-  { id: 'reward-amounts', text: 'How much DMZ Cash any boss pays, in an official post, and what the undisclosed rewards are. The board reward figures on this page were seen in game by the site operator.' },
-  { id: 'lt-names', text: 'The names of the Lieutenants: neither Deep Dive names any. The nine in the Lieutenants dossier were seen in game by the site operator.' },
+  { id: 'reward-amounts', text: 'How much DMZ Cash any boss pays, in an official post, and what the undisclosed rewards are. The board reward figures on this page were seen in game by Justin.' },
+  { id: 'lt-names', text: 'The names of the Lieutenants: neither Deep Dive names any. The nine in the Lieutenants dossier were seen in game by Justin.' },
   { id: 'lt-count', text: 'How many Lieutenants there are, and how many can be active at once.' },
   { id: 'cmd-full-list', text: 'Whether the three named Commanders are all of them: Part 2 says Commanders include them.' },
   { id: 'tier-ranking', text: 'Whether Commanders and Lieutenants rank above or below each other: neither post says.' },
@@ -265,10 +266,11 @@ export var DOSSIERS = [
 
 // Visible change log, newest first.
 export var UPDATE_LOG = [
-  { date: '2026-10-28', kind: 'observation', text: 'Added a seen-in-game line to each target dossier: the site operator reports meeting Colossus, Deathstalker, Tank and Lieutenants in matches on Xbox Series X and PC, in the same play session in which the Boss Board figures were seen; build not recorded. The lines are an operator observation, not an official post, and add no detail beyond the bosses being in the game.' },
-  { date: '2026-10-27', kind: 'observation', text: 'Added the Boss Board reward figures the site operator saw on the in-game board cards, for the Lieutenants and for two Commanders, with the operator\'s note that the board reward is paid once per boss. They are an operator observation, not an official figure; no official post gives an amount.' },
-  { date: '2026-10-27', kind: 'observation', text: 'Correction: one Lieutenant name in the dossier had a lowercase letter where the game shows a capital. The spelling now matches the game, as the site operator saw it on the Boss Board and on a key named after that Lieutenant.' },
-  { date: '2026-10-27', kind: 'observation', text: 'Correction: the page said the Lieutenants\' names were not published. They are still not in either Deep Dive, but the site operator saw nine Lieutenants in game on or before this date. Their names and images are now in the Lieutenants dossier, labeled as an operator observation and not an official post. The list may be incomplete.' },
+  { date: '2026-12-22', kind: 'observation', text: 'Reworded the seen-in-game labels, the intro and this change log so they name Justin or say our own observation, not an official post. No source was re-read.' },
+  { date: '2026-10-28', kind: 'observation', text: 'Added a seen-in-game line to each target dossier: Justin reports meeting Colossus, Deathstalker, Tank and Lieutenants in matches on Xbox Series X and PC, in the same play session in which the Boss Board figures were seen; build not recorded. The lines are our own observation, not an official post, and add no detail beyond the bosses being in the game.' },
+  { date: '2026-10-27', kind: 'observation', text: 'Added the Boss Board reward figures Justin saw on the in-game board cards, for the Lieutenants and for two Commanders, with Justin\'s note that the board reward is paid once per boss. They are our own observation, not an official figure; no official post gives an amount.' },
+  { date: '2026-10-27', kind: 'observation', text: 'Correction: one Lieutenant name in the dossier had a lowercase letter where the game shows a capital. The spelling now matches the game, as Justin saw it on the Boss Board and on a key named after that Lieutenant.' },
+  { date: '2026-10-27', kind: 'observation', text: 'Correction: the page said the Lieutenants\' names were not published. They are still not in either Deep Dive, but Justin saw nine Lieutenants in game on or before this date. Their names and images are now in the Lieutenants dossier, labeled as our own observation and not an official post. The list may be incomplete.' },
   { date: '2026-10-12', text: 'Page published from Activision\'s Deep Dive Part 1 (Oct 5) and Part 2 (Oct 9): the Boss Board, the Lieutenants rules and the three named Commanders. Lieutenant names and every boss number the posts do not state are marked UNPUBLISHED.' },
 ];
 
