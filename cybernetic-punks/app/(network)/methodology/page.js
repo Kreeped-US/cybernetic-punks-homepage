@@ -51,6 +51,10 @@ function tier(key) { return CONFIDENCE_TIERS.find(function (t) { return t.key ==
 // Appended to the Verified legend line on THIS page only, and only while a Part 1 card is shown.
 var VERIFIED_PRERELEASE_ADDENDUM = ' It also covers a fact named in an official pre-release source, which is labelled pre-release on its page.';
 
+// Appended to the Mixed legend line on THIS page only (Brief 575). The weapon and shell pages label this
+// tier with its own badge text (lib/marathon/provenanceBadge.js, tier 'partial'), so the legend names it.
+var MIXED_ENTITY_ADDENDUM = ' On a weapon or shell page this mark reads "Partially verified". It covers two cases: a field still pending (not in our fields yet), or a field last checked before a more recent patch, which may be out of date.';
+
 // LIVE example receipts. Each returns a card object or null (missing/unqualified -> card hidden).
 // Read-only, fail-open: any thrown/empty query drops that card, never a stale claim.
 async function getReceiptCards() {
@@ -256,6 +260,7 @@ export default async function MethodologyPage() {
             // article badge tooltip on every game, so it is not edited): once a Part 1 (pre-release)
             // row backs a Verified card here, say that Verified also covers that kind of source.
             var desc = t.key === 'verified' && part1Live ? t.desc + VERIFIED_PRERELEASE_ADDENDUM : t.desc;
+            if (t.key === 'partial') desc = t.desc + MIXED_ENTITY_ADDENDUM;
             return (
               <div className="m-row" key={t.key} style={{ '--c': t.color }}>
                 <div><Badge tierKey={t.key} /></div>
