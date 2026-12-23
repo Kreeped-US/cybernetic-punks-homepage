@@ -7,6 +7,37 @@ Newest entries on top.
 
 ---
 
+## 2026-12-22 -- Brief 588 - Optic-zoom Range notice on the Magnum MC and M77 Assault Rifle weapon pages, plus the record of Brief 587 (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-588-optic-range-notice (from main cf34596e), NOT committed. No DB writes, no model calls, no cron triggers, no IndexNow. No fetch of x.com, bungie.net, youtube.com or callofduty.com. NEXUS draft 8186f39a, lib/marathon/provenanceBadge.js, weapon_stats and every verified_source text not touched.
+- Brief 586 is COMMITTED: commit cf34596edcff588cff6e81e19d1e975cd1b80b77 on origin/main (commit time 2026-12-22 14:30:17 -08:00; main and origin/main agree), branch brief-586-handoff-dmz-record deleted. Its entry below still reads STAGED because committed entries are not edited.
+- Brief 587 (read-only, 2026-12-22T22:34Z to 22:48Z, HEAD cf34596e, dpl_51chifbm1bWAudmnmyNmLj3DbxjX): the Update 1.3.0.1 post (Justin's paste, our own paraphrase, not copied anywhere) checked against the site, the DB and the repo.
+  - The site contradicts nothing in 1.3.0.1.
+  - Deathmatch: the 45-minute map rotation on /marathon/modes/deathmatch (the December 11 post, and what we saw on December 16) is supported by the page and now confirmed by the 1.3.0.1 notes. The spacebar leave fix is not mentioned on the site.
+  - Night Marsh: "roughly every 90 minutes" on /marathon/maps/night-marsh (and in game_maps.summary) left unchanged; the 1.3.0.1 source is silent on Night Marsh.
+  - /marathon/pve: "three runs" in a Run Series against the post's 6+ runs and 2 Challenge completions in one series for top-tier drops is noted as a tension, not a contradiction. No change.
+  - Silent on the site: Compiler Ganglion drop rates (the Cryo Archive guide and game_bosses row 6 only list it as a drop), Maverick Schema, Play Nice, Perfect Consumer, Flame Test.
+  - No public page mentions 1.3.0.1 (0 of 658 sitemap and extra URLs, 22:34:53Z to 22:36:03Z). In the DB it appears only in the unpublished draft and in coverage_shadow row 116.
+  - Range and optics: the post names the KKV, Magnum and M77 with no variants and no numbers. weapon_stats has KKV-9SD (range_rating null, so its page shows no Range label), Magnum MC (Range Mid) and M77 Assault Rifle (Range Flex); unique_weapons has M77 Omnipositor (base M77, Range Flex from the base, built-in flip scope). No page said optic zoom changes Range. range_meters and zoom are stored but not rendered.
+  - The 13 Update 1.3.0 notices are all active, since 2026-12-09, unchanged.
+  - The /dmz/keys hub lastmod in sitemap-dmz.xml moved to 2026-12-22T14:01:51-08:00 (22:46:38Z, HIT, age 707). This closes the Brief 585 open item.
+  - NEXUS draft 8186f39a ("Marathon Update 1.3.0.1: Cryo Archive Economy Shift", created 2026-12-15T19:01:28Z) is unpublished, not rejected, and was not touched. It reports the patch items correctly but names the KKV-9SD, Magnum MC and M77 Assault Rifle where the post names no variants, and adds claims the post does not cover (Tick Queen detail, the Expedition launch, stat numbers from our tables, a Triage solo and squad split that meta_tiers does not hold). Planning-side recommendation: do not approve it. The decision is Justin's.
+- Brief 588 Step 1 (read, 2026-12-23T00:20Z to 00:21Z UTC, still 2026-12-22 Pacific):
+  - The existing mechanism is lib/marathon/updateNotices.js plus components/marathon/UpdateNotice.js, wired on the weapon page by app/marathon/weapons/[slug]/page.js (server) into WeaponDetailClient.js above Combat Stats. It is built for 1.3.0 only: a fixed 1.3.0 lead, a 1.3.0 source link, a footer, and tests that pin exactly 13 keys of patch 1.3.0 with notes quotes from the 1.3.0 file. So the new notice is a separate export in the same file, with its own small component in the same style.
+  - Dates: the weapon page JSON-LD dateModified comes from meta_tiers.updated_at, else the newest article date (2026-12-15T19:01:26.017Z on all three pages read). The sitemap lastmod comes from weapon_stats.updated_at (sitemap-marathon-entities.xml: Magnum MC 2026-12-11T09:15:09-08:00, M77 Assault Rifle 2026-12-09T11:31:56-08:00, KKV-9SD 2026-08-20). A code-only notice moves neither, by the page's own convention; no new date rule added.
+  - Live: /marathon/weapons/kkv-9sd has 0 Range labels; magnum-mc, m77-assault-rifle and /marathon/uniques/m77-omnipositor have 1 each. None has a notice today.
+- Brief 588 Step 2 (the change):
+  - lib/marathon/updateNotices.js: new RANGE_OPTIC_NOTICE (patch 1.3.0.1, since 2026-12-22, active, keys /marathon/weapons/magnum-mc and /marathon/weapons/m77-assault-rifle, the agreed text unchanged) and findRangeOpticNotice. UPDATE_NOTICES is unchanged.
+  - components/marathon/RangeOpticNotice.js (new): label "UPDATE NOTE, DECEMBER 22, 2026" and the text. No link (no agreed URL for the 1.3.0.1 notes, and bungie.net is not fetched), no structured data, no badge.
+  - app/marathon/weapons/[slug]/page.js and WeaponDetailClient.js: a rangeNotice prop, rendered under the 1.3.0 notice slot and above Combat Stats. The badge call is unchanged.
+  - The KKV-9SD page gets no notice (no Range label). The M77 Omnipositor unique page is excluded.
+  - lib/marathon/rangeOpticNotice.test.mjs (new, 7 tests): the config and the exact text; the notice only on the two keys (not KKV-9SD, other weapons or the Omnipositor) and no 1.3.0 notice on them; render and inactive; the weapon page with the real badge component, where the notice sits above Combat Stats, the badge is the same with and without it, and only the notice block differs; provenanceBadge output for both rows equals the HEAD value (sha256 ce7230435fc78b3952030ba9c9670d8a43d4507a881c398f51476632e7ad9f1a, "Partially verified", tier partial); no four-part version number other than 1.3.0.1 in the page code or the rendered page, and 1.3.0.1 in no other app, components or lib source file; no date or JSON-LD line in the wiring.
+  - lib/marathon/gridMin.test.mjs: the WeaponDetailClient grid pin moved from line 357 to 359 (the two added lines), with a note, as Brief 529 did for builds.
+- Tests and build, with the no-write preload: full suite 1854 tests, 1853 pass, 0 fail, 1 skipped (the 1.3.0 noteQuote check in updateNotices.test.mjs: it looks for the notes file on the Desktop itself, and the file is now in the Desktop folder CNP Related; not changed in this brief), 0 BLOCKED writes; local next build exit 0, 1 BLOCKED write, the known POST /rest/v1/steam_snapshots.
+- OPEN (unchanged): the IndexNow decision for the 13 POI pages (Justin); the NEXUS draft decision (Justin); the Wardogs raw verified_source text in page data; the /about bio "solo operator"; the OBSERVED_MARK caption, the /editors meta description and the editorCore prompt; the Brief 575 items. New: whether the Night Marsh 90-minute line and the /marathon/pve three-run wording need a later look. Planning decides.
+
+---
+
 ## 2026-12-22 -- Brief 586 - Record of the DMZ operator-wording work (Briefs 582 to 585) and the two DMZ SQL runs (STAGED, NOT COMMITTED)
 
 - Status: HANDOFF only, staged on branch brief-586-handoff-dmz-record (from main 699cc6e5), NOT committed. No DB access, no IndexNow, no model calls in this brief.

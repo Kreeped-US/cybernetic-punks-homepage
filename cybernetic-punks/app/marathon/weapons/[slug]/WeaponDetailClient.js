@@ -54,7 +54,7 @@ function timeAgo(dateStr) {
 }
 
 export default function WeaponDetailClient({
-  weapon, provenance, weaponName, slug, metaTier, uniques, dexterPicks, articles, otherWeapons, faqItems, updateNotice,
+  weapon, provenance, weaponName, slug, metaTier, uniques, dexterPicks, articles, otherWeapons, faqItems, updateNotice, rangeNotice,
 }) {
   var color = TYPE_COLORS[weapon.weapon_type] || '#00d4ff';
   var imgSrc = weapon.image_filename ? '/images/weapons/' + weapon.image_filename : null;
@@ -191,6 +191,8 @@ export default function WeaponDetailClient({
 
         {/* Brief 548: dated Update 1.3.0 notice, rendered on the server and passed in (null for most weapons). */}
         {updateNotice ? <div style={{ paddingTop: 28 }}>{updateNotice}</div> : null}
+        {/* Brief 588: dated Update 1.3.0.1 Range notice, server-rendered and passed in (Magnum MC and M77 Assault Rifle only). */}
+        {rangeNotice ? <div style={{ paddingTop: 28 }}>{rangeNotice}</div> : null}
 
         {/* ══ COMBAT STATS ══════════════════════════════════ */}
         {statRows.length > 0 && (

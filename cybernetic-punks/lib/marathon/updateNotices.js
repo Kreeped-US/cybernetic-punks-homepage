@@ -81,3 +81,23 @@ export function noticeLabel(since) {
 
 export const NOTICE_LEAD = 'This page was written before Marathon Update 1.3.0 (December 8). Bungie\'s patch notes changed some of the details below:';
 export const NOTICE_FOOTER = 'The original text below has not been changed.';
+
+// Brief 588 (2026-12-22): a separate dated notice on the Magnum MC and M77 Assault Rifle weapon pages for Bungie's
+// Update 1.3.0.1 notes (December 15), which say an optics mod's zoom level was raising the Range stat on the KKV,
+// Magnum and M77. The notes name no variants and give no numbers, so only the two weapon pages that show a Range label
+// for those names carry it: the KKV-9SD page shows no Range label, and the M77 Omnipositor (a unique) is left out.
+// Kept apart from UPDATE_NOTICES because the 1.3.0 lead, source link and footer do not fit it. No notes words are
+// stored here. Rendered by components/marathon/RangeOpticNotice.js; it changes no data, badge or date.
+export const RANGE_OPTIC_NOTICE = {
+  patch: '1.3.0.1',
+  since: '2026-12-22',
+  active: true,
+  keys: ['/marathon/weapons/magnum-mc', '/marathon/weapons/m77-assault-rifle'],
+  text: 'Bungie\'s Update 1.3.0.1 notes (December 15) say that the zoom level of an optics mod was unintentionally raising the Range stat on the KKV, Magnum and M77, and that this was fixed. The notes give no numbers and do not name variants. We have not re-checked this page\'s Range value since that fix, so treat it as last checked before December 15.',
+};
+
+// The Range notice for a key, or null (so the caller renders nothing).
+export function findRangeOpticNotice(key) {
+  var n = RANGE_OPTIC_NOTICE;
+  return key && n.active && n.keys.indexOf(key) !== -1 ? n : null;
+}

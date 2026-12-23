@@ -15,7 +15,7 @@ const LINES = [
   ['app/marathon/guides/page.js', 647, 340],
   ['app/marathon/guides/[category]/page.js', 769, 340],
   ['app/marathon/guides/[category]/page.js', 788, 340],
-  ['app/marathon/weapons/[slug]/WeaponDetailClient.js', 357, 340],
+  ['app/marathon/weapons/[slug]/WeaponDetailClient.js', 359, 340], // 357 before Brief 588 added the Range notice (2 lines) above it
   ['app/marathon/shells/[slug]/ShellDetailClient.js', 747, 340],
   ['app/marathon/shells/[slug]/ShellDetailClient.js', 354, 360],
   ['app/marathon/ranked/RankedClient.js', 458, 340],

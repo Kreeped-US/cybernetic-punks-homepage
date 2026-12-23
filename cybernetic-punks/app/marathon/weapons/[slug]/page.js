@@ -38,7 +38,9 @@ import { entitySlugFor } from '@/lib/coverage';
 import { provenanceBadge } from '@/lib/marathon/provenanceBadge';
 import WeaponDetailClient from './WeaponDetailClient';
 import UpdateNotice from '@/components/marathon/UpdateNotice';
-import { findUpdateNotice } from '@/lib/marathon/updateNotices';
+import { findUpdateNotice, findRangeOpticNotice } from '@/lib/marathon/updateNotices';
+// Brief 588: the Update 1.3.0.1 Range notice, on the Magnum MC and M77 Assault Rifle pages only.
+import RangeOpticNotice from '@/components/marathon/RangeOpticNotice';
 import { safeJsonLd } from '@/lib/security/safeJsonLd';
 
 export const dynamic = 'force-dynamic';
@@ -287,6 +289,7 @@ export default async function WeaponDetailPage({ params }) {
         otherWeapons={otherWeapons}
         faqItems={faqItems}
         updateNotice={findUpdateNotice('/marathon/weapons/' + slug) ? <UpdateNotice noticeKey={'/marathon/weapons/' + slug} /> : null}
+        rangeNotice={findRangeOpticNotice('/marathon/weapons/' + slug) ? <RangeOpticNotice noticeKey={'/marathon/weapons/' + slug} /> : null}
       />
     </>
   );
