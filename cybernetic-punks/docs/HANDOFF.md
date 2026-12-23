@@ -7,6 +7,37 @@ Newest entries on top.
 
 ---
 
+## 2026-12-23 -- Brief 600 - Bodycam V0.9.4 article approved by Justin, plus the record of Briefs 597 to 599 (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-600-bodycam-v094-approved (from main 443e5820), NOT committed. HANDOFF.md only. DB reads SELECT only (vgtupaioekklyjupnpmp.supabase.co). Plain GETs of cyberneticpunks.com. No DB writes, no model calls, no cron triggers, no IndexNow, no indexing request. Nothing approved, rejected, edited or published by the executor. No fetch of x.com, bungie.net, youtube.com, callofduty.com or steamcommunity.com.
+- Brief 597 is COMMITTED as 443e58201e881f91a18b4cda1cd39679a36d7bd5 on origin/main (3 files). Fix SQL sha256 6a5bfaaa4e28a3227245ea32aac123a94415e0120347897dc8762c8c7dda37e6, rollback sha256 3de9865442e8487b8088762b64908ed3c8d0377c5d4acd7c9957411bf7280918. Its entry below still reads STAGED because committed entries are not edited.
+- Brief 598 (read-only): the fix SQL was printed for Justin from the HEAD blob, with its sha256 checked (6a5bfaaa...) and the format checked (ASCII, LF only, one statement). The rollback was not printed.
+- Justin's statements, recorded as his:
+  - He ran the fix SQL in the Supabase SQL editor on 2026-12-23 at about 14:47 Pacific. The DB shows updated_at 2026-12-23T22:47:05.167968Z. He did not state which Run button he used, and he did not report the editor output to the planning chat.
+  - He approved the article in the review queue at about 14:57 Pacific.
+- Brief 599 (read-only, 2026-12-23T22:48Z): PASS on every line. Body md5 58598591d2c8b155ff72ad67efaeee84 (1091 characters), tags empty, and of 30 columns only body, tags and updated_at differed from the Brief 596 baseline. The body equals the text rebuilt from the fix SQL at HEAD. Before approval the article URL returned 404 and no listing, sitemap or feed showed it.
+- Brief 600 Step 1 (DB, 2026-12-23T22:58:05Z):
+  - be204e71: is_published true, rejected false, operator_approved_at 2026-12-23T22:57:09.176Z, gate_status clear, gate_findings null, noindex false. updated_at still 2026-12-23T22:47:05.167968Z (the approval did not move it). Body md5, empty tags and headline md5 c81cfbc9728107afcc72e16e779158ee unchanged. Against the Brief 599 read, only is_published and operator_approved_at changed. There is no published_at column.
+  - Unpublished and not rejected, all games: 0. Published Bodycam articles: 8. Newest two: be204e71 (created 2026-12-23T19:21:16Z) and f0416912-5022-42a8-b1cd-e8fe44060b03 (created 2026-10-29T19:21:23Z).
+  - Other writes since 22:47Z: one site_events row, id f97ce55a-8932-43b0-bd7d-b6c9f12da923, 2026-12-23T22:57:10.591Z, event patch_covered, game bodycam, patch_key steam:2406770:1798041614, via approve. This is the approve route's patch-covered marker (lib/content/patchCoverage.js). No new rows in quality_alerts, editor_directives, content_candidate or keyword_match_log, and no new feed_items row.
+- Brief 600 Step 2 (the live article, /bodycam/field-intel/bodycam-v094-hotfix-crashes-fixed-audio-changed-qem1):
+  - First 200 at 2026-12-23T22:58:15Z, on the first poll, dpl_AC1i2icNQarGN5nZfrEJN5giDrec.
+  - H1 and title "Bodycam V0.9.4 Hotfix: Crashes Fixed, Audio Changed" (the editor's original headline). The 4 text paragraphs and the 2 headings show. No OUR READ block, no tag chips.
+  - Meta, og and twitter descriptions start with the first sentence ("Reissad Studio's V0.9.4 hotfix for Bodycam is listed on our hub..."), not with a heading. Canonical is the article URL. No robots meta tag and no noindex, so the page is indexable.
+  - JSON-LD NewsArticle: datePublished and dateModified both 2026-12-23T11:21:16-08:00 (from created_at); author and reviewedBy Justin; keywords "Bodycam"; no articleSection; the BreadcrumbList ends at Field Intel.
+  - Visible dates: the byline "December 23, 2026", "Approved by Justin on December 23, 2026", and the date in the body. The page also says "Drafted with AI tooling; reviewed and approved by Justin."
+  - The key facts box shows the first sentences of paragraphs 1, 3 and 4.
+  - Word counts in the visible text: corrected, correction, corrections, instantly, in seconds, operator and four-part version numbers all 0. "verified" appears 2 times, both outside the article body: the article's provenance badge "Verified - primary-source confirmed" (provenance_tier sourced maps to the Verified tier in components/network/ArticleProvenanceBadge.js), and the shared Bodycam footer line. Neither was changed by this work. Recorded as a finding.
+- Brief 600 Step 3 (listings):
+  - /bodycam, /bodycam/field-intel and the homepage list the article (22:59Z).
+  - /api/homepage-data and /api/sitrep-data did not list it at 22:59Z: both served a cached copy (STALE, age about 618 seconds), and Bodycam may not be in those feeds at all. Not checked further.
+  - Sitemap: not listed after 15 polls (22:59Z to 23:13Z). sitemap-bodycam.xml has revalidate 3600 and served a cached copy made before the approval (HIT, age 1503 at 23:13:53Z). Its expected lastmod is the row updated_at (2026-12-23T22:47:05Z), not observed yet.
+- What the article is: a short body written only from Justin's paste of the Reissad Studio V0.9.4 Steam post. The post has no date and its exact URL is not recorded. The date in the article comes from our /bodycam hub. The headline and slug are the editor's originals.
+- Findings queued, no action: (1) the "Verified - primary-source confirmed" badge shows on this article although the post itself was not read by us, only Justin's paste; (2) the sitemap listing and lastmod are not yet observed.
+- OPEN (carried forward from the Brief 597 entry): the IndexNow decision for the 13 POI pages (Justin); the Wardogs raw verified_source text in page data; the /about bio "solo operator"; the OBSERVED_MARK caption, the /editors meta description and the editorCore prompt; the Brief 575 items; the Night Marsh 90-minute line and the /marathon/pve three-run wording; the noteQuote test path fix; the two Brief 595 findings (Wardogs tables may be stale; the editor gate marked banned words clear). The be204e71 plan is done (body replaced, approved). New: IndexNow for this article URL is undecided (Justin).
+
+---
+
 ## 2026-12-23 -- Brief 597 - SQL to replace the body and tags of Bodycam draft be204e71 from the V0.9.4 post only, plus the record of Brief 596 (STAGED, NOT COMMITTED, SQL NOT RUN)
 
 - Status: staged on branch brief-597-bodycam-v094-body-sql (from main f53f2da7), NOT committed. Two SQL files and HANDOFF only. DB reads SELECT only (vgtupaioekklyjupnpmp.supabase.co, 2026-12-23T22:30:09Z and 22:38:14Z). No DB writes, no model calls, no cron triggers, no IndexNow. Nothing approved, rejected, edited or published. No fetch of x.com, bungie.net, youtube.com, callofduty.com or steamcommunity.com.
