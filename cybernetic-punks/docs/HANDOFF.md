@@ -7,6 +7,25 @@ Newest entries on top.
 
 ---
 
+## 2026-12-23 -- Brief 592 - HANDOFF record of Briefs 590 and 591, and a correction to the Brief 590 sitemap count (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-592-handoff-590-591 (from main ccab9704), NOT committed. HANDOFF.md only. No DB access, no model calls, no cron triggers, no IndexNow. No fetch of x.com, bungie.net, youtube.com or callofduty.com. No committed entry edited.
+- Brief 590 is COMMITTED: commit ccab970488d43681d13de2e4b9211f997d73eb83 on origin/main (commit time 2026-12-23 13:19:20 -08:00), 6 files, staged-diff sha256 16f7f427974c5f3e76c952f1f0f7a6c3005c81d792ae1767b29e870d8860b2f4, branch brief-590-deathmatch-1301-rotation deleted. It includes the planning amendment that widened the CONFIRMED legend line on /marathon/modes/deathmatch to "in Bungie's Update 1.3.0 or 1.3.0.1 patch notes." Its entry below still reads STAGED because committed entries are not edited.
+- Brief 591 (read-only, 2026-12-23T21:20Z to 21:23Z UTC, dpl_9sysimdaNfnhPGuyUUNTqvBvu3fq): PASS on every line.
+  - /marathon/modes/deathmatch showed the change on the first poll at 2026-12-23T21:20:38Z.
+  - On the page as served: the new row notes_rotation (once; 41 table rows) with its source and the label "Confirmed in Bungie Update 1.3.0.1 notes" and the CONFIRMED badge; the rotation answer with the new sentence before our December 16 sighting; the new unknowns line (once; the old line gone); the widened legend line (twice; the old line gone); the sources entry for the 1.3.0.1 notes with its link, new tab and rel noreferrer (link read, not opened); 7 change-log entries, newest 2026-12-23.
+  - Dates: JSON-LD dateModified 2026-12-23; datePublished 2026-12-09 and the "Checked against the sources on 2026-12-09." line unchanged; isBasedOn still Marathon Update 1.3.0; sitemap lastmod 2026-12-23 in sitemap-marathon-entities.xml.
+  - The 1.3.0 type label "Confirmed in Bungie Update 1.3.0 notes" is still on its 8 rows. Only 1.3.0.1 appears as a four-part version number. No forbidden word, no FAQPage.
+  - Crawl of every sitemap URL (656 pages): 1.3.0.1 is visible on exactly 3 pages, /marathon/modes/deathmatch, /marathon/weapons/magnum-mc and /marathon/weapons/m77-assault-rifle. One page failed once with a network error and returned 200 on one retry, without 1.3.0.1.
+  - DB (SELECT only, 21:23:18Z to 21:23:20Z): weapon_stats newest still Hardline PR 2026-12-19T00:09:19Z with exactly 1 row after 2026-12-18T22:00Z; meta_tiers 40 rows at 2026-12-15T19:01:26.017Z; NEXUS draft 8186f39a unpublished and not rejected; build_pages 14 stored, 0 stale.
+- CORRECTION to the committed Brief 590 entry: it says the sitemaps list one more URL than at Brief 587, not yet identified. That was a counting error. /about has been in the sitemap since 2026-08-29 (lib/sitemap/eligible.js, commit 938ceb7e), and the Brief 587 crawl added its 3 extra pages only when the sitemap did not already list them, so it added only 2. The sitemap was 656 URLs at Brief 587 and is 656 now. No URL was added. This item is closed.
+- The Brief 591 crawl saved its URL list (sitemap_entries.json in the Brief 591 scratchpad: each URL with its sitemap file and lastmod) for later comparison. From now on, crawl briefs save their URL lists.
+- IndexNow plan (NOT sent in this brief): ONE URL, https://cyberneticpunks.com/marathon/modes/deathmatch. It is sent only after Justin sends exactly "GO submit" as its own message, by the same method and key file as Briefs 574 and 580, and the send is recorded in a later HANDOFF entry.
+- Noted: the CONFIRMED legend text on the Deathmatch page now names both the 1.3.0 and the 1.3.0.1 patch notes.
+- OPEN (carried forward): the IndexNow decision for the 13 POI pages (Justin); the NEXUS draft decision (Justin); the Wardogs raw verified_source text in page data; the /about bio "solo operator"; the OBSERVED_MARK caption, the /editors meta description and the editorCore prompt; the Brief 575 items; the Night Marsh 90-minute line and the /marathon/pve three-run wording; the noteQuote test path fix. The sitemap item is closed (see the correction above).
+
+---
+
 ## 2026-12-23 -- Brief 590 - Deathmatch page cites the Update 1.3.0.1 notes for the 45-minute map rotation, plus the record of Briefs 588 and 589 (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-590-deathmatch-1301-rotation (from main e4a03ca0), NOT committed. No DB access, no model calls, no cron triggers, no IndexNow. No fetch of x.com, bungie.net, youtube.com or callofduty.com. The Range notice, the badge logic, weapon_stats, meta_tiers and NEXUS draft 8186f39a not touched.
