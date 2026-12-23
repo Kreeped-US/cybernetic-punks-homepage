@@ -7,6 +7,32 @@ Newest entries on top.
 
 ---
 
+## 2026-12-23 -- Brief 595 - Six draft rejections confirmed in the DB, be204e71 held, plus the record of Brief 594 (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-595-draft-rejections (from main aa0b1e6d), NOT committed. HANDOFF.md only. DB reads SELECT only (vgtupaioekklyjupnpmp.supabase.co, 2026-12-23T22:15:45Z). No DB writes, no model calls, no cron triggers, no IndexNow. Nothing approved, rejected, edited or published by the executor. No fetch of x.com, bungie.net, youtube.com or callofduty.com.
+- The IndexNow record (no brief number, the entry below) is COMMITTED as aa0b1e6d9d803fd422b5ae36012a57a46de9a306 on origin/main. Its entry below still reads STAGED because committed entries are not edited.
+- Justin's statement (relayed in the planning chat, 2026-12-23 about 14:12 PT), recorded as his statement: he rejected six drafts in the review queue and left be204e71 pending.
+- Step 1 (DB, 22:15:45Z) agrees with the statement, no difference:
+  - Rejected true, is_published false, operator_approved_at null, gate_status clear, gate_findings null: 8186f39a-f26e-4b77-a1b1-d50e09956585 (Marathon), 335970eb-ad50-4962-90ed-7666cd7a1961 (Bodycam), 51c58c5f-02df-4fc0-b0bf-d84c7a6294ab (Bodycam), f930c08d-aa2f-42db-a15e-a1ba6685d75a (Wardogs), 82dc7a3e-1c25-4416-a1fc-d704e2f05612 (Wardogs), 9bcba138-6c4a-4fee-890a-10e2b6d5b64b (Wardogs).
+  - be204e71-9991-40b0-8f30-6d83495f4178 (Bodycam): rejected false, is_published false, operator_approved_at null, gate_status clear.
+  - There is no rejected-at column, and updated_at does not move on a reject (Brief 401), so each updated_at still equals its created_at. The time of each rejection is not stored.
+  - Unpublished and not rejected, all games: 1 (be204e71). Rejected total: 66 (60 before, plus 6). No feed_items row was created after 2026-12-23T19:22Z.
+- Brief 594 (read-only, 2026-12-23T21:45Z to 21:49Z): 7 drafts in feed_items (Bodycam 3, Wardogs 3, Marathon 1), all NEXUS, gate_status clear, gate_findings null, none approved; 60 earlier rejected articles. No rejection reasons are stored: the reject route writes only rejected = true. content_candidate and editor_directives hold topics and assignments, not article bodies.
+- Planning-side reasons for each rejection (recommendations Justin acted on):
+  - 8186f39a (Marathon 1.3.0.1): names variants the post does not name; credits claims to dev notes we do not hold; forecasts and creator-video sentences; the word "corrected"; its facts are already on the Magnum MC, M77 and Deathmatch pages.
+  - 335970eb (Bodycam V0.9.3): superseded by V0.9.4; forecasts.
+  - 51c58c5f (Bodycam V0.9.2): 26 days old, superseded twice, says "just landed".
+  - f930c08d (Wardogs 0.32): 28 days old, superseded, restates 0.31, 9 values conflict with our tables.
+  - 82dc7a3e (Wardogs 0.31): 34 days old, superseded, 9 values conflict with our tables, forecasts, creator-clip sentences.
+  - 9bcba138 (Wardogs 0.3.3): the Z20 Lakota price conflicts with our table; forecasts; a creator-video sentence.
+- be204e71 (Bodycam V0.9.4, created 2026-12-23T19:21:16Z, patch_key steam:2406770:1798041614): HELD, not rejected. Plan: Justin pastes the Steam post; a gated SQL brief then removes only the risky sentences (the words "correction" and "corrected", three forecasts, one unsourced claim about a most-played map) and keeps what the post supports. Not started.
+- Two findings queued, no action:
+  - The Wardogs tables may be stale. In the 0.31 draft, five of our prices (M249 SAW 3200, PKM 4100, Bandage 200, IFAK 800, .50 Cal box 250) equal the draft's "before" value, and four tank unlock levels (T-72B3 20, SPH-2 31, Flakpanzer Gepard 25, L2A6 35, from the Season 2 notes) match neither of its values. The primary Steam posts for 0.31, 0.32 and 0.3.3 have not been read.
+  - The editor gate marked all 7 drafts clear while they carried banned words, forecasts and creator-video claims.
+- OPEN (carried forward, as in the Brief 592 list that the IndexNow record kept): the IndexNow decision for the 13 POI pages (Justin); the Wardogs raw verified_source text in page data; the /about bio "solo operator"; the OBSERVED_MARK caption, the /editors meta description and the editorCore prompt; the Brief 575 items; the Night Marsh 90-minute line and the /marathon/pve three-run wording; the noteQuote test path fix. The NEXUS draft decision (8186f39a) is closed: rejected. New: the be204e71 edit plan above.
+
+---
+
 ## 2026-12-23 -- IndexNow sent for /marathon/modes/deathmatch after the Brief 590 change (STAGED, NOT COMMITTED, IndexNow SENT)
 
 - Status: staged on branch brief-593-indexnow-record (from main f5b56ed6), NOT committed. HANDOFF.md only. No DB access, no model calls, no cron triggers. No fetch of x.com, bungie.net, youtube.com or callofduty.com.
