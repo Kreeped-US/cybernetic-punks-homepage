@@ -7,6 +7,38 @@ Newest entries on top.
 
 ---
 
+## 2026-12-23 -- Brief 597 - SQL to replace the body and tags of Bodycam draft be204e71 from the V0.9.4 post only, plus the record of Brief 596 (STAGED, NOT COMMITTED, SQL NOT RUN)
+
+- Status: staged on branch brief-597-bodycam-v094-body-sql (from main f53f2da7), NOT committed. Two SQL files and HANDOFF only. DB reads SELECT only (vgtupaioekklyjupnpmp.supabase.co, 2026-12-23T22:30:09Z and 22:38:14Z). No DB writes, no model calls, no cron triggers, no IndexNow. Nothing approved, rejected, edited or published. No fetch of x.com, bungie.net, youtube.com, callofduty.com or steamcommunity.com.
+- Brief 595 is COMMITTED as f53f2da7ef964ca5bddc030aeb4a34f4ed935b82 on origin/main. Its entry below still reads STAGED because committed entries are not edited.
+- Brief 596 (read-only): draft be204e71 compared sentence by sentence with Justin's paste of the Reissad Studio V0.9.4 Steam post.
+  - 33 sentences and headings: 4 fully supported by the post, 8 partly supported, 21 not in the post, 9 with a banned word or a forecast (some carry two labels).
+  - The banned words appear 5 times: "correction" 3, "corrections" 1, "corrected" 1. The Brief 594 pattern missed the plural "corrections", so it counted 4.
+  - The headline "V0.9.4" and the body date "December 23" are not in the post text. They match our /bodycam hub, which reads our Steam news (lib/games/hubModel.js). "V0.9.3" appears only in other posts we have not read. The post says "trenches" as uneven terrain; the draft treats it as a map name.
+- CORRECTION to the Brief 595 entry: it planned to remove only the risky sentences of be204e71. The comparison showed most of the body is outside the post, so the plan is now to replace the body from the post text alone.
+- Primary text: Justin's paste of the Reissad Studio V0.9.4 post, paraphrased in our own words and not copied. The post has no date; the date comes from our hub. The post URL is not recorded: only the generic Steam announcements link was pasted. The row's own verified_source_url (captured by the gatherer, not opened by us) is unchanged.
+- Step 1 (read):
+  - Row unchanged: rejected false, is_published false, operator_approved_at null, gate_status clear, body md5 8e9a57396b73cd0438c3044bb3ab860f, headline md5 c81cfbc9728107afcc72e16e779158ee.
+  - tags is text[] (repo SQL that ran casts ::text[]). Stored value {maps,pvp,ranked,solo,progression}, md5 of tags::text 3d65afa4e1bd578de73f3772ee91522f.
+  - Tag rules: there is no allowlist. lib/content/tagVocabulary.js only removes disallowed tags, and for Bodycam that is "extraction". The publish-time filter (lib/content/publishTags.js) accepts an empty tag set. With no tags the page shows no tag chips and the JSON-LD keywords fall back to "Bodycam". The section does not depend on tags (field-intel by default). The shared editor tag list has no patch-notes tag; published Bodycam articles use free-form tags such as "patch" and "patch notes". Not chosen.
+  - updated_at: feed_items has a BEFORE UPDATE trigger that fires when content columns such as body or tags change (recorded in HANDOFF, DDL not in the repo). Running the fix moves updated_at to the run time. The article JSON-LD datePublished and dateModified come from created_at and do not move. The sitemap lastmod for a Bodycam article is updated_at, so it would show the run time, but only once the article is published.
+  - Render: a paragraph that is only **TEXT** renders as a heading; one that starts with "OUR READ:" renders as an analysis block. The new body uses the heading form and no OUR READ.
+- Step 2 (the fix SQL, NOT RUN):
+  - docs/migrations/2026-12-23-bodycam-v094-draft-body-from-post.sql, sha256 6a5bfaaa4e28a3227245ea32aac123a94415e0120347897dc8762c8c7dda37e6 (1843 bytes). One UPDATE of feed_items joined to a VALUES list (id, current md5, new md5, new text). It sets the body and sets tags to an empty array.
+  - Guards: id, game_slug bodycam, is_published false, rejected false, operator_approved_at null, the current body md5, the current tags md5, and an already-applied check. RETURNING id, md5(body), tags, updated_at. It does not set updated_at or touch any other column.
+  - New body: 6 paragraphs (4 text, 2 headings), 1091 characters, md5 58598591d2c8b155ff72ad67efaeee84. 0 of each of: verified, corrected, correction, corrections, instantly, in seconds, operator, should, expect, will likely, may notice, four-part version numbers, non-ASCII.
+  - The new body passes the publish-time body integrity check.
+  - Rollback file (not shown to Justin): docs/migrations/2026-12-23-bodycam-v094-draft-body-from-post-rollback.sql, sha256 3de9865442e8487b8088762b64908ed3c8d0377c5d4acd7c9957411bf7280918 (4582 bytes). It restores the old body (em-dash as chr(8212)) and the old tags, with the same kind of guards.
+  - Both files: ASCII, LF only, no dollar quotes, no comment lines, one statement each.
+- Step 3 (PGlite replay, PostgreSQL 18.3, a copy of the live row plus a decoy row, with the updated_at trigger recreated on headline, body, thumbnail and tags): 18 of 18 checks pass.
+  - The fix changes 1 row to the exact new body (md5 58598591d2c8b155ff72ad67efaeee84, 1091 characters) and tags {}. No other column changes, updated_at moves through the trigger only, and the decoy is untouched. A second run changes 0 rows.
+  - The rollback changes 1 row and restores body md5 8e9a57396b73cd0438c3044bb3ab860f (3427 characters) and tags {maps,pvp,ranked,solo,progression}. A second run changes 0 rows.
+  - The fix changes 0 rows on a copy that is published, rejected, approved, has an edited body, has other tags, or has another game_slug.
+- be204e71 stays HELD: not rejected, not published, not approved. The SQL runs only after the brief author says so; a later brief prints the fix SQL from HEAD for Justin. Approval stays Justin's decision.
+- OPEN (carried forward from the Brief 595 entry): the IndexNow decision for the 13 POI pages (Justin); the Wardogs raw verified_source text in page data; the /about bio "solo operator"; the OBSERVED_MARK caption, the /editors meta description and the editorCore prompt; the Brief 575 items; the Night Marsh 90-minute line and the /marathon/pve three-run wording; the noteQuote test path fix; the two Brief 595 findings (Wardogs tables may be stale; the editor gate marked banned words clear). The be204e71 plan is now this SQL.
+
+---
+
 ## 2026-12-23 -- Brief 595 - Six draft rejections confirmed in the DB, be204e71 held, plus the record of Brief 594 (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-595-draft-rejections (from main aa0b1e6d), NOT committed. HANDOFF.md only. DB reads SELECT only (vgtupaioekklyjupnpmp.supabase.co, 2026-12-23T22:15:45Z). No DB writes, no model calls, no cron triggers, no IndexNow. Nothing approved, rejected, edited or published by the executor. No fetch of x.com, bungie.net, youtube.com or callofduty.com.
