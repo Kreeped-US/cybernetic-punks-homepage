@@ -142,11 +142,12 @@ test('no four-part version number anywhere else: page code and every other publi
     for (const line of s.split(/\r?\n/)) if (line.includes('1.3.0.1')) assert.ok(/Brief 588/.test(line), rel + ': ' + line.trim());
   }
   // 1.3.0.1 appears in no other app, components or lib source file (tests excluded), and in updateNotices.js only
-  // inside the Brief 588 block at its end.
+  // inside the Brief 588 block at its end. Brief 590 allows exactly the Deathmatch data file and its page, which cite
+  // the 1.3.0.1 notes for the map rotation timer (their test files are already excluded by the walk).
   const files = [];
   const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(js|jsx|mjs)$/.test(f) && !/\.test(-helper)?\.mjs$/.test(f)) files.push(p); } };
   for (const d of ['app', 'components', 'lib']) walk(join(ROOT, d));
-  const allowed = new Set(['lib/marathon/updateNotices.js', 'components/marathon/RangeOpticNotice.js', 'app/marathon/weapons/[slug]/page.js', 'app/marathon/weapons/[slug]/WeaponDetailClient.js']);
+  const allowed = new Set(['lib/marathon/updateNotices.js', 'components/marathon/RangeOpticNotice.js', 'app/marathon/weapons/[slug]/page.js', 'app/marathon/weapons/[slug]/WeaponDetailClient.js', 'lib/marathon/deathmatch.js', 'app/marathon/modes/deathmatch/page.js']);
   for (const p of files) {
     const rel = relative(ROOT, p).split(sep).join('/');
     if (allowed.has(rel)) continue;

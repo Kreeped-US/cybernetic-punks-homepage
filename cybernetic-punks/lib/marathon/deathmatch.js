@@ -29,12 +29,15 @@
 //     post and put in the past or conditional; we say where we have not confirmed a change in game.
 //   - Brief 558: four more in-game checks stated by the operator (Justin) for 2026-12-16 (rows obs16_*). They say
 //     what was seen that day and nothing more: no cause and no patch name.
+//   - Brief 590 (2026-12-23): Bungie Update 1.3.0.1 patch notes (December 15, 2026), from the copy Justin pasted;
+//     not opened by us. Used for one fact only (row notes_rotation): the map rotation timer is 45 minutes, down
+//     from 90. The notes give no start date. It has its own source type, with the existing CONFIRMED badge.
 
 // When the facts were last CHECKED AGAINST THEIR SOURCES (the visible "Checked against" line).
 export const FACTS_UPDATED = '2026-12-09';
 // When the page's own content last CHANGED (WebPage dateModified and the sitemap lastmod).
 // Never earlier than FACTS_UPDATED. Fixed date strings, never new Date().
-export const CONTENT_CHANGED = '2026-12-22';
+export const CONTENT_CHANGED = '2026-12-23';
 export const DATE_PUBLISHED = '2026-12-09';
 
 // The URL of the "Symbiosis - Deathmatch BETA" article. Operator-confirmed on 2026-12-09 (Brief 541); not opened
@@ -52,6 +55,8 @@ export const PAGE_TITLE = 'Marathon Deathmatch Beta: Rules, Respawns, Power Weap
 export const H1 = 'Marathon Deathmatch (Beta)';
 
 export const NOTES_URL = 'https://www.bungie.net/News/Article/marathon_update_1_3_0';
+// Brief 590: the Update 1.3.0.1 notes URL, supplied by Justin with the pasted post; not opened by us.
+export const NOTES_1301_URL = 'https://www.bungie.net/7/en/News/article/marathon_update_1_3_0_1';
 export const SYMBIOSIS_PAGE = '/marathon/intel/marathon-symbiosis-dec-8-what-the-developer-has-said';
 export const DEV_UPDATE_SEP14_URL = 'https://www.bungie.net/7/en/News/Article/nightfallrefreshandsymbiosis';
 
@@ -64,6 +69,7 @@ export const SOURCE_TYPES = {
   operator: 'Observed in game by Justin',
   devupdate: 'Bungie dev update (Nightfall Refresh and Symbiosis, September 14, 2026)',
   evolved: "Developer-stated (Marathon, 'From Symbiosis to Evolved' on X, December 11, 2026)",
+  notes_1301: 'Confirmed in Bungie Update 1.3.0.1 notes',
 };
 
 // The quick answer: two plain sentences, notes L9-L11 only. Also the meta, OG and twitter description.
@@ -121,6 +127,8 @@ export const HOW_WE_KNOW = [
   { id: 'ev_qol', fact: 'The developers said March would also bring mid-match Shell swapping, Loadout swapping and a map playlist.', source: EVOLVED, type: 'evolved', date: EVOLVED_DATE },
   { id: 'ev_ranked', fact: 'The developers said Ranked Deathmatch, as a variant of Bring Your Own Gear, was planned beyond March with no firm timeline.', source: EVOLVED, type: 'evolved', date: EVOLVED_DATE },
   { id: 'ev_cryo', fact: 'The developers said Cryo Archive as a selectable Deathmatch arena was planned beyond March with no firm timeline.', source: EVOLVED, type: 'evolved', date: EVOLVED_DATE },
+  // Brief 590: the Update 1.3.0.1 notes (December 15). No start date is stated, because the notes give none.
+  { id: 'notes_rotation', fact: 'Bungie’s Update 1.3.0.1 notes list the map rotation timer as 45 minutes, down from 90.', source: 'Bungie Update 1.3.0.1 patch notes, Deathmatch', type: 'notes_1301', date: '2026-12-15' },
 ];
 
 // One line under the table: the developer pre-launch figures and the operator's observations agree.
@@ -170,7 +178,7 @@ export const QA = [
   { q: 'What power weapons are in Marathon Deathmatch?', a: 'The 1.3.0 notes list four power weapon variants for Team Deathmatch: Tilt Shift, Misery Disciple, Maverick and Magnum MC.', rows: ['power'] },
   { q: 'Is there 6v6 Deathmatch in Marathon?', a: 'Not yet: the Beta launched as 3v3. The developers said 6v6 would arrive in March, with different points of interest from 3v3 on Perimeter, Dire Marsh, Outpost and Map 5. That is a plan, not a confirmed feature.', rows: ['obs_3v3', 'pre_teams', 'plan_6v6', 'ev_6v6'] },
   { q: 'Is there free-for-all in Marathon Deathmatch?', a: 'The developers said Free-for-All would go live mid-Symbiosis, with no date given. They described it as you against 5 other Runners, 6 in total, on all 3v3 maps, with the first to 25 kills winning. It was not in the live mode list when we checked on December 16.', rows: ['plan_ffa', 'ev_ffa', 'obs16_ffa'] },
-  { q: 'How long are Marathon Deathmatch map rotations?', a: 'The developers said in their December 11 post that each map was in rotation for 90 minutes, shortening to 45 minutes starting the week of December 14. They said this would also change the Night/Day Marsh rotation rate in Extraction. We saw 45-minute rotations on December 16.', rows: ['ev_rotation', 'ev_marsh', 'obs16_rotation'] },
+  { q: 'How long are Marathon Deathmatch map rotations?', a: 'The developers said in their December 11 post that each map was in rotation for 90 minutes, shortening to 45 minutes starting the week of December 14. They said this would also change the Night/Day Marsh rotation rate in Extraction. Bungie’s Update 1.3.0.1 notes (December 15) list the map rotation timer as 45 minutes, down from 90. We saw 45-minute rotations on December 16.', rows: ['ev_rotation', 'ev_marsh', 'notes_rotation', 'obs16_rotation'] },
   { q: 'What is Inferno in Marathon Deathmatch?', a: 'A Team Deathmatch variant with damage multiplied by 3, the developers said. They said it would go live at the end of Symbiosis; no date was given.', rows: ['ev_inferno'] },
   { q: 'What is Deadeye in Marathon Deathmatch?', a: 'A Free-for-All variant for 6 Runners, the developers said. Each has a Maverick revolver that kills with one headshot, with 3 rounds loaded and 3 in reserve; ammo can be looted from bodies, and the knife is the fallback. They said it would go live at the end of Symbiosis; no date was given.', rows: ['ev_deadeye'] },
   { q: 'What is Bring Your Own Gear in Marathon Deathmatch?', a: 'A planned 3v3 variant in which players put their own gear on the line, the developers said. They said it would arrive in March.', rows: ['ev_byog'] },
@@ -197,7 +205,7 @@ export const PLANS = [
 // What we do not know yet. No guesses.
 // Brief 557: the December 11 post names the planned modes and their order. The dates and names it does not give
 // stay unknown. Brief 558 removed the question of whether the shorter rotation and Free-for-All were live: we
-// checked both on December 16.
+// checked both on December 16. Brief 590: the rotation length is in the 1.3.0.1 notes, so only its start day stays open.
 export const UNKNOWNS = [
   'Which maps Deathmatch uses after the December 11 to December 14 all-maps test.',
   'The name of Map 5.',
@@ -206,13 +214,15 @@ export const UNKNOWNS = [
   'How matchmaking works.',
   'What rewards the mode gives, if any.',
   'How long the beta lasts, and when Symbiosis ends.',
-  'Exact dates for Free-for-All, Inferno, Deadeye and the shorter map rotation.',
+  'Exact dates for Free-for-All, Inferno and Deadeye, and the exact day the 45-minute map rotation began.',
 ];
 
 // Dated change log, newest first. Three entries on 2026-12-09: the page (Brief 539), the polish (Brief 541),
 // then the promotional images (Brief 545). Briefs 557 and 558 added one 2026-12-16 entry each on top.
 // Brief 578 added a 2026-12-22 entry on top and reworded the first entry to name Justin.
+// Brief 590 added a 2026-12-23 entry on top.
 export const CHANGE_LOG = [
+  { date: '2026-12-23', text: 'Added Bungie’s Update 1.3.0.1 notes (December 15) as a source: they list the map rotation timer as 45 minutes, down from 90. Updated the map rotation answer, and the open questions now ask only when the shorter rotation began.' },
   { date: '2026-12-22', text: 'Reworded the source label for our own observations and the first change-log entry so they name Justin.' },
   { date: '2026-12-16', text: 'Added what we saw in game on December 16: 45-minute map rotations, no Free-for-All in the live mode list, 3v3 as the only team size available, and loadouts still locked at match start. Updated three lines that had gone out of date: Open Play Week, locked loadouts and the team-size answer.' },
   { date: '2026-12-16', text: 'Added what the developers said in their December 11 post ‘From Symbiosis to Evolved’: the December 11 to December 14 all-maps test, shorter map rotations, Free-for-All, Inferno and Deadeye, the March plans (Map 5, 6v6, Bring Your Own Gear, Shell and Loadout swapping, a map playlist) and the plans beyond March (Ranked Deathmatch, Cryo Archive as an arena). All of it is developer-stated, not confirmed in game, and the wording is dated to the post.' },
@@ -243,7 +253,7 @@ export const BADGES = {
   developer: { key: 'developer', label: 'DEVELOPER-STATED', color: '#00d4ff' },
   observed: { key: 'observed', label: 'OBSERVED', color: '#ff8800' },
 };
-export const TYPE_BADGE = { notes: 'confirmed', prelaunch: 'developer', article: 'developer', devupdate: 'developer', evolved: 'developer', operator: 'observed' };
+export const TYPE_BADGE = { notes: 'confirmed', prelaunch: 'developer', article: 'developer', devupdate: 'developer', evolved: 'developer', operator: 'observed', notes_1301: 'confirmed' };
 
 export function badgeForType(type) {
   return BADGES[TYPE_BADGE[type]] || null;
@@ -258,7 +268,7 @@ export function badgesForRows(ids) {
 
 // The legend under the summary tiles and above the how-we-know table.
 export const LEGEND = [
-  { badge: 'confirmed', text: 'in Bungie’s Update 1.3.0 patch notes.' },
+  { badge: 'confirmed', text: 'in Bungie’s Update 1.3.0 or 1.3.0.1 patch notes.' }, // Brief 590 amendment: the CONFIRMED badge now also covers the 1.3.0.1 row
   { badge: 'developer', text: 'stated by the developers or Bungie in a post, not in the patch notes.' },
   { badge: 'observed', text: 'what we saw in game ourselves.' },
 ];

@@ -47,7 +47,10 @@ const expected = (rows) => ['confirmed', 'developer', 'observed'].filter((k) => 
 const FORBIDDEN_TILE = /6v6|march|free-for-all|instantly|in seconds/i;
 
 test('badge mapping: notes CONFIRMED, developer types DEVELOPER-STATED, operator OBSERVED; text always shown', () => {
-  assert.deepEqual(D.TYPE_BADGE, { notes: 'confirmed', prelaunch: 'developer', article: 'developer', devupdate: 'developer', evolved: 'developer', operator: 'observed' });
+  // Brief 590: the Update 1.3.0.1 notes type uses the existing CONFIRMED badge (no new badge).
+  assert.deepEqual(D.TYPE_BADGE, { notes: 'confirmed', prelaunch: 'developer', article: 'developer', devupdate: 'developer', evolved: 'developer', operator: 'observed', notes_1301: 'confirmed' });
+  assert.deepEqual(D.badgeForType('notes_1301'), D.BADGES.confirmed);
+  assert.deepEqual(Object.keys(D.BADGES), ['confirmed', 'developer', 'observed'], 'still three badges');
   assert.deepEqual(Object.keys(D.TYPE_BADGE).sort(), Object.keys(D.SOURCE_TYPES).sort(), 'every source type has a badge');
   assert.equal(D.BADGES.confirmed.label, 'CONFIRMED');
   assert.equal(D.BADGES.developer.label, 'DEVELOPER-STATED');
@@ -69,14 +72,14 @@ test('summary tiles: rows exist, badges derived from the rows, no forbidden word
   assert.ok(html.indexOf('data-tiles') > html.indexOf('data-quick-answer') && html.indexOf('data-tiles') < html.indexOf('<table'));
 });
 
-test('legend twice, the how-we-know anchor, and the badge in each of the 40 source-type cells', async () => {
+test('legend twice, the how-we-know anchor, and the badge in each of the 41 source-type cells', async () => {
   const html = await page();
   assert.equal((html.match(/data-legend=""/g) || []).length, 2);
   assert.equal((html.match(/href="#how-we-know"/g) || []).length, 2);
   assert.equal((html.match(/id="how-we-know"/g) || []).length, 1);
   assert.ok(/<h2 id="how-we-know"[^>]*>How we know it<\/h2>/.test(html));
   const rows = [...html.matchAll(/<tr data-row="([a-z0-9_]+)">([\s\S]*?)<\/tr>/g)];
-  assert.equal(rows.length, 40);
+  assert.equal(rows.length, 41); // Brief 590: 40 + the notes_rotation row
   for (const [, id, inner] of rows) {
     const r = D.rowById(id);
     const cells = [...inner.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => m[1]);
@@ -85,6 +88,8 @@ test('legend twice, the how-we-know anchor, and the badge in each of the 40 sour
     assert.ok(text(cells[2]).includes(norm(D.SOURCE_TYPES[r.type])), id + ': exact source-type text');
   }
   for (const l of D.LEGEND) assert.equal(text(html).split(norm(l.text)).length - 1, 2, 'legend text twice: ' + l.badge);
+  // Brief 590 amendment: the CONFIRMED legend line names both patch notes, since a CONFIRMED row now cites 1.3.0.1.
+  assert.deepEqual(D.LEGEND.map((l) => [l.badge, l.text]), [['confirmed', 'in Bungie’s Update 1.3.0 or 1.3.0.1 patch notes.'], ['developer', 'stated by the developers or Bungie in a post, not in the patch notes.'], ['observed', 'what we saw in game ourselves.']]);
 });
 
 test('comparison stays a table: 15 data cells, "Not stated" exactly where a cell has no rows', async () => {

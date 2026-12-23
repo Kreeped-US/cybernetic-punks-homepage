@@ -26,7 +26,7 @@
 import Link from 'next/link';
 import { safeJsonLd } from '@/lib/security/safeJsonLd';
 import {
-  CONTENT_CHANGED, DATE_PUBLISHED, ARTICLE_URL, EVOLVED_URL, EVOLVED_TITLE, planSourceTypes, PAGE_URL, PAGE_TITLE, H1, NOTES_URL,
+  CONTENT_CHANGED, DATE_PUBLISHED, ARTICLE_URL, EVOLVED_URL, EVOLVED_TITLE, planSourceTypes, PAGE_URL, PAGE_TITLE, H1, NOTES_URL, NOTES_1301_URL,
   SYMBIOSIS_PAGE, DEV_UPDATE_SEP14_URL, SOURCE_TYPES, QUICK_ANSWER, HOW_WE_KNOW, AGREEMENT_LINE,
   COMPARISON_COLUMNS, COMPARISON, COMPARISON_SOURCE, QA, PLANS, UNKNOWNS, CHANGE_LOG, CHECKED_LINE, articleRef,
   BADGES, badgeForType, badgesForRows, LEGEND, TILES, SCORING, POWER_WEAPONS, POWER_WEAPON_LINE,
@@ -173,6 +173,8 @@ export default function MarathonDeathmatchPage() {
   // ONE source list. Feeds the sources block; the JSON-LD cites only the bungie.net notes (no X link).
   var sources = [
     { key: 'notes', name: 'Bungie Update 1.3.0 patch notes', href: NOTES_URL, external: true, detail: 'bungie.net, December 8, 2026' },
+    // Brief 590: the Update 1.3.0.1 notes, for the map rotation timer row only (URL supplied by Justin; not opened by us).
+    { key: 'notes_1301', name: 'Bungie Update 1.3.0.1 patch notes', href: NOTES_1301_URL, external: true, detail: 'bungie.net, December 15, 2026' },
     { key: 'prelaunch', name: 'Future of Marathon, Part 2 (developer post)', href: SYMBIOSIS_PAGE, external: false, detail: 'December 1, 2026; summarized, with its original link, on our Symbiosis page' },
     { key: 'article', name: article.name, href: article.href, external: true, detail: 'X Article, publish date not stated; text checked from screenshots on 2026-12-09' },
     { key: 'operator', name: 'Our own in-game play (Justin)', href: null, external: false, detail: 'December 8, December 9 and December 16, 2026' },
