@@ -7,6 +7,18 @@ Newest entries on top.
 
 ---
 
+## 2026-12-23 -- IndexNow sent for /marathon/modes/deathmatch after the Brief 590 change (STAGED, NOT COMMITTED, IndexNow SENT)
+
+- Status: staged on branch brief-593-indexnow-record (from main f5b56ed6), NOT committed. HANDOFF.md only. No DB access, no model calls, no cron triggers. No fetch of x.com, bungie.net, youtube.com or callofduty.com.
+- IndexNow SENT for https://cyberneticpunks.com/marathon/modes/deathmatch, after Justin sent the exact words "GO submit" as a separate message. This is the one URL planned in the Brief 592 entry. Checked first: HEAD and origin/main f5b56ed65990a4a83a91ad2a23166a5a1bdf98c5, 0 tracked changes.
+- Method: the same as Briefs 574 and 580, the Brief 574 wrapper that masks the key, around scripts/indexnow-submit.mjs with --urls and --submit. The key file is found by the script itself. Run once, no retry.
+- URL list: 1 line, sha256 b33b3c2f661ecb4e62e87a65c4d1ad8cf504c8ad110e830137763f160d5b3905 (byte for byte the same list as Brief 580).
+- Time window: 2026-12-23T21:41:08.342Z to 21:41:13.759Z. One POST to https://api.indexnow.org/indexnow, sent 21:41:13.000Z, response 21:41:13.758Z.
+- Result: HTTP 200, empty response body ("ACCEPTED (200): URLs submitted."), exit 0, POSTs 1. Payload host cyberneticpunks.com, key <REDACTED>, keyLocation https://cyberneticpunks.com/<REDACTED>.txt, the one URL. The script read 6 child sitemaps with 656 URLs.
+- OPEN (unchanged from the Brief 592 entry).
+
+---
+
 ## 2026-12-23 -- Brief 592 - HANDOFF record of Briefs 590 and 591, and a correction to the Brief 590 sitemap count (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-592-handoff-590-591 (from main ccab9704), NOT committed. HANDOFF.md only. No DB access, no model calls, no cron triggers, no IndexNow. No fetch of x.com, bungie.net, youtube.com or callofduty.com. No committed entry edited.
