@@ -7,6 +7,46 @@ Newest entries on top.
 
 ---
 
+## 2026-12-28 -- Brief 609 - Wardogs minor patches 0.31 and 0.3.3 data fix run by Justin (10 rows), plus the record of Briefs 604 to 608 (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-609-handoff-wardogs-031-033 (from main e80a0b8e), NOT committed. HANDOFF.md only. No DB access, no model calls, no cron triggers, no IndexNow, no indexing request in this brief. No fetch of x.com, bungie.net, youtube.com, callofduty.com, steamcommunity.com or store.steampowered.com.
+- Brief 603 is COMMITTED as 7a421dc7aaddb91a4e5e11666cf2a5f7fd7022dd on origin/main. Its entry below still reads STAGED because committed entries are not edited.
+- Source texts:
+  - Justin's paste, recorded as his: on 2026-12-28 he pasted the Wardogs Steam posts for Minor Balance Patch 0.31 (2026-11-19), patch 0.32 (2026-11-24) and Minor Patch 0.3.3 (2026-12-10). The store.steampowered.com pages rendered titles and summaries only, so the paste is the source of the numbers.
+  - Captured in the Cybernetic Punks project docs wardogs-patches-031-032-033-capture-2026-12-28 and wardogs-data-inventory-brief-604-2026-12-28.
+  - 0.32 has no price, level or vehicle items.
+  - The rejected drafts 82dc7a3e (0.31), 9bcba138 (0.3.3) and f930c08d (0.32, which repeated the 0.31 list) had price and level numbers that matched the posts. No rejection reason was recorded (the reject route stores none). Brief 594 had flagged banned words or forecasts in the drafts it inventoried.
+- Brief 604 and 605 (read-only) findings:
+  - Wardogs data covered Season 3 (2026-11-12) only. 10 rows were stale against 0.31 and 0.3.3: M249 SAW and PKM price (weapon_stats), Bandage, IFAK and Z20 Miniguns price (wardogs_economy_items 32, 34, 20), the .50 Cal box price (wardogs_ammo 28), and the T-72B3, SPH-2, Flakpanzer Gepard and L2A6 unlock levels (wardogs_economy_items 50, 15, 14, 13).
+  - No rows exist for Molotov, Verba, hammer buildables, Hot Zone spotting XP or grenade damage against tanks. Bipod unlock levels have no column (wardogs_attachments has no unlock-level column).
+  - Row 20 (Z20 Miniguns) is the post's "Z20 Lakota [Miniguns]". Row 18 (Z20 Lakota) is a different variant and was not touched.
+  - The post lists "50Cal" with no ammo type. Mapping it to the FMJ box (row 28) is an inference: its stored price equals the post's before price. The inference is stated in the row's source line. The HP and AP boxes (rows 29 and 30) stay null.
+- Brief 606:
+  - Fix SQL cybernetic-punks/docs/migrations/2026-12-28-wardogs-minor-patches-031-033-data.sql: sha256 040557004c6873f1c34c3b9562c95e1e1874d2028b16a0aaa427e9adb8ad07f6, 6971 bytes, blob 37f0c316. One statement of 10 guarded updates (id, game_slug, old value, md5 of the old verified_source, and an already-applied check), each appending one "Update 2026-12-28" line to verified_source.
+  - Rollback cybernetic-punks/docs/migrations/2026-12-28-wardogs-minor-patches-031-033-data-rollback.sql: sha256 c4205546d58178068db42bae619a881f50682c2a8d5d022900db7f09815502fa, 8600 bytes. Never shown to Justin and not run.
+  - Both committed as e80a0b8eb4056ba7ac480be60a0379a17feebedc on origin/main. Before the commit, a SELECT confirmed row 20's verified_source names a Season 2 source for its price.
+  - PGlite replay: 18 of 18 PASS. The rollback cannot restore updated_at on the 2 weapon_stats rows, because their BEFORE UPDATE trigger sets now().
+- Brief 607 (print only): the fix SQL was printed for Justin in one code block and attached as a .sql file, both read from the HEAD blob. Blob 37f0c316, sha256 040557004c..., 6971 bytes and 0 CR all matched. The rollback was not printed. The session does not show which copy Justin pasted into the editor.
+- OPERATOR DB ACTION, Justin's statement, recorded as his: he ran the fix SQL in the Supabase SQL editor on 2026-12-28 and pasted the 10 returned rows. He did not state which Run button he used. The DB shows updated_at 2026-12-28T20:13:53.832829Z (12:13:53 PT) on all 10 rows.
+- Brief 608 (read-only, SELECT only, 2026-12-28T20:15Z to 20:18Z):
+  - HEAD and origin/main both e80a0b8e after a fetch.
+  - All 10 values and md5(verified_source) match Justin's paste. verified and tier are unchanged (SPH-2 and L2A6 official/true, the rest attributed/false; weapon_stats has no tier column). Each row has exactly 1 "Update 2026-12-28" line.
+  - Exactly 10 rows have updated_at on or after 2026-12-28T00:00:00Z across weapon_stats (all games), wardogs_economy_items, wardogs_ammo, wardogs_attachments, wardogs_ttk, wardogs_ballistics and wardogs_loadout_pages, all of them the rows above. game_patches has no updated_at column; it still has 2 rows (season-2, season-3).
+  - Unchanged against the Brief 605 snapshot (value, md5 and updated_at): economy row 18 Z20 Lakota ($7,400), ammo rows 29 and 30 (.50 Cal HP and AP, null), Wolf-110 M2 Browning ($6,800), Kodiak M249 ($6,250), AH-6M Miniguns ($10,480), Havoc ($26,000), C4 (level 5) and AMR 50 ($14,800, level 41).
+  - Live pages (no-store, cache MISS, current on the first fetch): M249 SAW $2,800 and PKM $3,600 on their arsenal pages and the /wardogs/economy unlock ladder. /wardogs/economy shows typical weapon buy about $1,051, ammo top-up about $106, $2,170 per active player per hour, ammo about 7 percent ($5,742/sec), Havoc 24.7x and weapons 58 percent.
+  - The new source lines appear on none of the 70 crawled Wardogs pages (visible text or page data). They contain none of the banned words.
+  - Sitemaps: no lastmod on any child sitemap is dated 2026-12-28. sitemap-wardogs.xml has 32 URLs, identical to the Brief 604 copy. None of the checked pages carries dateModified.
+- Observation (not changed): the economy model's typical weapon buy rose from $1,026 to $1,051 although both guns got cheaper, because of the price-band weighting (WEAPON_POP_BANDS in lib/wardogs/economyModel.js).
+- NOT checked: the Loadout Finder costs, because the Finder solves through POST /api/loadouts, which writes to site_events. The best pages are gun-only (the solver gets no ammo data there), so the sniper-rifle page still says "ammo price unrecorded". That is unrelated to this change.
+- OPEN:
+  - Stale wording still live: the /wardogs/economy line "tank unlock levels we hold are not updated to Season 3"; PRICES_THROUGH season-3 (48 pages); LOADOUT_PRICE_SOURCE and "community-recorded prices" on the 5 best pages. Needs a gated wording brief; Justin to decide the wording.
+  - No IndexNow sent for the changed pages. Decision deferred until the wording fix.
+  - 0.3.3 says grenades and MMGL no longer damage tracked vehicles. This conflicts with sentences in the Season 3 article. History only, no change.
+  - The economy model price-band quirk above.
+  - Carried forward from the Brief 603 entry: the Wardogs raw verified_source text in page data; the /about bio "solo operator"; the OBSERVED_MARK caption, the /editors meta description and the editorCore prompt; the Brief 575 items; the Night Marsh 90-minute line and the /marathon/pve three-run wording; the noteQuote test path fix; the two Brief 595 findings; the "Verified - primary-source confirmed" badge on the Bodycam V0.9.4 article.
+
+---
+
 ## 2026-12-26 -- Brief 603 - IndexNow sent for the Bodycam V0.9.4 article URL, plus the record of Briefs 601 and 602 (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-603-handoff-bodycam-indexnow (from main 8a7eb4eb), NOT committed. HANDOFF.md only. No DB access, no model calls, no cron triggers, no indexing request in this brief. The only IndexNow request is the one recorded below, sent before this brief. Plain GETs of cyberneticpunks.com only. No fetch of x.com, bungie.net, youtube.com, callofduty.com or steamcommunity.com.
