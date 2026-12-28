@@ -7,6 +7,26 @@ Newest entries on top.
 
 ---
 
+## 2026-12-26 -- Brief 603 - IndexNow sent for the Bodycam V0.9.4 article URL, plus the record of Briefs 601 and 602 (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-603-handoff-bodycam-indexnow (from main 8a7eb4eb), NOT committed. HANDOFF.md only. No DB access, no model calls, no cron triggers, no indexing request in this brief. The only IndexNow request is the one recorded below, sent before this brief. Plain GETs of cyberneticpunks.com only. No fetch of x.com, bungie.net, youtube.com, callofduty.com or steamcommunity.com.
+- Brief 600 is COMMITTED as 8a7eb4ebb1a59678d49d5e2e0aa6ab08b86e62b4 on origin/main. Its entry below still reads STAGED because committed entries are not edited.
+- Brief 601 (read-only, 2026-12-26T17:21Z):
+  - HEAD, main and origin/main all 8a7eb4ebb1a59678d49d5e2e0aa6ab08b86e62b4 after a fetch. No newer commits.
+  - sitemap-bodycam.xml: HTTP 200, 11 URLs. It lists the Bodycam V0.9.4 article (/bodycam/field-intel/bodycam-v094-hotfix-crashes-fixed-audio-changed-qem1) with lastmod 2026-12-23T14:47:05-08:00, which is 22:47:05Z, the row updated_at. This closes the Brief 600 finding that the sitemap listing and lastmod were not yet observed.
+  - Article page: HTTP 200, canonical is the article URL, no robots meta tag and no X-Robots-Tag header (indexable), one H1 "Bodycam V0.9.4 Hotfix: Crashes Fixed, Audio Changed".
+  - The article is linked on /bodycam, /bodycam/field-intel and the homepage.
+  - Word counts in the visible text: corrected, correction, corrections, instantly and in seconds all 0. "verified" appears 2 times, both site-wide: the provenance badge label "Verified" and the shared footer line. None in the article body.
+- Observation: the JSON-LD datePublished and dateModified are both 2026-12-23T11:21:16-08:00 because both come from created_at. dateModified does not follow updated_at. Existing behavior, no change made.
+- Brief 602 (prepare only): a URL list of exactly 1 URL (the article URL), 101 bytes, LF only, sha256 1a23153d0c95be3e9d816e194b0a1cd9fc947f01e6e1574cefe3edaec0841e49. The dry run read the sitemaps, selected that 1 URL and made 0 POSTs. The URL returned HTTP 200.
+- IndexNow send:
+  - Justin's statement, recorded as his: he sent "GO submit" as his own message.
+  - The executor rechecked the list sha256 (it matched), then sent 1 POST to https://api.indexnow.org/indexnow at 2026-12-26T18:02:25.497Z, with no retry. Response at 18:02:26.317Z: HTTP 200, "ACCEPTED (200): URLs submitted." The key and keyLocation are not recorded here.
+  - Acceptance means IndexNow received the URL. It does not mean the page is crawled or indexed.
+- OPEN: no IndexNow or sitemap action remains for this article. The IndexNow decision for the 13 DMZ POI pages is treated as skipped (Justin did not answer). Carried forward from the Brief 600 entry: the Wardogs raw verified_source text in page data; the /about bio "solo operator"; the OBSERVED_MARK caption, the /editors meta description and the editorCore prompt; the Brief 575 items; the Night Marsh 90-minute line and the /marathon/pve three-run wording; the noteQuote test path fix; the two Brief 595 findings (Wardogs tables may be stale; the editor gate marked banned words clear); the "Verified - primary-source confirmed" badge on this article although only Justin's paste of the post was read.
+
+---
+
 ## 2026-12-23 -- Brief 600 - Bodycam V0.9.4 article approved by Justin, plus the record of Briefs 597 to 599 (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-600-bodycam-v094-approved (from main 443e5820), NOT committed. HANDOFF.md only. DB reads SELECT only (vgtupaioekklyjupnpmp.supabase.co). Plain GETs of cyberneticpunks.com. No DB writes, no model calls, no cron triggers, no IndexNow, no indexing request. Nothing approved, rejected, edited or published by the executor. No fetch of x.com, bungie.net, youtube.com, callofduty.com or steamcommunity.com.
