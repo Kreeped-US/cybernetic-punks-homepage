@@ -108,7 +108,7 @@ function buildRead({ hub, pick, runnerUp, gapMs, ranked, credit, sourceCount }) 
       + 'effective range, recoil control, or handling -- which is exactly why the fastest ' + hub.lower + ' on paper '
       + 'is not always the one you should run. These figures are attributed to ' + (credit || 'community testing') + ', not yet '
       + 'Bulkhead-official. This board ranks the weapon type by time-to-kill; to solve within a cash budget '
-      + '(gun + ammo, community-recorded prices), use the Loadout Finder.');
+      + '(gun + ammo, patch-notes prices where stated, else community-recorded), use the Loadout Finder.');
     return paras.join('\n\n');
   }
 
@@ -127,7 +127,7 @@ function buildRead({ hub, pick, runnerUp, gapMs, ranked, credit, sourceCount }) 
     + 'effective range, recoil control, or handling -- a rifle that wins on paper can still lose a fight it '
     + 'cannot keep on target. These figures are attributed to ' + (credit || 'community testing') + ', not yet Bulkhead-official. '
     + 'This board ranks the weapon type by time-to-kill; to solve within a cash budget (gun + ammo, '
-    + 'community-recorded prices), use the Loadout Finder.');
+    + 'patch-notes prices where stated, else community-recorded), use the Loadout Finder.');
   return paras.join('\n\n');
 }
 

@@ -18,7 +18,7 @@ const S2 = { label: 'Season 2', patchKey: 'season-2', releasedAt: '2026-10-14', 
 const S3 = { label: 'Season 3', patchKey: 'season-3', releasedAt: '2026-11-12', sourceUrl: 'https://example.invalid/s3', sourceLabel: 'x' };
 const EFFECT = 'which changed weapon damage and recoil values';
 const PRICE_SENTENCE = "Prices and unlock costs were updated from Bulkhead's patch notes.";
-const S3_PRICE_SENTENCE = "Prices and unlock costs follow Bulkhead's Season 02 and Season 03 patch notes where they state them.";
+const S3_PRICE_SENTENCE = "Prices and unlock costs follow Bulkhead's Season 02 and Season 03 patch notes and its Minor Balance Patch 0.31 and Minor Patch 0.3.3 notes where they state them.";
 const rows = (w, src, n = 2) => Array.from({ length: n }, (_, i) => ({ weapon_name: w, armor_tier: i, verified_source: src }));
 // Today's shape: 30 weapons mix both sources, 4 held-out weapons are Sep 10 only.
 const OLD4 = ['AMR 50', 'Compound Bow', 'M500', 'MP43'];

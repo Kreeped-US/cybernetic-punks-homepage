@@ -84,7 +84,7 @@ test('a hypothetical Season 3 row makes the Evo4Fun rows pre-patch again: stale 
   const s3 = { label: 'Season 3', patchKey: 'season-3', releasedAt: '2026-11-12' };
   const { f, t } = text(AFTER, s3);
   assert.equal(f.state, 'stale');
-  assert.equal(t, 'Combat numbers (damage, shots to kill, time to kill) come from community testing loaded in September 2026 and October 2026 and predate the Season 3 patch of November 12, 2026, which changed weapon damage and recoil values. Prices and unlock costs follow Bulkhead\'s Season 02 and Season 03 patch notes where they state them. Combat numbers are being updated.');
+  assert.equal(t, 'Combat numbers (damage, shots to kill, time to kill) come from community testing loaded in September 2026 and October 2026 and predate the Season 3 patch of November 12, 2026, which changed weapon damage and recoil values. Prices and unlock costs follow Bulkhead\'s Season 02 and Season 03 patch notes and its Minor Balance Patch 0.31 and Minor Patch 0.3.3 notes where they state them. Combat numbers are being updated.');
 });
 
 test('still-old list: more than 6 names -> the first 6 and "and K more"', () => {

@@ -21,7 +21,7 @@ export const PATCH_EFFECTS = {
 };
 export const PRICES_THROUGH = {
   'season-2': "Prices and unlock costs were updated from Bulkhead's patch notes.",
-  'season-3': "Prices and unlock costs follow Bulkhead's Season 02 and Season 03 patch notes where they state them.",
+  'season-3': "Prices and unlock costs follow Bulkhead's Season 02 and Season 03 patch notes and its Minor Balance Patch 0.31 and Minor Patch 0.3.3 notes where they state them.",
 };
 // SEASON_TREATMENT (Brief 320): our statement that the newer data set is treated as that patch's season, keyed by
 // patch_key like PATCH_EFFECTS (partial-state and all-updated wording). Only a listed patch gets a season claim; the

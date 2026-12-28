@@ -130,7 +130,7 @@ export function buildLoadoutPrompt(solved, inputs) {
   lines.push('  tradeoff it is. If no flip, a single gap is fine. 1-2 sentences.');
   lines.push('- Paragraph 3 (THE SIDEARM): why the secondary backs it up. 1 sentence.');
   lines.push('- FINAL paragraph (THE CAVEAT): it MUST begin with the exact token "CAVEAT:" and cover the honest');
-  lines.push('  tradeoff -- the ammo/armor assumption -- and that ammo box prices and any weapon price the patch notes do');
+  lines.push('  tradeoff -- the ammo/armor assumption -- and that ammo box prices other than the .50 Cal FMJ box and any weapon price the patch notes do');
   lines.push('  not state are community-recorded, so verify in-game. 1-2 sentences. This is the ONLY paragraph that starts with a token.');
   lines.push('');
   lines.push('NUMBER RULES (hard): use ONLY numbers that appear above -- every %, ms, rpm, or $ you write must');
