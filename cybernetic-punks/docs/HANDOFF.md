@@ -7,6 +7,31 @@ Newest entries on top.
 
 ---
 
+## 2026-12-28 -- Brief 613 - Wardogs price-source wording live (Brief 611 deploy check, Brief 612) (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-613-handoff-wardogs-wording-live (from main 705761a3), NOT committed. HANDOFF.md only. No DB access, no model calls, no cron triggers, no IndexNow, no indexing request in this brief. No fetch of x.com, bungie.net, youtube.com, callofduty.com, steamcommunity.com or store.steampowered.com.
+- Brief 611 is COMMITTED as 705761a33e7881df14cce4ab62c67a5c619a34e3 on origin/main (14 files, 68 insertions, 20 deletions). The first push failed with a network error ("Empty reply from server") and left origin/main unchanged; a second plain push (no force) succeeded. Its entry below still reads STAGED because committed entries are not edited.
+- Brief 609 is COMMITTED as 6875a09630c67e07a8a1b5173de5650316327ac8 on origin/main. Its entry below still reads STAGED because committed entries are not edited.
+- Brief 612 (read-only, 2026-12-28T22:37Z to 22:39Z, plain GETs of cyberneticpunks.com only, no DB access, no POST):
+  - Deploy: the new text was live on the first poll (22:37:39Z, /wardogs/economy, HTTP 200), about 5 minutes after the commit. Deployment dpl_3gY5yNkh5iQhGYn1cuA3exUR9DH6 on every crawled page (the Brief 608 crawl had dpl_7XQ8pRzduQ9g6eyp3cmRRuep5Ta7). Vercel status not read; the deploy was judged by page text and the dpl id.
+  - Crawl: 70 Wardogs pages, the same URL set as Brief 608, all HTTP 200.
+  - Counts: notice sentence new on 48 of 48 notice pages, old 0. PRICE_UNLOCK_SOURCE new on 37 of 37 weapon pages, old 0. Arsenal sentence new 1 (/wardogs/arsenal), old 0. LOADOUT_PRICE_SOURCE new on 6 pages (/wardogs/loadouts and the 5 best pages), old 0. The tag "patch-notes prices where stated, else community-recorded" on the 5 best pages. The new Finder phrase on the 5 best pages; "community-recorded prices)" on 0 pages. Economy FOB sentence and tank sentence new 1 each, old 0; "recomputed from current prices" still present.
+  - Unchanged: M249 SAW $2,800 and PKM $3,600. The economy model figures match Brief 608; only the 6 running whole-period cash totals changed, as expected since they grow with time. The 22 pages without the notice are identical to Brief 608. All 6 child sitemaps are byte-identical to Brief 608, with no lastmod dated today. No dateModified or datePublished on /wardogs/economy, /wardogs/arsenal/m249-saw or /wardogs/arsenal/pkm.
+  - Wording checks: 0 banned words in the six new strings. "owner-verified" has 41 occurrences on 38 pages, the same as Brief 608 (pre-existing).
+  - maaws, mgl-40 and rpg-7 still show the raw verified_source string (existing open item, unchanged).
+- Not checked: the Finder results through POST /api/loadouts (no POST was made). The five pages not rendered locally in Brief 611 are now confirmed live by Brief 612.
+- OPEN:
+  - IndexNow for the Wardogs pages: Justin decides. Suggested list /wardogs/economy, /wardogs/arsenal/m249-saw and /wardogs/arsenal/pkm; none sent.
+  - lib/wardogs/economyModel.js:199 still ends "(community-recorded prices)".
+  - The freshnessCopy.js header comment.
+  - The LoadoutsClient hint "Prices are community-recorded, not yet Bulkhead-official."
+  - The 0.3.3 DMR damage and Evo-3 Ultra recoil changes are not reflected in the combat data.
+  - The economy model price-band quirk.
+  - Wardogs raw verified_source in page data.
+  - Carried-forward items from the Brief 609 entry.
+
+---
+
 ## 2026-12-28 -- Brief 611 - Wardogs price-source wording after the 0.31 and 0.3.3 data fix (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-611-wardogs-price-wording (from main 6875a096), NOT committed. No DB access or writes, no model calls, no cron triggers, no IndexNow, no indexing request. No fetch of x.com, bungie.net, youtube.com, callofduty.com, steamcommunity.com or store.steampowered.com.
