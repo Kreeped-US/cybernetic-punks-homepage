@@ -7,6 +7,31 @@ Newest entries on top.
 
 ---
 
+## 2026-12-29 -- Brief 616 - IndexNow sent for /wardogs/economy, plus the record of Briefs 614 and 615 (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-616-handoff-wardogs-indexnow (from main e64acd79), NOT committed. HANDOFF.md only. No DB access, no model calls, no cron triggers, no indexing request in this brief. The only IndexNow request is the one recorded below, sent before this brief. No fetch of x.com, bungie.net, youtube.com, callofduty.com, steamcommunity.com or store.steampowered.com.
+- Brief 613 is COMMITTED as e64acd79c2b3006069039618bb2802ebff214513 on origin/main (clean push on the first try). Its entry below still reads STAGED because committed entries are not edited.
+- Brief 614 (prepare only, 2026-12-29T23:49Z):
+  - The agreed 3-URL list (/wardogs/economy, /wardogs/arsenal/m249-saw, /wardogs/arsenal/pkm; sha256 b5e6a0f7425665316ae59063fdfc98c43f117b17fa3033aade3dcb9593fc462d) was refused in part by the wrapper: the m249-saw and pkm URLs are not in any live sitemap. sitemap-wardogs.xml lists /wardogs/arsenal but none of the 37 weapon pages.
+  - 0 POSTs, nothing sent. The list was not changed or worked around.
+  - This was a wrong assumption in the brief, not an executor error.
+- Brief 615 (prepare only, 2026-12-30T00:05Z):
+  - 1-URL list https://cyberneticpunks.com/wardogs/economy, 44 bytes, sha256 3289cf2029c23c60bb792aea325254920398d3b19fc656a0b27a5ff087094f3b.
+  - Dry run: 0 POSTs, 7 GETs, 1 URL selected from 6 child sitemaps (657 URLs). The URL is in sitemap-wardogs.xml once.
+  - The page returned HTTP 200 with the new tank sentence and M249 SAW $2,800 and PKM $3,600 in its unlock ladder.
+  - Deployment id dpl_3LTkn158y33TRKRfsU5Q46SWAFNn, newer than Brief 612's dpl_3gY5yNkh5iQhGYn1cuA3exUR9DH6, most likely from the Brief 613 push.
+- IndexNow send:
+  - Justin's statement, recorded as his: he sent "GO submit" as its own message.
+  - The executor rechecked the list sha256 (it matched), then sent 1 POST to https://api.indexnow.org/indexnow at 2026-12-30T00:16:39.227Z (2026-12-29 16:16 PT), with no retry. Response at 00:16:39.964Z: HTTP 200, "ACCEPTED (200): URLs submitted." The key and keyLocation are not recorded here.
+  - Acceptance means IndexNow received the URL. It does not mean the page is crawled or indexed.
+- OPEN:
+  - The 37 Wardogs weapon pages are not in sitemap-wardogs.xml (reason unknown). A read-only look is proposed; Justin decides.
+  - No IndexNow was sent for /wardogs/arsenal/m249-saw or /wardogs/arsenal/pkm.
+  - The IndexNow decision for the 13 DMZ POI pages remains treated as skipped.
+  - Carried-forward items from the Brief 613 entry.
+
+---
+
 ## 2026-12-28 -- Brief 613 - Wardogs price-source wording live (Brief 611 deploy check, Brief 612) (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-613-handoff-wardogs-wording-live (from main 705761a3), NOT committed. HANDOFF.md only. No DB access, no model calls, no cron triggers, no IndexNow, no indexing request in this brief. No fetch of x.com, bungie.net, youtube.com, callofduty.com, steamcommunity.com or store.steampowered.com.
