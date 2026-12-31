@@ -7,6 +7,29 @@ Newest entries on top.
 
 ---
 
+## 2026-12-31 -- Brief 627 - Wardogs Season 3 workbook: fire-rate SQL for four weapon_stats rows (apply and rollback files), not run (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-627-s3-fire-rate-sql (from main e5725706), NOT committed. SQL files and HANDOFF only. No DB write, no code change. One read-only snapshot for the drift check. No external fetch. Justin's DB actions are recorded after he runs the files.
+- Justin, 2026-12-31 05:55 (his words): "Fill the 48 held with our documented formula, update the four rates to the sheets value. yes to both."
+- Drift check: snapshot by scripts/snapshot-game-data.mjs, exported 2026-12-31T18:32:15.982Z, host vgtupaioekklyjupnpmp.supabase.co (MANIFEST.json sha256 15c9aab709b9a9f987e11c7e7e702a7c0688fb4043199dcd20f96406e521af7a), history rows read 2026-12-31T18:32:16.125Z. weapon_stats 37 of 37, wardogs_ttk 510 of 510 and wardogs_ballistics 3,732 of 3,732 equal the Brief 626 snapshot by md5; the 3,005 history rows are identical. No drift (the Brief 625 and 626 files have not been run).
+- Season 2 history read: apply-3 set fire_rate from NULL with updated_at = now() (history ids 2998 to 3001, field fire_rate); the Brief 321 credit file appended the " | fire_rate: ..." segment with updated_at = now() (ids 3002 to 3005, field verified_source); both used patch_id 1 and notes that this entry does not repeat.
+- The four rows today (each matches its Brief 623 value and credit text): TCX-SPR a1081779-1c42-4a75-b3d4-f50efaa7301b 800, PP-19 Bizon 151b8640-1494-4559-906c-e72665da9ee8 700, Evo-3 Ultra 3a0edb25-c26f-492c-a4ff-1c0278fd5616 700, M14 24b62421-2450-401b-93f8-34abc30b6704 700; verified false, patch_verified NULL on all four.
+- Change: fire_rate 800 to 790, 700 to 712, 700 to 711, 700 to 715; verified_source gets " | fire_rate: Swoleguy / Evo4Fun Season 3 workbook (STATS and TTK tabs), listed <rate> rpm, supplied by Justin 2026-12-30, the files carry no date or patch label, attributed to the creator, not confirmed by Bulkhead" appended with the row's own rate; updated_at = now() as in the Season 2 files. verified and patch_verified are never written. The other 33 Wardogs rows are untouched.
+- TTK check: all 60 TTK rows of the four weapons, as staged in Brief 626 (56 UPDATE plus the 4 M14 FMJ tier 1 to 4 cells), equal (chest shots to kill - 1) x 60000 / the new rate. The TTK values in the DB today are still the Season 2 ones (old shots and old rates), so the fire-rate and TTK files belong together. TSV ttkcheck627.tsv 79ce9f651427e76040349e7bda656b368ca0142aec311d4f14c611c3c2b9bfe0 (scratch).
+- History: game_data_changes, Season 2 format (row_key {"name": ...}), patch_id NULL, 8 rows (fire_rate and verified_source for each weapon), note "Swoleguy / Evo4Fun Season 3 workbook STATS and TTK tabs (Google Sheets PDF exports), supplied by Justin 2026-12-30, no date or patch label in the files".
+- SQL conventions as Briefs 625 and 626 (one statement per file, guards on id, game_slug, name and the md5 of the old fire_rate and verified_source, an already-applied check, a final SELECT that raises ABORT unless exactly 4 rows, and 8 history rows, are written).
+- Apply files (run in this order, after the Brief 625 and 626 files, plain Run):
+    - 2026-12-31-wardogs-s3-apply-3-fire-rate-p1-values.sql (2381 bytes) sha256 80d385813d7f115055dfd4d452faf04d62b043511cb0ddea3be5d0d2478cfb06
+    - 2026-12-31-wardogs-s3-apply-3-fire-rate-p2-history.sql (3106 bytes) sha256 a95a432e4c2bb18af3147466f659ab921cbf8e01fb537c26b1ceb51d6515a562
+- Rollback files (never shown to Justin, never run; this order):
+    - 2026-12-31-wardogs-s3-rollback-3-fire-rate-p2-history.sql (791 bytes) sha256 7c24df7087799845b708a5f241a5b9346a7c2ffd25c8293ae82939520ed5f89a
+    - 2026-12-31-wardogs-s3-rollback-3-fire-rate-p1-values.sql (2308 bytes) sha256 9d9cd811289ac4ab20c1045809b955dbd9670d17b77e1d432881def0ece3ec73
+- PGlite replay (PostgreSQL 18.3, copy of the fresh snapshot with the weapon_stats BEFORE UPDATE trigger), 28 checks, 0 failures: both apply files return OK; the four rows change only fire_rate, verified_source and updated_at; the other 33 rows are byte-identical by md5; with the repo code (fireRateSource takes the last fire_rate segment) each weapon page shows the new rate on the card and the new segment as its fire-rate credit; history matches one for one; second runs abort; wrong-guard runs abort (rate already changed, credit text edited, name or game_slug changed, segment already present, history before the values file); the rollback restores every column of the four rows except updated_at (the trigger sets now(), as in Brief 606) and the history table; second rollback runs and rollback on an untouched copy abort.
+- Scratch (outside the repo): gen627.mjs 5cea47ab8267ca7d7fcf767ed9d616ddf34c5bcaf64267c4da05ee4bd252698d, replay627.mjs 2297b638296301cb295fbe3ac282b6eab0294737405ccf6c89071ef4cd7ac29c, replay.txt 4ea3a9fe4e20e1b828b9193d9b5022511b48c54ec995c427481363dc4aa2533d.
+- OPEN: Justin runs the Brief 625 ballistics files, the Brief 626 TTK files and these fire-rate files (each from the HEAD blob, in its own brief), then a read-only check of the live tables and pages.
+
+---
+
 ## 2026-12-31 -- Brief 626 - Wardogs Season 3 workbook: TTK SQL (apply and rollback files), not run (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-626-s3-ttk-sql (from main d2de9f66), NOT committed. SQL files and HANDOFF only. No DB write, no code change. One read-only snapshot for the drift check. No external fetch. Justin's DB actions are recorded after he runs the files.
