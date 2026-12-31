@@ -55,7 +55,7 @@ test('hub renders the freshness notice once and computes freshness once for the 
 });
 
 test('page renders the ticker from hubTickerTiles and skips the priciest query while hidden', () => {
-  assert.ok(PAGE.includes('hubTickerTiles(s, { eaLive, combatAsOf: combatAsOf(freshness.classification) })'));
+  assert.ok(PAGE.includes('hubTickerTiles(s, { eaLive, combatAsOf: combatAsOf(freshness.classification), combatDateKind: combatDateKind(freshness.classification) })'));
   assert.ok(!PAGE.includes("from('weapon_stats').select('updated_at')"), 'no weapon_stats.updated_at read for the tile');
   assert.ok(PAGE.includes('if (SHOW_PRICIEST_ONE_SHOT) try {'));
   assert.ok(!PAGE.includes("label=\"Weapons Tracked\""), 'no inline tiles left');

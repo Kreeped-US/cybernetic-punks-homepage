@@ -53,6 +53,7 @@ export function wardogsStaleText(f) {
 }
 
 // Brief 320: some weapons updated (a row from a data set dated on or after the patch), some still old.
+// Brief 622: it no longer ends "Combat numbers are being updated." (a forecast); the stale text keeps it.
 export function wardogsPartialText(f) {
   const p = f.latestPatch, c = f.classification;
   const K = c.stillOld.length;
@@ -62,14 +63,18 @@ export function wardogsPartialText(f) {
     + (st ? st.partial : '') + ' '
     + K + (K === 1 ? ' weapon still uses ' : ' weapons still use ') + monthsOf(f.dataSources, null) + ' data that predates the '
     + p.label + ' patch of ' + longDate(p.releasedAt) + ': ' + nameList(c.stillOld) + '.'
-    + (PRICES_THROUGH[p.patchKey] ? ' ' + PRICES_THROUGH[p.patchKey] : '')
-    + ' Combat numbers are being updated.';
+    + (PRICES_THROUGH[p.patchKey] ? ' ' + PRICES_THROUGH[p.patchKey] : '');
 }
 
 // Every weapon updated: the newest data set's date and credit (Brief 320; was the hardcoded Sep 10 credit).
+// Brief 622: a data set dated by the day it was supplied (dateKind 'supplied') is never shown "as of" that day.
 export function wardogsCurrentText(f) {
   const c = f.classification;
   const st = f.latestPatch && SEASON_TREATMENT[f.latestPatch.patchKey];
+  if (c.newestSource.dateKind === 'supplied') {
+    return 'Combat numbers come from the ' + (c.newestSource.sourceName || c.newestSource.creditLabel) + ' (attributed), supplied to us on '
+      + longDate(f.dataAsOf) + '.' + (st ? st.current : '');
+  }
   return 'Combat numbers as of ' + longDate(f.dataAsOf) + ': ' + c.newestSource.creditLabel + '.' + (st ? st.current : '');
 }
 

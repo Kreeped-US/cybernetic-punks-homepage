@@ -72,22 +72,24 @@ test('season-3 partial and current wording (needs data dated on or after Nov 12)
   const s3early = { ...S3, releasedAt: '2026-10-30' }; // lets the 30/10 sheet count as on-or-after the patch for this check only
   const partial = render([...rows('A-91', NEW), ...rows('MP43', SWOLE)], s3early);
   assert.equal(partial.f.state, 'partial');
-  assert.ok(partial.t.endsWith(' ' + S3_PRICE_SENTENCE + ' Combat numbers are being updated.'), partial.t);
+  assert.ok(partial.t.endsWith(' ' + S3_PRICE_SENTENCE), partial.t); // Brief 622: no "Combat numbers are being updated." in partial
   assert.ok(!/treat/i.test(partial.t), partial.t);
   const current = render(rows('A-91', NEW), s3early);
   assert.equal(current.f.state, 'current');
   assert.ok(!/price|unlock|treat/i.test(current.t), current.t);
 });
 
-test('season-2 row only: every state byte-identical to the output before Brief 366 and Brief 371', () => {
+// Brief 622: the partial text no longer ends "Combat numbers are being updated."; the stale and current texts are
+// unchanged.
+test('season-2 row only: every state byte-identical to the output before Brief 366 and Brief 371 (partial: Brief 622)', () => {
   const s = render([...rows('A', SWOLE), ...rows('B', SWOLE)], S2);
   const p = render([...rows('A', EVO), ...rows('B', SWOLE)], S2);
   const c = render([...rows('A', EVO), ...rows('B', EVO)], S2);
   assert.deepEqual([s.f.state, p.f.state, c.f.state], ['stale', 'partial', 'current']);
   assert.equal(s.t, "Combat numbers (damage, shots to kill, time to kill) come from community testing loaded in September 2026 and predate the Season 2 patch of October 14, 2026, which changed damage values. Prices and unlock costs were updated from Bulkhead's patch notes. Combat numbers are being updated.");
-  assert.equal(p.t, "Combat numbers for 1 of 2 weapons come from the Evo4Fun in-game testing workbook, sheet dated 30/10/2026. We treat it as Season 2 data; the sheet names no patch. 1 weapon still uses September 2026 data that predates the Season 2 patch of October 14, 2026: B. Prices and unlock costs were updated from Bulkhead's patch notes. Combat numbers are being updated.");
+  assert.equal(p.t, "Combat numbers for 1 of 2 weapons come from the Evo4Fun in-game testing workbook, sheet dated 30/10/2026. We treat it as Season 2 data; the sheet names no patch. 1 weapon still uses September 2026 data that predates the Season 2 patch of October 14, 2026: B. Prices and unlock costs were updated from Bulkhead's patch notes.");
   assert.equal(c.t, 'Combat numbers as of October 30, 2026: Evo4Fun in-game testing workbook, sheet dated 30/10/2026 (attributed). We treat the sheet as Season 2 data; it names no patch.');
   // today's live shape with the season-2 row: unchanged partial text
   const live = render(TODAY, S2);
-  assert.equal(live.t, 'Combat numbers for 6 of 10 weapons come from the Evo4Fun in-game testing workbook, sheet dated 30/10/2026. We treat it as Season 2 data; the sheet names no patch. 4 weapons still use September 2026 data that predates the Season 2 patch of October 14, 2026: AMR 50, Compound Bow, M500, MP43. ' + PRICE_SENTENCE + ' Combat numbers are being updated.');
+  assert.equal(live.t, 'Combat numbers for 6 of 10 weapons come from the Evo4Fun in-game testing workbook, sheet dated 30/10/2026. We treat it as Season 2 data; the sheet names no patch. 4 weapons still use September 2026 data that predates the Season 2 patch of October 14, 2026: AMR 50, Compound Bow, M500, MP43. ' + PRICE_SENTENCE);
 });

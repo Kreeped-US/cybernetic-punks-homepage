@@ -18,7 +18,24 @@ export const GENERIC_BASIS = 'community-tested ballistics, attributed';
 //     use, 2026-09-10, attributed, not owner-verified" (docs/migrations/2026-09-10-wardogs-ballistics-data.sql)
 //   evo4fun-2026-10-30: the ballistics and TTK texts written by 2026-11-07-wardogs-s2-apply-1 and apply-2
 //     (both start "Evo4Fun" and name the sheet date 30/10/2026)
+//   season3-workbook-2026-12-30 (Brief 622): rows updated from the Swoleguy / Evo4Fun Season 3 workbook keep their
+//     old text and get " | Update 2026-12-30: Swoleguy / Evo4Fun Season 3 workbook ..." APPENDED. The first entry
+//     that matches wins (combatSourceOf, lib/games/sourceClassification.js sourceEntryOf) and the older patterns are
+//     anchored at the start, so this entry must stay FIRST and its pattern is unanchored. The files carry no date:
+//     sourceDate is the day Justin supplied them (needed for the patch comparison), and dateKind 'supplied' makes the
+//     hub tile and the all-updated notice say "supplied", never "as of" (lib/wardogs/hubTicker.js, freshnessCopy.js).
+//     Entries without dateKind are dated by the data set itself.
 export const COMBAT_SOURCES = [
+  {
+    key: 'season3-workbook-2026-12-30',
+    match: /\bUpdate 2026-12-30: Swoleguy \/ Evo4Fun Season 3 workbook\b/,
+    creditLabel: 'Swoleguy / Evo4Fun Season 3 workbook (attributed)',
+    sourceName: 'Swoleguy / Evo4Fun Season 3 workbook',
+    basis: 'community-tested ballistics (Swoleguy / Evo4Fun Season 3 workbook), attributed',
+    attributedTo: 'the Swoleguy / Evo4Fun Season 3 workbook',
+    sourceDate: '2026-12-30',
+    dateKind: 'supplied',
+  },
   {
     key: 'swoleguy-2026-09-10',
     match: /^Swoleguy in-game shooting-range ballistics testing\b.*\b2026-09-10\b/,

@@ -32,7 +32,7 @@ import { buildHeroProps } from '@/lib/games/heroModel';
 import WardogsTickerTeaser from '@/components/wardogs/WardogsTickerTeaser';
 import WardogsDataNotice, { getWardogsFreshness } from '@/app/wardogs/WardogsDataNotice';
 import { hubTickerTiles, SHOW_PRICIEST_ONE_SHOT } from '@/lib/wardogs/hubTicker';
-import { combatAsOf } from '@/lib/wardogs/freshnessState';
+import { combatAsOf, combatDateKind } from '@/lib/wardogs/freshnessState';
 import { safeJsonLd } from '@/lib/security/safeJsonLd';
 import { hubJsonLd } from '@/lib/seo/hubJsonLd';
 
@@ -113,7 +113,7 @@ function Stat({ value, label, sub }) {
 export default async function WardogsLanding() {
   const eaLive = isGameLive(wardogs);
   const [s, freshness] = await Promise.all([getWardogsStats(), getWardogsFreshness()]);
-  const tiles = hubTickerTiles(s, { eaLive, combatAsOf: combatAsOf(freshness.classification) });
+  const tiles = hubTickerTiles(s, { eaLive, combatAsOf: combatAsOf(freshness.classification), combatDateKind: combatDateKind(freshness.classification) });
 
   // "All Wardogs coverage" -- direct hub -> article links (Change B). Section derived via
   // wardogsSectionForArticle (same as Change A); null-section rows dropped; heading from displayName.

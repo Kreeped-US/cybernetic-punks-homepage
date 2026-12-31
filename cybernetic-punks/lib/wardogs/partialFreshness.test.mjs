@@ -42,7 +42,8 @@ test('notice (b) some updated: counts, the newest credit, the still-old names', 
   const { f, t } = text(AFTER, S2);
   assert.equal(f.state, 'partial');
   assert.equal(t, 'Combat numbers for 6 of 10 weapons come from the ' + EVO_NAME + '. We treat it as Season 2 data; the sheet names no patch. '
-    + "4 weapons still use September 2026 data that predates the Season 2 patch of October 14, 2026: AMR 50, Compound Bow, M500, MP43. Prices and unlock costs were updated from Bulkhead's patch notes. Combat numbers are being updated.");
+    + "4 weapons still use September 2026 data that predates the Season 2 patch of October 14, 2026: AMR 50, Compound Bow, M500, MP43. Prices and unlock costs were updated from Bulkhead's patch notes.");
+  assert.ok(!t.includes('being updated'), 'Brief 622: no forecast in the partial notice');
   // one still-old weapon: singular
   const one = text([...rows('A-91', EVO), ...rows('MP43', SWOLE)], S2).t;
   assert.ok(one.includes('Combat numbers for 1 of 2 weapons come from') && one.includes('1 weapon still uses September 2026 data'), one);
@@ -55,7 +56,7 @@ test('notice (b) for a patch other than season-2: no operator season note and no
   const hotfix = { ...S2, label: 'Hotfix 2.1', patchKey: 'hotfix-2-1', releasedAt: '2026-10-20' };
   const { f, t } = text(AFTER, hotfix);
   assert.equal(f.state, 'partial');
-  assert.equal(t, 'Combat numbers for 6 of 10 weapons come from the ' + EVO_NAME + '. 4 weapons still use September 2026 data that predates the Hotfix 2.1 patch of October 20, 2026: AMR 50, Compound Bow, M500, MP43. Combat numbers are being updated.');
+  assert.equal(t, 'Combat numbers for 6 of 10 weapons come from the ' + EVO_NAME + '. 4 weapons still use September 2026 data that predates the Hotfix 2.1 patch of October 20, 2026: AMR 50, Compound Bow, M500, MP43.');
 });
 
 test('notice (c) all updated: newest source date and credit', () => {

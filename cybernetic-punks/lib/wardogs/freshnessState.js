@@ -42,3 +42,11 @@ export function combatAsOf(classification) {
   if (!c || !c.allNamed || !c.newestSource) return null;
   return c.newestSource.sourceDate;
 }
+
+// Brief 622: what the tile date means. 'supplied' when the newest data set is dated by the day it was supplied
+// (its files carry no date, lib/wardogs/combatSource.js dateKind); null otherwise (the tile keeps "as of").
+export function combatDateKind(classification) {
+  const c = classification;
+  if (!c || !c.allNamed || !c.newestSource) return null;
+  return c.newestSource.dateKind === 'supplied' ? 'supplied' : null;
+}

@@ -28,8 +28,9 @@ const EVO_B = sqlLiteral('2026-11-07-wardogs-s2-apply-1-ballistics.sql', 'Evo4Fu
 const EVO_T = sqlLiteral('2026-11-07-wardogs-s2-apply-2-ttk.sql', 'Evo4Fun workbook shots-to-kill').filter((s) => !s.endsWith('%'));
 const S2 = { label: 'Season 2', patchKey: 'season-2', releasedAt: '2026-10-14' };
 
-test('registry: the two data sets, with the brief\'s keys, credits and dates', () => {
+test('registry: the three data sets, with the briefs\' keys, credits and dates (Brief 622 entry first)', () => {
   assert.deepEqual(COMBAT_SOURCES.map((e) => [e.key, e.creditLabel, e.sourceDate]), [
+    ['season3-workbook-2026-12-30', 'Swoleguy / Evo4Fun Season 3 workbook (attributed)', '2026-12-30'],
     ['swoleguy-2026-09-10', 'Swoleguy in-game ballistics testing (attributed)', '2026-09-10'],
     ['evo4fun-2026-10-30', 'Evo4Fun in-game testing workbook, sheet dated 30/10/2026 (attributed)', '2026-10-30'],
   ]);
@@ -95,7 +96,8 @@ test('tag text: pre-<patch label> data for a still-old weapon only (Brief 320: n
   assert.equal(combinedCredit([{ verified_source: 'unnamed' }]), GENERIC_COMBAT_CREDIT);
   assert.equal(combinedCredit([]), GENERIC_COMBAT_CREDIT);
 });
-function mixedCredit() { return COMBAT_SOURCES.map((e) => e.creditLabel).join(' + '); }
+// the two data sets the rows above name (Brief 622: the registry now has a third entry, which these rows do not name)
+function mixedCredit() { return COMBAT_SOURCES.filter((e) => e.key !== 'season3-workbook-2026-12-30').map((e) => e.creditLabel).join(' + '); }
 
 test('render: the tag is absent for unknown, updated and mixed-updated weapons, present for a still-old weapon', async () => {
   const mod = await loadComponent('components/wardogs/VintageTag.js');

@@ -6,7 +6,9 @@
 // COMBAT DATA AS OF (Brief 320): the status tile reads "Combat data as of <date>", the newest data set among the
 // combat rows' registry sources (opts.combatAsOf, 'YYYY-MM-DD', lib/wardogs/freshnessState.js combatAsOf): the
 // Sep 10 load before the Season 2 apply, the 30/10/2026 sheet after it. It replaced "Data updated Nd ago" (max
-// weapon_stats.updated_at, which a price or fire-rate edit moves). Unknown -> "Steam (PC)" as before. The data-points
+// weapon_stats.updated_at, which a price or fire-rate edit moves). Unknown -> "Steam (PC)" as before. Brief 622: when
+// that data set is dated by the day it was supplied (opts.combatDateKind 'supplied') it reads "Combat data supplied
+// <date>" instead, so the supply day is never shown as the data's date. The data-points
 // tile has no sublabel (Brief 316's "As of <oldest row>" would contradict the tile once the data is partly
 // updated), and the weapon-count tile has none (Brief 151): the roster mixes weapons from both seasons.
 //
@@ -36,7 +38,7 @@ export function hubTickerTiles(s, opts) {
   tiles.push({
     key: 'status',
     value: eaLive ? 'EARLY ACCESS' : 'PRE-LAUNCH',
-    label: combatAsOf ? 'Combat data as of ' + combatAsOf : 'Steam (PC)',
+    label: combatAsOf ? (opts.combatDateKind === 'supplied' ? 'Combat data supplied ' : 'Combat data as of ') + combatAsOf : 'Steam (PC)',
   });
   return tiles;
 }

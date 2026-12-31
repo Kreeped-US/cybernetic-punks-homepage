@@ -7,6 +7,51 @@ Newest entries on top.
 
 ---
 
+## 2026-12-30 -- Brief 622 - Wardogs Season 3 workbook: source-registry entry, "supplied" date wording and tests, plus the record of Briefs 618 to 621 (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-622-season3-registry (from main f46614da), NOT committed. Code, tests and HANDOFF only. No SQL file, no DB read or write, no model calls, no cron triggers, no IndexNow, no indexing request, no external fetch in this brief.
+- Justin's statements, recorded as his:
+  - 2026-12-30 08:22: "This is Swoleguys updated season 3 data" (the WARDOGS workbook PDFs in Downloads).
+  - 2026-12-30 08:23: ignore the screenshots.
+- Source files (Google Sheets PDF exports, supplied by Justin 2026-12-30; they carry no date or patch label), sha256:
+  - STATS 93bcc9f8e3377abb96446c179e925624d89189091f981344930914996d26dd9c
+  - STK 40e0cec597aa2a50907b7819e170800af874944f30425c1b7c95f52ec9537cc0
+  - FULL STK e56e1b0ef943bcf7ade3e3c36cbdceb48dac69100740905a522e5c7687f340ee
+  - Armor Break 899bffac26922bf502a9a0e9b82af09d637b272ae0ede45886f5dcd12c4fbe3e
+  - TTK 186635896645e7f7b909dda670ef9fee75dfe7069a33714c9a92a3d834b8b44b
+- Briefs 618 and 619 (read-only): the workbook compared with our tables (DB snapshot read 2026-12-30T16:36:56Z, host vgtupaioekklyjupnpmp.supabase.co).
+  - Brief 618 TSVs: differs.tsv 691f70875eba9d6f66ac455fc01c22912c903cc1120d37b2bb4923ba56b4c5f7, sheet_only_unmappable.tsv 5e4f6ed139242e82e01727c2faf4421eb4b85dd8fedccb511a74712fb3e94c63.
+  - Brief 619 TSVs: differs619.tsv 800c21c983a90d825607205379781aa92fe381d86d0c0226b70b7474d4fad4bf, other619.tsv 48a1beb85099137ccfa06a577522e2f86b6974047b58bda1a2596f74376a87a5.
+  - Internal sheet problems found: FULL STK cells that are not the sum of STK, Armor Break M14 rows labelled M140 and FMJ values 12 13 11 13 (not rising), 48 of 470 TTK cells that contradict the sheet formula (A-91 and KH-2002 copy Bushmaster, a misaligned MP43 row), and a TTK column "HP LEG (U)" with no key in our table.
+- Brief 620 (read-only): wardogs_ballistics change-set, 4,080 keys. Season 2 updated rows in place (superseded_by never used) and replaced verified_source.
+  - Before Justin's answers: UPDATE 1,695, INSERT 340 (incl. UPPER LIMB tiers 1 to 4), HOLD 180, UNCHANGED 1,762, ROUNDING-ONLY 103, NOT-IN-SHEET 0.
+  - TSVs: changeset620.tsv 06ec500e4c15f54eefcda0aae635a6d88aae51b9b3d4a7991ac233e170e906a9, hold620.tsv 8ad3d09714c0b2bce60fbcaffd27d233d300bda9e527a9f797efc630bdfcebaa, inserts620.tsv 5f673e74cc7cb4b9edf6dbad78e94b3c4db6b55e5408dc89bbf1e1a55d41d4e3.
+- Justin's answers to the Brief 620 questions, recorded as his: "1. yes , its up to you. 2. update it with current date despite the lines not changing. 3. yes include. 4. Yes it is. 5. yes. 6. Decide what you thinks best."
+  - 1 (rounding-only rows and small damage differences): the executor's call is to apply both, so rows that carry the new line match the sheet exactly.
+  - 2: the 1,442 unchanged rows that the sheet covers get the new line and today's updated_at; the 320 rows where both sides are empty stay untouched.
+  - 3: the 48 UPPER LIMB tier 1 to 4 inserts are included.
+  - 4: BMR = BMR-308 (108 BMR-308 rows move to UPDATE; 12 stay held for the Armor Break problem).
+  - 5: the source wording, a registry entry and its date.
+  - 6 (TTK): the executor's call is to apply the TTK tab with the ballistics, after its own read-only change-set.
+  - Revised ballistics counts: UPDATE 1,803, ROUNDING-ONLY applied 103, provenance-only 1,442, INSERT 340, untouched 320, HOLD 72.
+- Brief 621 (read-only): wardogs_ttk change-set, 510 keys: UPDATE 190, UNCHANGED (new line only) 222, HOLD 58, INSERT 0, NOT-IN-SHEET 40 (the null HP and AP rows of MP43, M500, AMR 50 and Compound Bow).
+  - HOLD: 45 cells where the sheet differs from its own formula (A-91 15, KH-2002 15, Galil 9, Bushmaster M17S 3, MK22 2, AK74 1), 5 MP43 cells, 8 cells whose FULL STK chest value is on the Brief 620 HOLD list (M14 and BMR-308 FMJ tiers 1 to 4).
+  - The brief fixed the method: verified_source is APPENDED, never replaced, and verified is never written. The appended line: "Update 2026-12-30: Swoleguy / Evo4Fun Season 3 workbook (Google Sheets PDF exports: STATS, STK, FULL STK, Armor Break, TTK), supplied by Justin 2026-12-30, the files carry no date or patch label, attributed to the creator, not confirmed by Bulkhead".
+  - TSVs: changeset621.tsv 8bedb46d76bcb1b7cab284370b4b5fb3c5ad90903ab1040b8aa1361363693248, hold621.tsv 8303a9a69c0c2532c797a8c956bea492f3b5bf8553f82013bbc7d044ec047914, rates621.tsv 21354c9d9132aa33901b747d9efd287bc2a3b6795f772010ce55297c840164dd, hpleg621.tsv 74aeec1f500e91e8097ff405ae72dcd5b13292f843b08edd4f997013ac6b2563.
+- This staging (Brief 622):
+  - lib/wardogs/combatSource.js: a new FIRST entry in COMBAT_SOURCES, key season3-workbook-2026-12-30, unanchored pattern on "Update 2026-12-30: Swoleguy / Evo4Fun Season 3 workbook", sourceName "Swoleguy / Evo4Fun Season 3 workbook", creditLabel "Swoleguy / Evo4Fun Season 3 workbook (attributed)", sourceDate 2026-12-30 (the supply day; it cannot be left out, the patch comparison needs it) and dateKind "supplied". First, because the first matching entry wins and the old patterns are anchored at the start.
+  - Date wording: with this entry newest, the hub tile reads "Combat data supplied Dec 30, 2026" (was "Combat data as of <date>"), and the all-updated notice reads "Combat numbers come from the Swoleguy / Evo4Fun Season 3 workbook (attributed), supplied to us on December 30, 2026." (lib/wardogs/freshnessState.js combatDateKind, lib/wardogs/hubTicker.js, lib/wardogs/freshnessCopy.js, app/wardogs/page.js).
+  - The partial notice no longer ends "Combat numbers are being updated." (a forecast). The stale notice keeps it.
+  - No SEASON_TREATMENT season-3 sentence was added.
+  - Tests: the pinned assertions in dataVintage, hubTicker, partialFreshness and season3Freshness are updated; new lib/wardogs/season3Workbook.test.mjs.
+  - No live change: no row carries the new line yet, and every current-state string (notice, hub tile, tier list, arsenal, weapon-page tag and credit, combined credit) is byte-identical before and after this diff (simulated against the Brief 619 snapshot).
+- OPEN:
+  - Pending decisions: the formula fill for the 48 held TTK cells, and the four fire rates where the sheet differs from weapon_stats (TCX-SPR 790 vs 800, PP-19 Bizon 712 vs 700, Evo-3 Ultra 711 vs 700, M14 715 vs 700).
+  - The ballistics and TTK SQL files (fix and rollback, separate), after a fresh snapshot drift check. Not written yet.
+  - Whether ballistics verified_source is appended like TTK (Brief 620 proposed replace). If appended, the methodology card prints the full two-part line.
+
+---
+
 ## 2026-12-29 -- Brief 616 - IndexNow sent for /wardogs/economy, plus the record of Briefs 614 and 615 (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-616-handoff-wardogs-indexnow (from main e64acd79), NOT committed. HANDOFF.md only. No DB access, no model calls, no cron triggers, no indexing request in this brief. The only IndexNow request is the one recorded below, sent before this brief. No fetch of x.com, bungie.net, youtube.com, callofduty.com, steamcommunity.com or store.steampowered.com.
