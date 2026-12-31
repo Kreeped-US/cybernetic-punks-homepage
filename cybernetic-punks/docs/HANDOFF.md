@@ -7,6 +7,38 @@ Newest entries on top.
 
 ---
 
+## 2026-12-31 -- Brief 632 - Wardogs Season 3 workbook: SQL to link the 8,975 new history rows to the Season 3 patch (apply and rollback files), not run (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-632-s3-history-patch-link (from main 2c45806106bb17434b76151ddb3869822754d1fe, after the Brief 631 commit), NOT committed. One SQL apply file, one rollback file and HANDOFF only. No code change, no DB write, no external fetch, no IndexNow. One read-only read of game_patches and game_data_changes.
+- Brief 631 is COMMITTED as 2c45806106bb17434b76151ddb3869822754d1fe on origin/main. Its entry below still reads STAGED because committed entries are not edited.
+- Justin's statement, 2026-12-31 12:53 (his words): "2. Yes I want them tied to season 3". This answers the Brief 631 OPEN item on patch_id 2.
+- Read (SELECT only, host vgtupaioekklyjupnpmp.supabase.co, 2026-12-31T22:33:12Z): game_patches patch_key season-3 returns exactly one row, id 2, game_slug wardogs, released_on 2026-11-12 (no other game has that key). game_data_changes 11,980 rows, all wardogs (history read 22:33:12.740Z); they equal the Brief 629 read row for row (0 changed, 0 missing, 0 new), so the 3,005 older rows are unchanged.
+- Target rows: game_slug wardogs, patch_id NULL, and one of the three Season 3 notes written by Briefs 625 to 627. 8,975 rows, ids 3006 to 11980 (md5 of the sorted ids joined by commas 3b7e06e1cec0cf8183852c52cbc2b1c2):
+  - wardogs_ballistics 8,255 (the Brief 625 note).
+  - wardogs_ttk 712: 618 with the Brief 625 note and 94 with the TTK formula note from Brief 626.
+  - weapon_stats 8 (the Brief 627 STATS and TTK tabs note).
+  - No other wardogs history row has patch_id NULL (0 rows). No other game has history rows.
+- Reader audit (repo grep of app, lib, components, scripts, the sitemap code, feeds and structured data, tracked and untracked):
+  - No code reads game_data_changes. The only match outside docs is a comment in lib/gamedata/snapshotDiff.js (it shapes snapshot diffs like the table and does not read it). No .rpc call, view or function in the repo touches it.
+  - game_patches is read by lib/games/dataFreshness.js (via lib/wardogs/wardogsFreshness.js) for the freshness notice. It reads patch_key, title, released_on, source_url and source_label only, never history rows; this change does not touch game_patches.
+  - The sitemap (lib/sitemap/eligible.js) takes no lastmod from either table. No page, count, changelog, RSS feed, sitemap lastmod or JSON-LD reads patch_id on history rows. Result: linking the rows changes no public output.
+  - Table design (docs/migrations/2026-11-07-game-data-ledger.sql): patch_id is a nullable foreign key to game_patches(id), indexed; CHECK constraints on change_type and field only; RLS on with no policy; the file states no triggers. The live DB catalog was not read (the read-only client cannot).
+- Change: patch_id NULL to the id of game_patches (game_slug wardogs, patch_key season-3), looked up inside the statement, not hard-coded. No other column is written.
+- The notes on these rows still say "no date or patch label in the files". History notes are not edited. The patch link is Justin's statement, not something the workbook files say.
+- SQL conventions as Briefs 625 to 627 (ASCII, LF, no dollar quotes, no comment lines, one statement per file; the notes need no chr() escapes). Guards: game_slug, patch_id IS NULL, table_name paired with its exact note, exactly one patch row, per-table counts 8,255 / 712 / 8, the md5 of the sorted ids computed in the file and compared, and an already-applied check (0 rows with these notes already linked). The final SELECT raises ABORT (a failing cast to integer) on any mismatch, so the whole statement rolls back.
+- Apply file (plain Run):
+    - 2026-12-31-wardogs-s3-apply-4-history-patch-link.sql (3105 bytes) sha256 7cf7ccd79abb1af4f513c5c5e8428cdebf9d92937381336c9f97c5e28e909566
+- Rollback file (never shown to Justin, never run): sets patch_id back to NULL for exactly the same rows, same guards (rows must be linked to season-3, 0 still NULL):
+    - 2026-12-31-wardogs-s3-rollback-4-history-patch-link.sql (3064 bytes) sha256 5eae6da04cdf2a929b2157fddae144a673609d4060302c5f739f15369aa1bc74
+- PGlite replay (PostgreSQL 18.3, the repo DDL for game_patches and game_data_changes with the fresh read loaded; wardogs_ballistics, wardogs_ttk and weapon_stats loaded as rows from the Brief 629 snapshot), 23 checks, 0 failures: apply OK (8,975 rows, ballistics 8,255, ttk 712, weapon_stats 8); the target rows change only patch_id (to 2); the 3,005 older rows, game_patches and the three other tables unchanged by md5; second apply aborts; rollback OK and all 11,980 rows equal the copy by md5; second rollback and rollback on an untouched copy abort; wrong-guard applies abort with nothing changed (season-3 patch missing, patch under another game_slug, a target row already linked to patch 2, one linked to patch 1, a changed note, a changed game_slug, a changed table_name, a deleted target row, an extra matching NULL row); rollback with a changed note aborts.
+- Full test suite: 223 files, 1,864 tests, 1,863 pass, 0 fail, 1 skipped, with the write-blocking preload (0 writes blocked).
+- Scratch (outside the repo): read.mjs c6c643d39667e0dcac9fb3ff89174ced86d97e8d7b011fa7d6a4dca429708640, read.txt b2cbe54827fea26b2a2ceea4a8928fe644f65081731f41775d7e3d00ded6cafa, gdc_all.json 0b954a72a8233ef1afe12f1fdf39582f9a2608320e968de1b0e352c41184a7da, patches.json 03713e8e9a97df71751cb684b70379e55561e59ebc399ed678eeb39f07758479, gen632.mjs ebc9746fa369bec4da0a2aa63a526390710db550337640de8baced5053750be2, replay632.mjs d8784ed2440bfd7d633ed11e47f3d194c9eb61a582c186388f9effd14f36e4eb, replay.txt c5d7bd2943fc9a4b6e839b2dc1e28081e717441b67b5d6c521c88d3a0af9db62.
+- OPEN:
+  - Justin runs the apply file (from the HEAD blob, in its own export brief), then a read-only check.
+  - The other Brief 631 OPEN items stand (the editor gate review and the parked wording items; deleting the Desktop s3-sql-run folder).
+
+---
+
 ## 2026-12-31 -- Brief 631 - Wardogs Season 3 workbook: Justin's run of the 11 apply files, the read-only DB check (Brief 629) and the live check (Brief 630), plus a fix to a Brief 616 OPEN line (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-631-s3-handoff-record (from main bd1df55c9e6edb6f613fb482251f077d40a7f87c), NOT committed. HANDOFF.md only. No code, no SQL file, no DB access, no external fetch, no IndexNow in this brief.
