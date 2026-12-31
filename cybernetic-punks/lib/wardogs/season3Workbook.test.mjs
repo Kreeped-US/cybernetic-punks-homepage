@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { COMBAT_SOURCES, combatSourceOf, publicSourceCredits } from './combatSource.js';
 import { dataVintage, vintageTag, weaponVintages, tagPlan, combinedCredit } from './dataVintage.js';
 import { wardogsClassification, noticeFreshness, combatAsOf, combatDateKind } from './freshnessState.js';
-import { WARDOGS_FRESHNESS_COPY } from './freshnessCopy.js';
+import { WARDOGS_FRESHNESS_COPY, PRICES_THROUGH } from './freshnessCopy.js';
 import { hubTickerTiles } from './hubTicker.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -71,6 +71,7 @@ test('(ii) combined credit order: the new workbook first, then the Sep 10 load, 
   assert.equal(v.creditLabel, NEW_CREDIT + ' + Swoleguy in-game ballistics testing (attributed)');
 });
 
+const ALL_COMBAT = 'Combat numbers come from the Swoleguy / Evo4Fun Season 3 workbook (attributed), supplied to us on December 30, 2026.';
 const notice = (ttk) => {
   const c = wardogsClassification(ttk, S3);
   const f = noticeFreshness({ classification: c, latestPatch: S3 });
@@ -81,7 +82,9 @@ const notice = (ttk) => {
 test('all updated: "supplied", never "as of" the supply day; partial: no forecast; tile says supplied', () => {
   const all = notice([...rows('A-91', plus(SWOLE)), ...rows('MP43', plus(EVO_T[0]))]);
   assert.equal(all.f.state, 'current');
-  assert.equal(all.t, 'Combat numbers come from the Swoleguy / Evo4Fun Season 3 workbook (attributed), supplied to us on December 30, 2026.');
+  // Brief 624: the all-updated notice ends with the latest patch's price sentence, as the stale and partial ones do.
+  assert.equal(all.t, "Combat numbers come from the Swoleguy / Evo4Fun Season 3 workbook (attributed), supplied to us on December 30, 2026. Prices and unlock costs follow Bulkhead's Season 02 and Season 03 patch notes and its Minor Balance Patch 0.31 and Minor Patch 0.3.3 notes where they state them.");
+  assert.equal(all.t, ALL_COMBAT + ' ' + PRICES_THROUGH['season-3']);
   assert.equal(all.tile, 'Combat data supplied Dec 30, 2026');
   const part = notice([...rows('A-91', SWOLE), ...rows('M4', plus(EVO_T[0]))]);
   assert.equal(part.f.state, 'partial');
@@ -101,8 +104,11 @@ test('(iii) the new strings: ASCII, none of the forbidden words, no "as of" the 
   const e = COMBAT_SOURCES[0];
   const all = notice(rows('A-91', plus(SWOLE)));
   const part = notice([...rows('A-91', SWOLE), ...rows('M4', plus(EVO_T[0]))]);
-  const fresh = [e.creditLabel, e.sourceName, e.basis, e.attributedTo, all.t, all.tile, part.tile];
-  for (const s of [...fresh, part.t]) {
+  // Brief 624: all.t now ends with the existing price sentence (which names 0.31 and 0.3.3 for prices only), so the
+  // no-minor-patch check covers its combat sentence; the full text is checked for ASCII, forbidden words and forecasts.
+  assert.ok(all.t.startsWith(ALL_COMBAT + ' '), all.t);
+  const fresh = [e.creditLabel, e.sourceName, e.basis, e.attributedTo, ALL_COMBAT, all.tile, part.tile];
+  for (const s of [...fresh, all.t, part.t]) {
     assert.ok(!/[^\x20-\x7e]/.test(s), 'ASCII: ' + s);
     assert.ok(!FORBIDDEN.test(s), 'forbidden word: ' + s);
     assert.ok(!/being updated|will be|coming soon/i.test(s), 'no forecast: ' + s);

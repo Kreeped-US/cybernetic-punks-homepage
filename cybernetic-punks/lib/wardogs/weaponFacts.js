@@ -61,9 +61,13 @@ export function unlockSentence(row) {
 // fireRateSource (Brief 321): weapon_stats.verified_source is pipe-separated (" | "); a segment that starts
 // "fire_rate:" names the fire rate's own source. Returns that segment's text when there is one, otherwise the whole
 // verified_source (rows written before the convention), otherwise null. Prices and unlocks keep reading the whole text.
+// Brief 624: a rate update APPENDS a second "fire_rate:" segment, so the LAST one is the current source (one or none:
+// the same result as before).
 export function fireRateSource(verifiedSource) {
   if (typeof verifiedSource !== 'string' || !verifiedSource) return null;
-  const seg = verifiedSource.split(' | ').find((s) => s.startsWith('fire_rate:'));
+  const parts = verifiedSource.split(' | ');
+  let seg = null;
+  for (let i = parts.length - 1; i >= 0; i--) { if (parts[i].startsWith('fire_rate:')) { seg = parts[i]; break; } }
   return seg ? seg.slice('fire_rate:'.length).trim() : verifiedSource;
 }
 

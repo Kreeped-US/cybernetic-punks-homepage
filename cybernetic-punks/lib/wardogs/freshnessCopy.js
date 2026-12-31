@@ -68,12 +68,15 @@ export function wardogsPartialText(f) {
 
 // Every weapon updated: the newest data set's date and credit (Brief 320; was the hardcoded Sep 10 credit).
 // Brief 622: a data set dated by the day it was supplied (dateKind 'supplied') is never shown "as of" that day.
+// Brief 624: that branch also ends with the latest patch's price sentence (PRICES_THROUGH), as the stale and partial
+// notices do, so the price-source disclosure stays when every weapon is updated. The other branch is unchanged.
 export function wardogsCurrentText(f) {
   const c = f.classification;
   const st = f.latestPatch && SEASON_TREATMENT[f.latestPatch.patchKey];
   if (c.newestSource.dateKind === 'supplied') {
+    const prices = f.latestPatch && PRICES_THROUGH[f.latestPatch.patchKey];
     return 'Combat numbers come from the ' + (c.newestSource.sourceName || c.newestSource.creditLabel) + ' (attributed), supplied to us on '
-      + longDate(f.dataAsOf) + '.' + (st ? st.current : '');
+      + longDate(f.dataAsOf) + '.' + (st ? st.current : '') + (prices ? ' ' + prices : '');
   }
   return 'Combat numbers as of ' + longDate(f.dataAsOf) + ': ' + c.newestSource.creditLabel + '.' + (st ? st.current : '');
 }

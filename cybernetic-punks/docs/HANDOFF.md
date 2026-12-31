@@ -7,6 +7,29 @@ Newest entries on top.
 
 ---
 
+## 2026-12-31 -- Brief 624 - Wardogs fire-rate credit reads the last fire_rate segment, all-updated notice keeps the price sentence, tests, plus the record of Brief 623 (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-624-fire-rate-reader (from main 89859fb7), NOT committed. Code, tests and HANDOFF only. No SQL file, no DB read or write, no model calls, no cron triggers, no IndexNow, no external fetch.
+- Justin, 2026-12-31 05:55 (recorded as his answer): "Fill the 48 held with our documented formula, update the four rates to the sheets value. yes to both."
+- Brief 623 (read-only, DB read 2026-12-31 15:23 UTC, host vgtupaioekklyjupnpmp.supabase.co, SELECT only):
+  - weapon_stats has no fire-rate column of its own; the fire-rate credit is the " | fire_rate: ..." segment of verified_source. The four Season 2 rows read "fire_rate: Evo4Fun workbook Weapon Base Stats tab (sheet dated 30/10/2026), listed 800 rpm (TCX-SPR) or 700 rpm, nominal, attributed, not owner-verified"; verified false.
+  - All 34 weapons vs the sheet STATS rate: 27 match, 3 match the second of two sheet rates (Bushmaster M17S 709, A-91 721, KH-2002 711), 4 conflict (TCX-SPR 800 vs 790, PP-19 Bizon 700 vs 712, Evo-3 Ultra 700 vs 711, M14 700 vs 715). MAAWS, RPG-7 and MGL-40 have no fire rate and are not in the sheet.
+  - History: the Season 2 apply-3 file set fire_rate from null; the Brief 321 credit file appended the segment; game_data_changes ids 2998 to 3005 hold those 8 rows.
+  - The weapon page credit came from the FIRST fire_rate segment (fireRateSource), so an appended update would have shown the new rate next to the old "listed 700 rpm" credit. The combat-source registry is not used on weapon_stats text.
+  - The 56 Brief 621 TTK UPDATE rows for the four weapons all use the sheet rate; the 4 held M14 FMJ cells (tiers 1 to 4) were computed at 700 rpm.
+  - TSV sha256: changeset623.tsv 88f3011d3ca28bd89f18d519402d3bc6c1469d2bf4dd7ed3a5fb3d2dec63053e, all34_623.tsv 8ee02e1b70ac272031aae6b6d4c7ce335913a70716bc6851ba6d5dcae77fbf0c, sim623.txt e87bdbbb26f48629e851b36f1cb8d35dac6cc9cf983e906ee91f29bb95bce6a9.
+- This staging (Brief 624):
+  - lib/wardogs/weaponFacts.js fireRateSource takes the LAST segment that starts "fire_rate:" (a loop). One segment or none: the same result as before.
+  - The SQL (not written yet) will append to each of the four rows, with the row's own new rate: " | fire_rate: Swoleguy / Evo4Fun Season 3 workbook (STATS and TTK tabs), listed 790 rpm, supplied by Justin 2026-12-30, the files carry no date or patch label, attributed to the creator, not confirmed by Bulkhead".
+  - lib/wardogs/freshnessCopy.js wardogsCurrentText: the dateKind supplied branch now ends with the latest patch's PRICES_THROUGH sentence. The other branch is unchanged.
+  - Tests: fireRateCredit.test.mjs gains 4 tests (the current texts read from the committed Season 2 credit SQL); season3Workbook.test.mjs pins the new all-updated text.
+  - No live change: with no row carrying a new segment or line, the simulated notice, tile, tier list, arsenal, combined credit and all 37 weapon-page credits are byte-identical before and after (sha256 ff1924d4...0bbd both).
+- OPEN:
+  - Pending decision: release the 26 armor-break-held ballistics rows with armor_break_shots NULL.
+  - Then the ballistics, TTK and fire-rate SQL (fix and rollback in separate files, fresh snapshot drift check first).
+
+---
+
 ## 2026-12-30 -- Brief 622 - Wardogs Season 3 workbook: source-registry entry, "supplied" date wording and tests, plus the record of Briefs 618 to 621 (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-622-season3-registry (from main f46614da), NOT committed. Code, tests and HANDOFF only. No SQL file, no DB read or write, no model calls, no cron triggers, no IndexNow, no indexing request, no external fetch in this brief.

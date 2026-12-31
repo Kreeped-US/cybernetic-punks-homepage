@@ -48,3 +48,58 @@ test('weapon page sentence: an existing weapon credits its Swoleguy fire_rate se
   // the other branches (no row combat credit) are unchanged: they still print the whole text
   assert.equal(sourceLine({ fire_rate: 665, verified_source: AK }, { hasBallistics: true }), 'ballistics + fire rate from ' + AK + '. Superseded by first-party data when Bulkhead publishes.');
 });
+
+// Brief 624: the Season 3 rate update APPENDS a second "fire_rate:" segment to the four Season 2 rows, so the reader
+// takes the LAST one. The current texts are read from the committed Season 2 credit SQL (the new_vs column).
+const NEW_SEG = (rate) => 'Swoleguy / Evo4Fun Season 3 workbook (STATS and TTK tabs), listed ' + rate + ' rpm, supplied by Justin 2026-12-30, the files carry no date or patch label, attributed to the creator, not confirmed by Bulkhead';
+const S3 = 'Swoleguy / Evo4Fun Season 3 workbook (attributed)';
+const RATES = { 'TCX-SPR': [800, 790], 'PP-19 Bizon': [700, 712], 'Evo-3 Ultra': [700, 711], 'M14': [700, 715] };
+const CURRENT = {};
+for (const m of SQL.matchAll(/\('([^']+)'::text, (\d+), '((?:[^']|'')*)'::text, '((?:[^']|'')*)'::text\)/g)) CURRENT[m[1]] = { rate: Number(m[2]), text: m[4].replace(/''/g, "'") };
+const OLD_SEG = (rate) => 'Evo4Fun workbook Weapon Base Stats tab (sheet dated 30/10/2026), listed ' + rate + ' rpm, nominal, attributed, not owner-verified';
+const LINE = (combat, fr) => 'ballistics and time-to-kill from ' + combat + '; fire rate from ' + fr + '. Superseded by first-party data when Bulkhead publishes.';
+
+test('(i) one fire_rate segment (today): the four credits are byte-identical to before', () => {
+  assert.deepEqual(Object.keys(CURRENT).sort(), Object.keys(RATES).sort());
+  for (const [name, [oldRate]] of Object.entries(RATES)) {
+    const cur = CURRENT[name];
+    assert.equal(cur.rate, oldRate, name);
+    assert.ok(cur.text.endsWith(' | fire_rate: ' + OLD_SEG(oldRate)), name);
+    assert.equal(fireRateSource(cur.text), OLD_SEG(oldRate), name);
+    assert.equal(sourceLine({ fire_rate: oldRate, verified_source: cur.text }, { hasBallistics: true, combatSource: EVO }), LINE(EVO, OLD_SEG(oldRate)), name);
+  }
+  // no segment and empty input: unchanged
+  assert.equal(fireRateSource(TCX_OLD), TCX_OLD);
+  for (const x of [null, undefined, '']) assert.equal(fireRateSource(x), null);
+});
+
+test('(ii) old segment + new segment: the credit reads the new segment and states the new rate', () => {
+  for (const [name, [oldRate, newRate]] of Object.entries(RATES)) {
+    const vs = CURRENT[name].text + ' | fire_rate: ' + NEW_SEG(newRate);
+    assert.equal(fireRateSource(vs), NEW_SEG(newRate), name);
+    const line = sourceLine({ fire_rate: newRate, verified_source: vs }, { hasBallistics: true, combatSource: S3 });
+    assert.equal(line, LINE(S3, NEW_SEG(newRate)), name);
+    assert.ok(line.includes('listed ' + newRate + ' rpm') && !line.includes('listed ' + oldRate + ' rpm'), line);
+  }
+});
+
+test('(iii) patch-notes text + old fire_rate segment + new one resolves to the new one, wherever later segments sit', () => {
+  const vs = TCX_OLD + ' | fire_rate: ' + SEG + ' | fire_rate: ' + NEW_SEG(790);
+  assert.equal(fireRateSource(vs), NEW_SEG(790));
+  assert.equal(fireRateSource(vs + ' | Update 2027-01-05: vendor price for this row now from a later note'), NEW_SEG(790), 'a later non-fire_rate segment does not count');
+  assert.equal(fireRateSource(AK + ' | fire_rate: ' + NEW_SEG(665)), NEW_SEG(665), 'a multi-part Season 1 row');
+  assert.equal(fireRateSource('a | fire_rate: x | b | fire_rate: y | c'), 'y');
+});
+
+test('(iv) the new strings: ASCII, no forbidden words, no forecast', () => {
+  const out = [];
+  for (const [name, [, newRate]] of Object.entries(RATES)) {
+    const vs = CURRENT[name].text + ' | fire_rate: ' + NEW_SEG(newRate);
+    out.push(NEW_SEG(newRate), fireRateSource(vs), sourceLine({ fire_rate: newRate, verified_source: vs }, { hasBallistics: true, combatSource: S3 }));
+  }
+  for (const s of out) {
+    assert.ok(!/[^\x20-\x7e]/.test(s), 'ASCII: ' + s);
+    assert.ok(!/verified|corrected|correction|instantly|in seconds|operator/i.test(s), 'forbidden word: ' + s);
+    assert.ok(!/being updated|will be|coming soon/i.test(s), 'no forecast: ' + s);
+  }
+});
