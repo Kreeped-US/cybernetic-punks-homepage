@@ -7,6 +7,30 @@ Newest entries on top.
 
 ---
 
+## 2026-12-31 -- Brief 634 - Wardogs Season 3 workbook: Justin's run of the history-to-patch link (file 12) and the read-only check; the Season 3 workbook import is complete (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-634-s3-history-link-record (from main 1d786ce5adff0a8ddd56ae18995708564d8549ee), NOT committed. HANDOFF.md only. No code, no SQL file, no DB write, no external fetch, no IndexNow. One read-only snapshot and one read-only history read.
+- Brief 632 is COMMITTED as 1d786ce5adff0a8ddd56ae18995708564d8549ee on origin/main. Its entry below still reads STAGED because committed entries are not edited.
+- Justin's statements (his words, recorded as his):
+  - 2026-12-31 12:53: "2. Yes I want them tied to season 3" (also in the Brief 632 entry).
+  - 2026-12-31 14:45, his paste of the single result line of file 12: "OK apply-4-history-patch-link: 8975 history rows linked to patch season-3 (ballistics 8255, ttk 712, weapon_stats 8)". Recorded as his paste; the read below is what we checked.
+- Brief 633 export: file 12, 12-2026-12-31-wardogs-s3-apply-4-history-patch-link.sql, written to the Desktop folder s3-sql-run from the HEAD blob 93b5f1af6d8fe976b43626ee486cfa2793012296 at 1d786ce5 (3,105 bytes, sha256 7cf7ccd79abb1af4f513c5c5e8428cdebf9d92937381336c9f97c5e28e909566, matched on disk, LF, no BOM). Files 01 to 11 unchanged; the folder now holds 12 files. The rollback file was not exported.
+- Read-only check (SELECT only, host vgtupaioekklyjupnpmp.supabase.co): snapshot by scripts/snapshot-game-data.mjs exported 2026-12-31T22:45:49.344Z (MANIFEST.json sha256 f2d6c7a52a7c880555340c135e938f8af6cb055287cb740e8946ef648ae7819e); game_patches and game_data_changes read 2026-12-31T22:45:49.624Z. 15 checks, 0 failures:
+  - game_patches: season-3 is one row, id 2, wardogs; both rows byte-identical to the Brief 632 read.
+  - game_data_changes: 11,980 rows, same id set as the Brief 632 read. Exactly 8,975 rows changed, ids 3006 to 11980 (md5 of the sorted ids 3b7e06e1cec0cf8183852c52cbc2b1c2); on every one the only change is patch_id NULL to 2 (note, field, row_key, old_value, new_value and captured_at unchanged). Per table: wardogs_ballistics 8,255, wardogs_ttk 712, weapon_stats 8.
+  - The 3,005 older rows are byte-identical, patch_id included. No history row has patch_id NULL now: patch 1 holds 2,510 ballistics, 487 TTK and 8 weapon_stats rows; patch 2 holds 8,255, 712 and 8.
+  - wardogs_ballistics (4,080), wardogs_ttk (510), weapon_stats (37), wardogs_ammo (35), wardogs_economy_items (51) and wardogs_attachments (221) equal the Brief 629 snapshot by md5 per row.
+  - Public strings built with the repo code from the fresh snapshot (write-blocking preload, 0 writes blocked) are byte-identical to the Brief 629 strings (strings.txt sha256 446ea15e7711e48437f54ccb8bb6eca372b88128549c225ad9f15c7d543e0c93 both times): freshness state current (34 of 34 updated), the notice text, the hub tile "Combat data supplied Dec 30, 2026", the tier-list credit and the weapon-page lines.
+  - Scratch (outside the repo): read634.mjs c4d7a4f95dad0ca541d21e9d0afa07d7ea720d139c544655fe468a2c661cba50, cmp634.mjs 9549ed8e3c6c993b4cb0c6758de0abcc7b6432a778a29cbb41fa92a229d975bb, verify.txt b2e2d04f3d25bdb410af66658205e97b03a3651d6685ae4b1e832c9021598593, strings634.mjs db3194073eeacb7a56925945f37d16a0bede4ae8869ba8367778d7d79520caea, gdc_all.json 4088c8cd94e557cdbebef7969e6284b1fc4274dd58c999e0a8d5bb7cbb583029.
+- The notes on the 8,975 rows still say "no date or patch label in the files" (the TTK formula note says nothing about a patch). History notes are not edited. The link to Season 3 is Justin's statement, not something the workbook files say.
+- The rollback file 2026-12-31-wardogs-s3-rollback-4-history-patch-link.sql (sha256 5eae6da04cdf2a929b2157fddae144a673609d4060302c5f739f15369aa1bc74) exists in docs/migrations and was not run.
+- The Season 3 workbook import is complete: ballistics (Brief 625), TTK (Brief 626), fire rates (Brief 627), history rows (Briefs 625 to 627), the patch link (Brief 632) and the live check (Brief 630). Held rows stay as listed in the Brief 631 entry.
+- OPEN:
+  - The editor gate review and the parked wording items, as listed in the Brief 600 and 613 entries; not repeated or extended here.
+  - Deleting the Desktop s3-sql-run folder (Justin's call).
+
+---
+
 ## 2026-12-31 -- Brief 632 - Wardogs Season 3 workbook: SQL to link the 8,975 new history rows to the Season 3 patch (apply and rollback files), not run (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-632-s3-history-patch-link (from main 2c45806106bb17434b76151ddb3869822754d1fe, after the Brief 631 commit), NOT committed. One SQL apply file, one rollback file and HANDOFF only. No code change, no DB write, no external fetch, no IndexNow. One read-only read of game_patches and game_data_changes.
