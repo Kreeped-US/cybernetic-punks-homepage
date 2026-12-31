@@ -7,6 +7,47 @@ Newest entries on top.
 
 ---
 
+## 2026-12-31 -- Brief 631 - Wardogs Season 3 workbook: Justin's run of the 11 apply files, the read-only DB check (Brief 629) and the live check (Brief 630), plus a fix to a Brief 616 OPEN line (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-631-s3-handoff-record (from main bd1df55c9e6edb6f613fb482251f077d40a7f87c), NOT committed. HANDOFF.md only. No code, no SQL file, no DB access, no external fetch, no IndexNow in this brief.
+- Brief 627 is COMMITTED as bd1df55c9e6edb6f613fb482251f077d40a7f87c on origin/main. Its entry below, and the Brief 624, 625 and 626 entries, still read STAGED because committed entries are not edited.
+- Justin's statement (his words, recorded as his): 2026-12-31 11:08 "Ok everything was run".
+  - As he describes it, he ran files 01 to 11 from the Desktop folder s3-sql-run in the Supabase SQL editor. Brief 628 wrote that folder from the HEAD blobs at bd1df55c and matched every file's sha256 on disk against its repo blob (LF, no BOM). The folder is outside the repo and still exists (11 files, sha256 prefixes unchanged at the time of this brief).
+  - His earlier answers for this work are recorded in the Brief 622, 624, 625, 626 and 627 entries and are not repeated here.
+- The run, from Brief 629 (read-only, SELECT only, host vgtupaioekklyjupnpmp.supabase.co):
+  - Snapshot by scripts/snapshot-game-data.mjs, exported 2026-12-31T19:08:49.021Z (MANIFEST.json sha256 482f697ce83c5999d5da5b4240c6f66e496bec946c24d71a9b5eb643dbf7957b); history rows read 2026-12-31T19:08:49.162Z.
+  - DB timestamps: ballistics updated_at 19:04:17 to 19:05:23Z (3,714 rows), TTK 19:06:33 to 19:07:04Z (468 rows), weapon_stats 19:07:36Z (4 rows), new history captured_at 19:05:39 to 19:07:52Z. These are DB times, not a record of what Justin clicked.
+  - All 11 files APPLIED (each file's row count equals its planned count). 18 end-state checks, 0 failures, 0 mismatch lines.
+  - wardogs_ballistics: 4,080 rows, 3,714 with the Season 3 line, 366 without (46 HOLD + 320 UNTOUCHED, byte-identical to the baseline, updated_at included). Every live row equals the replayed committed SQL. armor_break_shots NULL on tier 0, LOWER LIMB and EXTREMITY for every Season 3 row, and on the 26 released keys. No decimal shots_to_kill on updated or inserted rows; 20 decimal rows remain, all HOLD.
+  - wardogs_ttk: 510 rows, 468 with the 2026-12-30 line, 42 without (MK22 HP3 and HP4, and the 40 null rows), byte-identical to the baseline. Every live row equals the replayed SQL. The formula (chest shots to kill - 1) x 60000 / fire rate, with the live chest shots_to_kill and the live fire_rate, matches 468 of 468 rows.
+  - weapon_stats: 4 rows changed, only fire_rate, verified_source and updated_at (TCX-SPR 800 to 790, PP-19 Bizon 700 to 712, Evo-3 Ultra 700 to 711, M14 700 to 715); the other 33 byte-identical.
+  - game_data_changes: 8,975 new rows (ballistics 8,255, TTK 712, weapon_stats 8), 11,980 in total; the 3,005 older rows unchanged; patch_id NULL on every new row; the new rows equal the replayed rows one for one.
+  - The verified, superseded_by, source_kind and confidence_tier columns (and patch_verified on weapon_stats) are unchanged on every row of all three tables. No updated_at anomalies.
+  - Scratch (outside the repo): verify629.mjs 6117d54aea3bab45ab35c20ca0bc65ee331a08da02a50cd74f21b21c44603197, verify.txt cced01153955f2a7bf6ef0aab2175a3b1fafef55f0a2831ba9bc752f265d4e54, strings629.mjs b4a54d40a583ce73ebfecde6d2c0b663e5a8c363301b21a17a94fdd8843fb88b, strings.txt 446ea15e7711e48437f54ccb8bb6eca372b88128549c225ad9f15c7d543e0c93. The public strings built with the repo code from the live rows equal the Brief 622 and 624 predictions.
+- The live check, Brief 630 (read-only): 11 plain GETs to cyberneticpunks.com, no cookies, 2026-12-31T19:12:55Z to 19:13:09Z. All HTTP 200, x-vercel-cache MISS, Age 0, Cache-Control private, no-cache, no-store, max-age=0, must-revalidate. Deployment id dpl_HrVPmhKfKLDxTFjAh8aTiq3qa8cs on every page; the commit is not exposed.
+  - Notice (hub, arsenal list, weapon pages, tier list, best-type pages): "Combat numbers come from the Swoleguy / Evo4Fun Season 3 workbook (attributed), supplied to us on December 30, 2026. Prices and unlock costs follow Bulkhead's Season 02 and Season 03 patch notes and its Minor Balance Patch 0.31 and Minor Patch 0.3.3 notes where they state them."
+  - Hub tile: "Combat data supplied Dec 30, 2026".
+  - Fire-rate cards: TCX-SPR 790 rpm, PP-19 Bizon 712 rpm, Evo-3 Ultra 711 rpm, M14 715 rpm, each with the new fire-rate credit "Swoleguy / Evo4Fun Season 3 workbook (STATS and TTK tabs), listed <rate> rpm, supplied by Justin 2026-12-30, ...". A-91 shows 721 rpm with its older Swoleguy fire-rate credit (its rate did not change).
+  - No Pre-Season 3 tags on any page fetched.
+  - /methodology A-91 HEAD FMJ tier 0 card prints the two-part source: the older Swoleguy ballistics line, then " | Update 2026-12-30: Swoleguy / Evo4Fun Season 3 workbook (Google Sheets PDF exports: STATS, STK, FULL STK, Armor Break), supplied by Justin 2026-12-30, the files carry no date or patch label, attributed to the creator, not confirmed by Bulkhead".
+  - The tier-list credit and the A-91 tooltip still name the older sources next to the workbook, because held rows keep their old source text (as predicted).
+  - Route note: the weapon pages are /wardogs/arsenal/<slug> and the methodology page is /methodology. The Brief 630 text named other paths; the real routes were fetched.
+  - No difference from the predictions was found.
+- Held by design, not applied:
+  - wardogs_ballistics, 46 HOLD rows: 24 in the 5.56 rifle block (U and L STOMACH, AP tiers 2 and 4); 20 Mosin Nagant and SV98 LOWER LIMB and EXTREMITY FMJ; 2 MP43 and M500 HEAD FMJ tier 4.
+  - wardogs_ttk: MK22 HP3 (sheet 10667 vs 8000) and HP4 (sheet 24000 vs 20000). The "HP LEG (U)" TTK column is not imported.
+  - The sheet's internal inconsistencies, as recorded in the Brief 622 entry (record of Briefs 619 to 621).
+  - The 0.3.3 DMR damage and Evo-3 Ultra recoil changes are not known to be in the workbook, and the new public text does not claim they are.
+  - History rows use patch_id NULL because the files name no patch. Justin has not said whether to link them to the Season 3 patch (game_patches id 2).
+- Fix to the Brief 616 entry (that entry is not edited): its OPEN line "The 37 Wardogs weapon pages are not in sitemap-wardogs.xml (reason unknown)" is wrong. The 2026-11-12 Brief 374 entry records that the /wardogs/arsenal/<slug> weapon pages are noindex and out of the sitemap by design, with the decision of no change. There is no sitemap action. The proposed read-only look from Brief 616 is not needed.
+- Rollback files: in docs/migrations (7 for ballistics, 4 for TTK, 2 for fire rate), listed with their sha256 in the Brief 625, 626 and 627 entries. Never run, never shown to Justin. A DB rollback cannot restore updated_at exactly on weapon_stats (its BEFORE UPDATE trigger sets now()).
+- OPEN:
+  - Whether to set patch_id 2 on the 8,975 new history rows (Justin's call).
+  - The editor gate review and the parked wording items, as already listed in the Brief 600 and 613 entries and carried forward since; not repeated or extended here.
+  - Deleting the Desktop s3-sql-run folder (Justin's call).
+
+---
+
 ## 2026-12-31 -- Brief 627 - Wardogs Season 3 workbook: fire-rate SQL for four weapon_stats rows (apply and rollback files), not run (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-627-s3-fire-rate-sql (from main e5725706), NOT committed. SQL files and HANDOFF only. No DB write, no code change. One read-only snapshot for the drift check. No external fetch. Justin's DB actions are recorded after he runs the files.
