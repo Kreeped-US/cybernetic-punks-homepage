@@ -7,6 +7,44 @@ Newest entries on top.
 
 ---
 
+## 2026-12-31 -- Brief 625 - Wardogs Season 3 workbook: ballistics SQL (apply and rollback files), not run (STAGED, NOT COMMITTED)
+
+- Status: staged on branch brief-625-s3-ballistics-sql (from main e388d3d3), NOT committed. SQL files and HANDOFF only. No DB write. One read-only snapshot for the drift check. No external fetch. Justin has not run anything; his DB actions are recorded after he runs the files.
+- Justin's statements, recorded as his:
+  - 2026-12-30: "yes" to the Brief 620 answers (as recorded in the Brief 622 entry: rounding applied, provenance-only update for unchanged rows, UPPER LIMB tiers 1 to 4 inserted, BMR = BMR-308, wording, registry entry).
+  - 2026-12-31 09:35: "Yes for the 26 armor break". The 26 keys held only for the Armor Break cell (M14 and BMR-308 FMJ CHEST, U STOMACH, L STOMACH tiers 1 to 4; FAL GROIN and UPPER LIMB FMJ tier 4) are released with armor_break_shots NULL.
+- Drift check: snapshot by scripts/snapshot-game-data.mjs, exported 2026-12-31T17:39:46.494Z, host vgtupaioekklyjupnpmp.supabase.co (MANIFEST.json sha256 5d66b2d22e2849108335e7488962b52b3f899ab03c66601d282f1121595cc986), plus a SELECT of the wardogs history rows (3005) and game_patches (2). All 3,732 wardogs_ballistics rows equal the Brief 619 snapshot (2026-12-30T16:36:56Z) by md5. No drift.
+- Inputs: the five PDF sha256s match the Brief 622 entry; pdftotext -table output and the parsed JSON are byte-identical to Brief 619; the Brief 620 builder (build.mjs d39c0af8d20ac8702be62515c489ce0341e3dac52c5e8b6c0b6d7697790fced7) rerun on the fresh snapshot gives changeset620.tsv and hold620.tsv byte-identical to Brief 620. The only change is the release of the 26 keys.
+- Counts (4,080 keys, as the brief expected): UPDATE 1,821 (1,695 + 120 BMR-308 + 4 M14 CHEST + 2 FAL), ROUNDING-ONLY 103, PROVENANCE-ONLY 1,442, INSERT 348 (340 + 8 M14 U and L STOMACH), UNTOUCHED 320 (HP and AP of MP43, M500, AMR 50, Compound Bow), HOLD 46 (24 in the 5.56 rifle block U and L STOMACH AP tiers 2 and 4, 20 Mosin Nagant and SV98 LOWER LIMB and EXTREMITY FMJ, 2 MP43 and M500 HEAD FMJ tier 4). After the apply: 4,080 rows, 3,714 with the new line, 366 without.
+- Change-set: changeset625.tsv 69990f7f6d86a737edb48b1a731e30eb5c17a12978ae0fbf3093bad29c0854e1 (scratch, outside the repo).
+- The appended line (verified_source = old text + " | " + line; inserted rows carry the line alone): "Update 2026-12-30: Swoleguy / Evo4Fun Season 3 workbook (Google Sheets PDF exports: STATS, STK, FULL STK, Armor Break), supplied by Justin 2026-12-30, the files carry no date or patch label, attributed to the creator, not confirmed by Bulkhead". The verified column is never written.
+- SQL conventions: as the 2026-12-28 file (plain SQL, ASCII, LF, no dollar quotes, no comment lines, chr(39) and chr(59) inside literals) with the Season 2 apply-1 guards (key, source_kind creator, confidence_tier attributed, old values). Each file is ONE statement, so it is one transaction: the rows are matched on id, game_slug, the natural key and the md5 of the old damage, shots_to_kill, shots_to_kill_raw, armor_break_shots and verified_source (numerics through trim_scale, which needs Postgres 13 or later), and the final SELECT checks the exact count and that no row already carries the line; on any mismatch it raises an error ("ABORT ...") and the whole statement is rolled back.
+- History: game_data_changes rows in the Season 2 format (row_key, one row per changed field of an updated row, one insert row per inserted row with the row data). Season 2 attached patch season-2 (id 1, looked up by patch_key) on Justin's word that the sheet was Season 2 data. These rows use patch_id NULL, as the brief asks, because the files name no patch (Justin's 2026-12-30 08:22 words call it Season 3 data; patch id 2 can be set if he wants). Note: "Swoleguy / Evo4Fun Season 3 workbook (Google Sheets PDF exports), supplied by Justin 2026-12-30, no date or patch label in the files". 8,255 rows: damage 1,591, shots_to_kill 1,126, shots_to_kill_raw 1,128, armor_break_shots 696, verified_source 3,366, insert 348.
+- Apply files (run in this order in the Supabase SQL editor, plain Run):
+    - 2026-12-31-wardogs-s3-apply-1-ballistics-p1-values.sql (236437 bytes, 1821 rows) sha256 3e4c291c48da007ff9b508f38da8450d614d044750fd678978f2ce6eebf6ad51
+    - 2026-12-31-wardogs-s3-apply-1-ballistics-p2-rounding-provenance.sql (175465 bytes, 1545 rows) sha256 189698e13be7b6985cd73c8f869d9bda58eeb9da7eb79789e6727f52c8840595
+    - 2026-12-31-wardogs-s3-apply-1-ballistics-p3-insert.sql (27619 bytes, 348 rows) sha256 4640e6813a056a109a2d0eb6e4bcdcba0837a2989e28e60e2f42a559bb8045b8
+    - 2026-12-31-wardogs-s3-apply-1-ballistics-p4-history.sql (249831 bytes, 4302 rows) sha256 323b351a46b348580d23b8efff76eeb6a4abcca3f71284358437b27405823bf4
+    - 2026-12-31-wardogs-s3-apply-1-ballistics-p5-history.sql (231125 bytes, 3953 rows) sha256 6b17f995b5bb0560fc918db09ae132a8eed97fd65983a30d77164c690a90df1b
+- Rollback files (never shown to Justin, never run; reverse order):
+    - 2026-12-31-wardogs-s3-rollback-1-ballistics-p5-history.sql (57817 bytes, 3953 rows) sha256 6b0dda21c100220ece1b286179251ddd16c8f6eb7ea661c5368dfc3a6a5cb0f4
+    - 2026-12-31-wardogs-s3-rollback-1-ballistics-p4-history.sql (67583 bytes, 4302 rows) sha256 92d19afba900a6009a330d9b34462751e47c049f21b0e4dc8335c75415e3ba43
+    - 2026-12-31-wardogs-s3-rollback-1-ballistics-p3-insert.sql (20948 bytes, 348 rows) sha256 e22032b835f20f4bea1fdf0f2ce75c977dd498543cb261e6da4510063b1696ca
+    - 2026-12-31-wardogs-s3-rollback-1-ballistics-p2-rounding-provenance-2-of-2.sql (11592 bytes, 61 rows) sha256 61053c3859047ae1c082b543612d92e72af7c815923ac843c3e4800f60a123bd
+    - 2026-12-31-wardogs-s3-rollback-1-ballistics-p2-rounding-provenance-1-of-2.sql (249748 bytes, 1484 rows) sha256 e74afdd7d841430fc6f84bd98003264da47669015243bc0ff0474e119cb061e3
+    - 2026-12-31-wardogs-s3-rollback-1-ballistics-p1-values-2-of-2.sql (62083 bytes, 363 rows) sha256 12eef1d4de49eea7112b36158e3b1088e9346f2ebf95f5dc187551f58e12cb38
+    - 2026-12-31-wardogs-s3-rollback-1-ballistics-p1-values-1-of-2.sql (249748 bytes, 1458 rows) sha256 afe8a5098e27301c3b88af8acdcac9e47d8da5d942be71a50479bd082dc1cb4e
+- PGlite replay (PostgreSQL 18.3, copy of the fresh snapshot and history rows), 64 checks, 0 failures: every apply file returns OK; 4,080 rows, 3,714 with the line; the 46 HOLD and 320 UNTOUCHED rows byte-identical by md5; superseded_by NULL everywhere; verified unchanged (inserted rows false by default); no decimal shots_to_kill on updated or inserted rows; shots_to_kill equals the sum of the raw parts; armor_break_shots NULL on tier 0, LOWER LIMB, EXTREMITY and the 26 released keys; every row's values as planned; history equals the field changes one for one (8,255); a second run of every file aborts with nothing changed; wrong-guard runs abort (changed damage, verified_source, source_kind, a row already carrying the line, changed values on provenance and rounding rows, an insert key that exists, history before the data files).
+- Decimal shots_to_kill: 251 rows before (the brief said 250; its own parts 228 + 23 add to 251). 231 are replaced (228, plus 3 BMR-308 rows: 2 by BMR = BMR-308, 1 released), 20 stay decimal, all on HOLD rows.
+- Snapshot diff tool (scripts/diff-game-snapshots.mjs, fresh snapshot vs the replayed state): wardogs_ballistics 348 inserts, 4,541 data updates, 3,366 provenance updates, 0 deletes; the other five tables unchanged.
+- Rollback proof: the rollback files in reverse order bring the copy back to the fresh snapshot by md5 of every row (all columns, updated_at included, restored from the snapshot values) and the history table back to its 3,005 rows; a second run of each rollback file aborts; every rollback file aborts on the untouched copy.
+- Scratch (outside the repo): build625.mjs 57c04aa1e264b61f4296705fce48f61a026ed2f4b84dc3a7e6ddd0bedfb71e91, gen625.mjs ef0b13db7a24d14b378e2523bf7c6a246bc051e555de4edf0586a8d026269930, replay625.mjs 04a04780aca24c0719cc74797fbfff5047cc695104c2f7bdd846f73c0dbbe3d7, replay.txt bf04e2a1e14ef33eb2b0764b699b783e8175c818e11d5b2199d19e45ed447102.
+- OPEN:
+  - Justin runs the five apply files (after the commit, from the HEAD blob, in its own brief). Then a read-only check.
+  - The TTK SQL (Brief 621 change-set, with the 48 held cells filled by our documented formula) and the fire-rate SQL for the four weapons.
+
+---
+
 ## 2026-12-31 -- Brief 624 - Wardogs fire-rate credit reads the last fire_rate segment, all-updated notice keeps the price sentence, tests, plus the record of Brief 623 (STAGED, NOT COMMITTED)
 
 - Status: staged on branch brief-624-fire-rate-reader (from main 89859fb7), NOT committed. Code, tests and HANDOFF only. No SQL file, no DB read or write, no model calls, no cron triggers, no IndexNow, no external fetch.
